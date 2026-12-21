@@ -1,0 +1,9 @@
+code,name,description
+FND,foundations,"The kernel and its invariants. Determinism, aggregation correctness, the holon interface, what a move does."
+HRC,hierarchy,"Levels and their interaction. Aggregation upward, constraint downward, multi-level conflict, where a decision is actually made."
+INC,incentive,"Preferences turning into behaviour. Payoff structure, risk against reward, the split between serving a parent and serving members."
+CMP,compression,"The tower. Surrogate fidelity, the commuting square, how many rungs stack before the error compounds, what a level buys."
+INS,institution,"Institutional behaviour. Goal displacement, defensive communication, culture learning from outcomes, diffusion of responsibility."
+TRS,trust,"Relational stocks. Trust asymmetry, the promise gap, why matching budgets give different results, collapse and recovery."
+DSG,design,"Mechanism design. Which rule changes improve outcomes, what a constraint buys, unintended consequences of a fix."
+MTH,method,"Discipline and honesty. Controls, null baselines, circularity checks, whether a result is a property of the model or of the harness."

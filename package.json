@@ -1,0 +1,75 @@
+{
+  "name": "@cluesurf/loom",
+  "version": "0.2.0",
+  "description": "Loom Theory: a general formal model of societal systems, preemption races, and coordinated pause mechanisms",
+  "license": "MIT",
+  "repository": "github:cluesurf/loom",
+  "keywords": [
+    "societal-systems",
+    "institutional-design",
+    "mechanism-design",
+    "coordination-games",
+    "preemption-dilemma",
+    "formal-verification",
+    "lean-4",
+    "research"
+  ],
+  "main": "./host/code/index.js",
+  "types": "./host/code/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./host/code/index.d.ts",
+      "import": "./host/code/index.js"
+    },
+    "./design-space": {
+      "types": "./host/code/base/design-space.d.ts",
+      "import": "./host/code/base/design-space.js"
+    },
+    "./weeds-game": {
+      "types": "./host/code/base/weeds-game.d.ts",
+      "import": "./host/code/base/weeds-game.js"
+    },
+    "./pause-mechanisms": {
+      "types": "./host/code/base/pause-mechanisms.d.ts",
+      "import": "./host/code/base/pause-mechanisms.js"
+    },
+    "./societal-evaluator": {
+      "types": "./host/code/base/societal-evaluator.d.ts",
+      "import": "./host/code/base/societal-evaluator.js"
+    },
+    "./scale-and-neighbors": {
+      "types": "./host/code/base/scale-and-neighbors.d.ts",
+      "import": "./host/code/base/scale-and-neighbors.js"
+    }
+  },
+  "files": [
+    "host/code/**/*.js",
+    "host/code/**/*.d.ts",
+    "readme.md",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "LICENSE"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json --resolve-full-paths",
+    "check": "tsc --noEmit -p tsconfig.check.json",
+    "verify": "tsx --no-warnings=ExperimentalWarning task/check-verify.ts",
+    "demo:societies": "tsx --no-warnings=ExperimentalWarning task/demo-societies.ts",
+    "demo:pause-gate": "tsx --no-warnings=ExperimentalWarning task/demo-pause-gate.ts",
+    "demo:scale": "tsx --no-warnings=ExperimentalWarning task/demo-scale-and-neighbors.ts",
+    "check:math": "tsx --no-warnings=ExperimentalWarning task/check-markdown-math.ts",
+    "check:lean": "cd code/proof && lake build && lake env lean Axioms.lean",
+    "test:holon": "tsx --no-warnings=ExperimentalWarning test/run.ts",
+    "catalog": "tsx --no-warnings=ExperimentalWarning test/catalog.ts",
+    "call": "tsx --no-warnings=ExperimentalWarning",
+    "test:ts": "pnpm check && pnpm check:math && pnpm verify && pnpm test:holon",
+    "test": "pnpm test:ts && pnpm check:lean"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "tsc-alias": "^1.8.15",
+    "tsx": "^4.22.4",
+    "typescript": "^5.8.3"
+  }
+}

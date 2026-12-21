@@ -1,0 +1,7 @@
+code,test,category,depth,paper,title
+E-CMP-0001,compression/surrogate-commuting-square,compression,L3,true,"collapsing a level to its surrogate tracks the expanded run when its members agree, and drifts when they do not"
+E-DSG-0001,design/a-rule-change-moves-the-outcome,design,L2,true,"inclining the ranking toward repair raises mission without anyone preferring differently"
+E-FND-0001,foundations/determinism,foundations,L1,false,"the same world run twice produces the identical move trajectory"
+E-FND-0002,foundations/aggregation-recomputes,foundations,L1,false,"a composite is fully determined by its members, and re-deriving it is idempotent"
+E-HRC-0001,hierarchy/levels-block-but-cannot-compel,hierarchy,L2,true,"levels above the ground suppress disclosure, and removing their veto raises it"
+E-INS-0001,institution/goal-displacement,institution,L2,true,"raising blame delays resolution, with nobody preference changing"

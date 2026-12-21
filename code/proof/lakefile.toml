@@ -1,0 +1,22 @@
+name = "loom-theorems"
+version = "0.2.0"
+keywords = ["math", "societal-systems", "mechanism-design", "coordination"]
+defaultTargets = ["Loom", "Statements", "Axioms"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "Loom"
+roots = ["Loom"]
+
+[[lean_lib]]
+name = "Statements"
+roots = ["Statements"]
+
+[[lean_lib]]
+name = "Axioms"
+roots = ["Axioms"]

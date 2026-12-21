@@ -1,0 +1,7 @@
+code,arena,number,test,category,title,file
+E-CMP-0001,CMP,0001,compression/surrogate-commuting-square,compression,"collapsing a level to its surrogate tracks the expanded run when its members agree, and drifts when they do not",test/experiment/compression/surrogate-commuting-square.ts
+E-DSG-0001,DSG,0001,design/a-rule-change-moves-the-outcome,design,"inclining the ranking toward repair raises mission without anyone preferring differently",test/experiment/design/a-rule-change-moves-the-outcome.ts
+E-FND-0001,FND,0001,foundations/determinism,foundations,"the same world run twice produces the identical move trajectory",test/experiment/foundations/determinism.ts
+E-FND-0002,FND,0002,foundations/aggregation-recomputes,foundations,"a composite is fully determined by its members, and re-deriving it is idempotent",test/experiment/foundations/aggregation-recomputes.ts
+E-HRC-0001,HRC,0001,hierarchy/levels-block-but-cannot-compel,hierarchy,"levels above the ground suppress disclosure, and removing their veto raises it",test/experiment/hierarchy/levels-block-but-cannot-compel.ts
+E-INS-0001,INS,0001,institution/goal-displacement,institution,"raising blame delays resolution, with nobody preference changing",test/experiment/institution/goal-displacement.ts
