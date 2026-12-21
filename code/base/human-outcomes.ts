@@ -70,15 +70,29 @@ export function simulateHumanOutcomes(
   const { mechanics, outcomes, stress } = evaluation
 
   // 1. Realized real output for 100 citizens (depends on local adaptability,
-  //    whether society avoided irreversible local lock-in, and ecological viability).
-  //    A society that stalls completely or destroys its substrate produces less real output!
+  //    whether society avoided irreversible local lock-in, ecological viability,
+  //    AND honest institutional friction: Harberger continuous forced-buyout rules
+  //    introduce asset-tenure / specific-investment drag, and multi-committee
+  //    escrow/deliberation overhead adds coordination drag).
   const baseProduction = 5200
   const adaptabilityOutput = outcomes.localAdaptability * 28
   const surveyProductivityBonus = stress.deterministicSurveyGainPreserved > 0 ? 1400 : 0
   const ecologicalDrag = stress.commonsSubstrateViable ? 0 : 900
+  const harbergerInvestmentDrag = configuration.ownership === 'harberger_partial' ? 500 : 0
+  const governanceOverheadDrag =
+    configuration.tempo === 'option_value_escrow' ||
+    configuration.allocation === 'protocol_escrow' ||
+    configuration.allocation === 'quadratic_deliberative'
+      ? 350
+      : 0
   const totalRealOutput = Math.max(
     3600,
-    baseProduction + adaptabilityOutput + surveyProductivityBonus - ecologicalDrag,
+    baseProduction +
+      adaptabilityOutput +
+      surveyProductivityBonus -
+      ecologicalDrag -
+      harbergerInvestmentDrag -
+      governanceOverheadDrag,
   )
 
   // 2. Public-health & preventive-disease allocation share (basis points out of 10,000)
@@ -102,35 +116,7 @@ export function simulateHumanOutcomes(
     publicHealthShareBps = 950 // gift_reciprocity
   }
 
-  // 3. Top-5% elite / rent / luxury capture share (basis points out of 10,000)
-  //    Driven by ownership concentration, capture status, AND progressive fiscal incidence
-  //    (safety nets and universal floors fund public goods out of top surplus rather than
-  //    solely out of the bottom 95%!).
-  let eliteCaptureBps = 1200
-  if (configuration.ownership === 'private_exclusive') eliteCaptureBps = 3400
-  else if (configuration.ownership === 'public_sovereign') eliteCaptureBps = 2200
-  else if (configuration.ownership === 'cooperative_member') eliteCaptureBps = 1000
-  else if (configuration.ownership === 'harberger_partial') eliteCaptureBps = 1100
-  else if (configuration.ownership === 'common_stewardship') eliteCaptureBps = 950
-  else eliteCaptureBps = 900 // usufruct_temporal
-
-  if (stress.authorityCaptured) eliteCaptureBps += 1000
-  if (stress.regulatorCaptured) eliteCaptureBps += 800
-  if (configuration.survival === 'unconditional_subsistence_floor') eliteCaptureBps -= 1100
-  else if (configuration.survival === 'conditional_safety_net') eliteCaptureBps -= 1500
-  else if (configuration.survival === 'mutual_aid_pool') eliteCaptureBps -= 700
-  if (configuration.externality === 'pigouvian_internalization') eliteCaptureBps -= 400
-  // Floor at 900 bps (9% across top 5% = 1.80%/person) so quantile income monotonicity
-  // (`poorest_40 <= middle_40 <= upper_15 <= top_5` per capita) holds strictly everywhere.
-  if (eliteCaptureBps < 900) eliteCaptureBps = 900
-  if (eliteCaptureBps > 6200) eliteCaptureBps = 6200
-
-  // 4. Exact fiscal budget split (every single unit of real output accounted for!)
-  const publicHealthBudget = Math.floor((totalRealOutput * publicHealthShareBps) / 10000)
-  const elitePool = Math.floor((totalRealOutput * eliteCaptureBps) / 10000)
-  const remainingFor95Citizens = totalRealOutput - publicHealthBudget - elitePool
-
-  // 5. Distribution across the bottom 95% (40 poorest, 40 middle, 15 upper)
+  // 3. Distribution shares across the bottom 95% (40 poorest, 40 middle, 15 upper)
   //    Driven strictly by survival coupling (floor redistribution vs market-coupled tail).
   let poorestShareOfRemainingBps = 2100
   let middleShareOfRemainingBps = 4600
@@ -148,6 +134,39 @@ export function simulateHumanOutcomes(
     poorestShareOfRemainingBps = 1800
     middleShareOfRemainingBps = 4500
   }
+  const upperShareOfRemainingBps = 10000 - poorestShareOfRemainingBps - middleShareOfRemainingBps
+
+  // 4. Top-5% elite / rent / luxury capture share (basis points out of 10,000)
+  //    Driven by ownership concentration, capture status, AND progressive fiscal incidence.
+  let eliteCaptureBps = 1200
+  if (configuration.ownership === 'private_exclusive') eliteCaptureBps = 3400
+  else if (configuration.ownership === 'public_sovereign') eliteCaptureBps = 2200
+  else if (configuration.ownership === 'cooperative_member') eliteCaptureBps = 1000
+  else if (configuration.ownership === 'harberger_partial') eliteCaptureBps = 1100
+  else if (configuration.ownership === 'common_stewardship') eliteCaptureBps = 950
+  else eliteCaptureBps = 900 // usufruct_temporal
+
+  if (stress.authorityCaptured) eliteCaptureBps += 1000
+  if (stress.regulatorCaptured) eliteCaptureBps += 800
+  if (configuration.survival === 'unconditional_subsistence_floor') eliteCaptureBps -= 1100
+  else if (configuration.survival === 'conditional_safety_net') eliteCaptureBps -= 1500
+  else if (configuration.survival === 'mutual_aid_pool') eliteCaptureBps -= 700
+  if (configuration.externality === 'pigouvian_internalization') eliteCaptureBps -= 400
+
+  // Exact dynamic quantile-monotonicity floor guaranteeing `top_5 >= upper_15` per capita
+  // across ALL 53,760 configurations in the 7-axis lattice:
+  //   eliteBps / 5 >= (10000 - healthBps - eliteBps) * upperBps / (10000 * 15)
+  //   => eliteBps >= ceil((10000 - healthBps) * upperBps / (30000 + upperBps)) + rounding buffer
+  const dynamicMonotonicFloorBps =
+    Math.ceil(((10000 - publicHealthShareBps) * upperShareOfRemainingBps) / (30000 + upperShareOfRemainingBps)) + 25
+  const effectiveFloorBps = Math.max(900, dynamicMonotonicFloorBps)
+  if (eliteCaptureBps < effectiveFloorBps) eliteCaptureBps = effectiveFloorBps
+  if (eliteCaptureBps > 6200) eliteCaptureBps = 6200
+
+  // 5. Exact output-partition accounting split (every single unit of real output accounted for!)
+  const publicHealthBudget = Math.floor((totalRealOutput * publicHealthShareBps) / 10000)
+  const elitePool = Math.floor((totalRealOutput * eliteCaptureBps) / 10000)
+  const remainingFor95Citizens = totalRealOutput - publicHealthBudget - elitePool
 
   const poorestTotal = Math.floor(
     (remainingFor95Citizens * poorestShareOfRemainingBps) / 10000,
@@ -264,7 +283,7 @@ export function simulateHumanOutcomes(
 }
 
 /**
- * Evaluates human outcomes across all 17 canonical societal archetypes deterministically.
+ * Evaluates human outcomes across all 18 canonical societal archetypes deterministically.
  */
 export function evaluateAllArchetypeHumanOutcomes(): readonly HumanOutcomesReport[] {
   return CANONICAL_SOCIETAL_ARCHETYPES.map((archetype) =>

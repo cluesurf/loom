@@ -96,6 +96,22 @@ function run(): void {
   assert.equal(dynamicStrong.rounds[0]!.hackerCount, 0)
   assert.equal(dynamicStrong.substrateBreached, false)
 
+  //    (d) Exact tie-boundary (`escrowBond = 40`: `140 - 40 === 100`, `60 - 40 === 20`):
+  //        BOTH Method 1 and Method 2 agree strictly (`false / false / false`)!
+  const tieBoundaryWorld: WeedsWorldParameters = {
+    ...unthrottled,
+    subsistenceFloorTotal: 35,
+    escrowBond: 40,
+  }
+  const closedTie = analyzeWeedsEquilibriumClosedForm(tieBoundaryWorld)
+  const dynamicTie = simulateWeedsWorld(tieBoundaryWorld)
+  assert.equal(closedTie.allPauseStrictEquilibrium, false)
+  assert.equal(dynamicTie.allPauseEquilibrium, false)
+  assert.equal(closedTie.allHackStrictEquilibrium, false)
+  assert.equal(dynamicTie.allHackEquilibrium, false)
+  assert.equal(closedTie.stagHuntCoexistence, false)
+  assert.equal(dynamicTie.stagHuntCoexistence, false)
+
   // 3. Survival-coupling ratchet: even WITH strong escrow bond, cash-constrained agents MUST hack when floor = 0
   const escrowOnlyNoFloor: WeedsWorldParameters = {
     ...unthrottled,

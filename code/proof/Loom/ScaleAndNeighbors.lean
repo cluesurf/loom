@@ -242,10 +242,11 @@ theorem multi_scale_blast_radius_vs_mobilization_tradeoff
 
 /-- **Headline Theorem 27 (Solitary Risk-Pooling Ceiling and Isolated Foraging-Band Closure):**
 1. At solitary scale (`N = 1`), zero rival ties exist (`totalFlatTieEndpoints 1 = 0`),
-   yet any idiosyncratic shock `shock > soloBuffer` causes strict shortfall
-   (`shock - soloBuffer >= 1`) that only a multi-person pool (`bandSize >= 2`) can absorb.
+   yet for any positive individual buffer `soloBuffer >= 1`, any idiosyncratic shock in
+   `(soloBuffer, 2 * soloBuffer]` causes strict solitary shortfall (`shock - soloBuffer >= 1`)
+   while EVERY band of size `bandSize >= 2` constructively covers it (`bandSize * soloBuffer >= shock`).
 2. Inside a geographically isolated small band (`2 <= bandSize <= attentionCap + 1`)
-   separated from rivals by natural distance (`naturalDistanceShield >= raid + spillover`,
+   separated from rivals by natural distance (`borderAdjustmentShield >= raid + spillover`,
    `shieldCost = 0`), BOTH flat face-to-face attention stays within Dunbar capacity
    (`bandSize * (bandSize - 1) <= bandSize * attentionCap`) AND natural distance closes
    external border preemption at zero standing military cost (`societyAPauseUnderAttack = peacefulMapValue`). -/
@@ -254,8 +255,8 @@ theorem isolated_small_band_pause_and_solitary_ceiling
     (x : NeighborInteraction)
     (hBandMin : bandSize ≥ 2)
     (hBandDunbar : bandSize ≤ attentionCap + 1)
-    (hSoloShortfall : shock > soloBuffer)
-    (hBandPoolCovers : bandSize * soloBuffer ≥ shock)
+    (hShockAboveSolo : shock > soloBuffer)
+    (hShockWithinPair : shock ≤ 2 * soloBuffer)
     (hPeaceBetter : x.peacefulMapValue > x.defensiveMobilizeValue)
     (hNaturalDistance : x.borderAdjustmentShield ≥ x.neighborRaidGain + x.crossBorderSpilloverDamage)
     (hSpillNonNeg : x.crossBorderSpilloverDamage ≥ 0)
@@ -267,16 +268,18 @@ theorem isolated_small_band_pause_and_solitary_ceiling
     neighborRaidNetAdvantage x ≤ 0 ∧
     societyAPauseUnderAttack x = x.peacefulMapValue ∧
     societyAPauseUnderAttack x > x.defensiveMobilizeValue := by
+  have hPairPool : 2 * soloBuffer ≤ bandSize * soloBuffer :=
+    Nat.mul_le_mul_right soloBuffer hBandMin
+  have hBandCovers : bandSize * soloBuffer ≥ shock := by omega
   have hFlat : totalFlatTieEndpoints bandSize ≤ totalAttentionCapacity bandSize attentionCap := by
     unfold totalFlatTieEndpoints totalAttentionCapacity
     have hSub : bandSize - 1 ≤ attentionCap := by omega
     exact Nat.mul_le_mul_left bandSize hSub
   have hZeroDrain : ¬ (x.neighborRaidGain + x.crossBorderSpilloverDamage - x.borderAdjustmentShield > 0) := by
     omega
-  refine ⟨?_, ?_, ?_, hFlat, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, hBandCovers, hFlat, ?_, ?_, ?_⟩
   · rfl
   · omega
-  · exact hBandPoolCovers
   · unfold neighborRaidNetAdvantage; omega
   · unfold societyAPauseUnderAttack residualBorderDrain
     rw [hZeroMilitaryCost]
@@ -287,24 +290,91 @@ theorem isolated_small_band_pause_and_solitary_ceiling
     simp only [hZeroDrain, ↓reduceIte]
     omega
 
-/-- **Headline Theorem 28 (Minimum Efficient Scale Specialist Wall):**
+/-- Constructive Pigeonhole surjectivity impossibility on finite domains (`Fin n -> Fin m`
+cannot be surjective whenever `n < m`), proved strictly without `Classical.choice`. -/
+private theorem no_surjection_fin_of_lt :
+    ∀ (n m : Nat), n < m →
+      ¬ ∃ (f : Fin n → Fin m), ∀ (y : Fin m), ∃ (x : Fin n), f x = y := by
+  intro n
+  induction n with
+  | zero =>
+      intro m hm hEx
+      rcases hEx with ⟨f, hSurj⟩
+      rcases hSurj ⟨0, hm⟩ with ⟨x, _⟩
+      exact Nat.not_lt_zero x.val x.isLt
+  | succ k ih =>
+      intro m hm hEx
+      cases m with
+      | zero => omega
+      | succ m' =>
+          have hkm : k < m' := by omega
+          have hmPos : 0 < m' := by omega
+          rcases hEx with ⟨f, hSurj⟩
+          let lastRole : Fin (m' + 1) := f ⟨k, Nat.lt_succ_self k⟩
+          let compress : Fin (m' + 1) → Fin m' := fun y =>
+            if h1 : y.val < lastRole.val then
+              ⟨y.val, by omega⟩
+            else if h2 : lastRole.val < y.val then
+              ⟨y.val - 1, by omega⟩
+            else
+              ⟨0, hmPos⟩
+          let g : Fin k → Fin m' := fun p => compress (f ⟨p.val, by omega⟩)
+          apply ih m' hkm
+          refine ⟨g, ?_⟩
+          intro r
+          by_cases hr : r.val < lastRole.val
+          · let orig : Fin (m' + 1) := ⟨r.val, by omega⟩
+            rcases hSurj orig with ⟨p, hp⟩
+            have hpLt : p.val < k := by
+              by_cases hEq : p.val = k
+              · have hPEq : p = ⟨k, Nat.lt_succ_self k⟩ := Fin.ext hEq
+                have hValEq : (f p).val = lastRole.val := congrArg Fin.val (congrArg f hPEq)
+                have hOrigEq : (f p).val = r.val := congrArg Fin.val hp
+                omega
+              · omega
+            refine ⟨⟨p.val, hpLt⟩, ?_⟩
+            have hFp : f ⟨p.val, by omega⟩ = orig := by
+              have hEqFin : (⟨p.val, by omega⟩ : Fin (k + 1)) = p := Fin.ext rfl
+              rw [hEqFin]
+              exact hp
+            show compress (f ⟨p.val, by omega⟩) = r
+            rw [hFp]
+            dsimp only [compress, orig]
+            simp only [hr, ↓reduceDIte]
+          · let orig : Fin (m' + 1) := ⟨r.val + 1, by omega⟩
+            rcases hSurj orig with ⟨p, hp⟩
+            have hpLt : p.val < k := by
+              by_cases hEq : p.val = k
+              · have hPEq : p = ⟨k, Nat.lt_succ_self k⟩ := Fin.ext hEq
+                have hValEq : (f p).val = lastRole.val := congrArg Fin.val (congrArg f hPEq)
+                have hOrigEq : (f p).val = r.val + 1 := congrArg Fin.val hp
+                omega
+              · omega
+            refine ⟨⟨p.val, hpLt⟩, ?_⟩
+            have hFp : f ⟨p.val, by omega⟩ = orig := by
+              have hEqFin : (⟨p.val, by omega⟩ : Fin (k + 1)) = p := Fin.ext rfl
+              rw [hEqFin]
+              exact hp
+            show compress (f ⟨p.val, by omega⟩) = r
+            rw [hFp]
+            dsimp only [compress, orig]
+            have hNotLt : ¬ (r.val + 1 < lastRole.val) := by omega
+            have hGt : lastRole.val < r.val + 1 := by omega
+            simp only [hNotLt, hGt, ↓reduceDIte]
+            exact Fin.ext (by dsimp only; omega)
+
+/-- **Headline Theorem 28 (Minimum Efficient Scale Specialist Surjectivity Wall):**
 Any specialized institutional, medical, or industrial system requiring
-`requiredSpecialists` distinct specialist roles cannot be fully staffed by any
-society with `population < requiredSpecialists`: at least
-`requiredSpecialists - population >= 1` critical roles remain unstaffed even at
-100% specialization. Conversely, reaching `population >= requiredSpecialists`
-eliminates the staffing deficit. -/
+`requiredSpecialists` distinct full-time roles cannot be completely staffed by any
+society with `population < requiredSpecialists`: constructively by finite-set
+Pigeonhole induction, NO assignment `staffing : Fin population -> Fin requiredSpecialists`
+can be surjective (covering every required specialist role). -/
 theorem minimum_efficient_scale_threshold_wall
     (population requiredSpecialists : Nat)
     (hBelowScale : population < requiredSpecialists) :
-    requiredSpecialists - population ≥ 1 ∧
-    ∀ (largerPopulation : Nat),
-      largerPopulation ≥ requiredSpecialists →
-      requiredSpecialists - largerPopulation = 0 := by
-  constructor
-  · omega
-  · intro largerPopulation hLarge
-    omega
+    ¬ ∃ (staffing : Fin population → Fin requiredSpecialists),
+        ∀ (role : Fin requiredSpecialists), ∃ (person : Fin population), staffing person = role :=
+  no_surjection_fin_of_lt population requiredSpecialists hBelowScale
 
 /-- Total round-trip coordination latency of a synchronous central hub across
 physical signal propagation (`signalRoundTripLatency`) plus hierarchical relay tiers

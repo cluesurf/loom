@@ -1,5 +1,5 @@
 /**
- * Verification Suite 5: Full 17-Archetype Parameterized Scenario Evaluation,
+ * Verification Suite 5: Full 18-Archetype Parameterized Scenario Evaluation,
  * Single-Axis Perturbation Negative Controls, Empirical Consistency Checks,
  * and 6-Primitive-Axis Multi-Objective Pareto Frontier Verification.
  */

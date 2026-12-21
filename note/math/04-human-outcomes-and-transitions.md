@@ -14,6 +14,7 @@ Live verbatim output (`pnpm demo:human`):
 
 | Archetype | Real Output | Poverty | Hunger | Disease Burden | Top-5% Capture | Essentials + Health | External Spillover |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| Isolated Hunter-Gatherer Band | `4972` | `68%` | `20%` | `92` | `9%` | `71%` | `76` |
 | Spot Competitive Capitalism | `6960` | `72%` | `40%` | `95` | `42%` | `38%` | `98` |
 | Financialized Rentier Capitalism | `6680` | `73%` | `40%` | `95` | `42%` | `38%` | `98` |
 | Regulated Welfare Capitalism | `7100` | `57%` | `15%` | `71` | `23%` | `60%` | `66` |
@@ -38,6 +39,7 @@ Societies do not stay static. `Loom.inflection_point_triggers_regime_transition`
 
 Live verbatim shortest non-coercive staged reform paths (`pnpm demo:transitions`):
 
+- `isolated-hunter-gatherer-band -> ostrom-polycentric-commons -> paused-exploration-commonwealth` (`2` hops, cost `35`, triggered by Dunbar-scale growth `N > 151` without coercive conquest; conversely, dense storable-surplus raiding pushes `isolated-hunter-gatherer-band -> feudal-tributary-hierarchy`)
 - `spot-competitive-capitalism -> regulated-social-democracy -> georgist-harberger-market -> paused-exploration-commonwealth` (`3` hops, cost `55`)
 - `financialized-rentier-capitalism -> regulated-social-democracy -> georgist-harberger-market -> paused-exploration-commonwealth` (`3` hops, cost `60`)
 - `regulated-social-democracy -> georgist-harberger-market -> paused-exploration-commonwealth` (`2` hops, cost `35`)

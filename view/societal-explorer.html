@@ -45,11 +45,41 @@
     .neutral { color: var(--blue); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px 8px; }
-    th { font-weight: 600; color: var(--muted); background: var(--surface-alt); }
+    th { font-weight: 600; color: var(--muted); background: var(--surface-alt); position: relative; }
+    th[data-tip] { cursor: help; }
+    th[data-tip] span.hdr { border-bottom: 1px dotted #a1a1aa; padding-bottom: 1px; }
+    th[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 6px);
+      transform: translateX(-50%);
+      width: 230px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      background: #18181b;
+      color: #fafafa;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      white-space: normal;
+      text-align: left;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 20;
+    }
+    th[data-tip]:first-child::after { left: 0; transform: none; }
+    th[data-tip]:last-child::after { left: auto; right: 0; transform: none; }
+    th[data-tip]:hover::after { opacity: 1; }
     tbody tr:nth-child(odd) { background: var(--surface); }
     tbody tr:nth-child(even) { background: var(--surface-alt); }
-    tbody tr.selected { outline: 2px solid var(--blue); }
-    tbody tr { cursor: pointer; }
+    tbody tr.data-row { cursor: pointer; }
+    tbody tr.data-row:hover { background: #eff6ff; }
+    tbody tr.data-row.selected { background: #dbeafe; }
+    tbody tr.detail-row { background: #f8fafc !important; cursor: default; }
+    tbody tr.detail-row td { padding: 14px 16px; }
+    .chevron { display: inline-block; width: 16px; color: var(--blue); font-weight: 700; }
     .bar-cell { width: 64px; }
     .bar-track { height: 7px; background: #e4e4e7; border-radius: 2px; overflow: hidden; margin-top: 3px; }
     .bar-fill { height: 100%; }
@@ -69,39 +99,49 @@
 
   <main>
     <section class="panel">
-      <h2>Interactive Four-Pillar Pause Gate and Dual-Capture Simulator</h2>
-      <p class="note">Exact integer mirror of code/base/pause-mechanisms.ts (escrow decoupled from externality fees, isolated Pillar 4 sunset/latency test, and costly border shield).</p>
-      <div class="controls" id="pillar-controls"></div>
-      <div class="status-strip" id="pillar-status"></div>
+      <h2>Top 3 Societal Systems by Scale (2 People to 1 Trillion People)</h2>
+      <p class="note">Click any scale from N = 2 (man and woman) through isolated hunter-gatherer bands (30) to 1 trillion interplanetary civilization, and toggle Geographic Isolation vs. Dense Neighbor Contact. Parameterized L1/L2 rubric synced verbatim to task/demo-scale-and-neighbors.ts.</p>
+      <div class="controls" id="scale-buttons" style="grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-bottom: 12px;"></div>
+      <div style="margin-bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <label class="toggle-card" style="padding: 8px 12px;"><input type="radio" name="borderMode" value="isolated" id="mode-iso"><span><span class="toggle-title">Isolated (Natural Distance Shield)</span></span></label>
+        <label class="toggle-card" style="padding: 8px 12px;"><input type="radio" name="borderMode" value="neighbor_contact" id="mode-dense"><span><span class="toggle-title">Dense Neighbor Contact (Shield = 0)</span></span></label>
+      </div>
+      <div class="status-strip" id="scale-ranking-out" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
     </section>
 
     <section class="panel">
-      <h2>Seventeen Canonical Societal Archetypes (Click Any Row for Structural Pros, Cons, and Human Outcomes)</h2>
-      <p class="note">6D Domestic Pareto frontier is computed strictly over the 6 primitive domestic axes (Paus, Ecol, Adap, Anti, Surv, Auto). Welf* is a derived composite summary. Pov%, Top5%, and Spill come from the real-output budget-closed human outcomes simulator.</p>
+      <h2>Eighteen Canonical Societal Archetypes (Click Any Row for Structural Pros, Cons, and Human Outcomes)</h2>
+      <p class="note">Hover any column header for its exact definition. 6D Domestic Pareto frontier is computed strictly over the 6 primitive domestic axes (Paus, Ecol, Adap, Anti, Surv, Auto). Welf* is a derived composite summary. Pov%, Top5%, and Spill come from the output-partition budget-closed human outcomes simulator.</p>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Archetype</th>
-              <th>Welf*</th>
-              <th>Paus</th>
-              <th>Ecol</th>
-              <th>Adap</th>
-              <th>Anti</th>
-              <th>Surv</th>
-              <th>Auto</th>
-              <th>Pov%</th>
-              <th>Top5%</th>
-              <th>Spill</th>
-              <th>Cap(A/R)</th>
-              <th>Border</th>
-              <th>Pareto</th>
+              <th data-tip="Canonical societal configuration mapped to an exact 7-axis lattice code. Click any row to expand Pros, Cons, and Human Outcomes." title="Canonical societal configuration mapped to an exact 7-axis lattice code."><span class="hdr">Archetype</span></th>
+              <th data-tip="Derived Composite Welfare (5 to 100, higher is stronger): summary combining survey gain, substrate viability, anti-capture, and adaptability. Excluded from 6D Pareto check." title="Derived Composite Welfare (5 to 100, higher is stronger)."><span class="hdr">Welf*</span></th>
+              <th data-tip="Pause Stability (5 to 100, higher is stronger): whether coordinated deliberation holds against first-mover preemption races." title="Pause Stability (5 to 100, higher is stronger)."><span class="hdr">Paus</span></th>
+              <th data-tip="Ecological Viability (5 to 100, higher is stronger): whether shared physical substrates stay above irreversible collapse thresholds." title="Ecological Viability (5 to 100, higher is stronger)."><span class="hdr">Ecol</span></th>
+              <th data-tip="Local Adaptability (8 to 100, higher is stronger): response speed and upward signal fidelity when reversible local conditions shift." title="Local Adaptability (8 to 100, higher is stronger)."><span class="hdr">Adap</span></th>
+              <th data-tip="Anti-Capture Resilience (5 to 100, higher is stronger): integer safety margins against both central-official bribery and wealthy-oligarch regulatory capture." title="Anti-Capture Resilience (5 to 100, higher is stronger)."><span class="hdr">Anti</span></th>
+              <th data-tip="Survival Security (5 to 100, higher is stronger): whether cash-constrained households and small firms stay solvent across a 3-round shock or pause window." title="Survival Security (5 to 100, higher is stronger)."><span class="hdr">Surv</span></th>
+              <th data-tip="Individual Autonomy (5 to 100, higher is stronger): personal freedom of speech, dissent, and reversible daily choices without top-down permission." title="Individual Autonomy (5 to 100, higher is stronger)."><span class="hdr">Auto</span></th>
+              <th data-tip="Synthetic Poverty Index (0% to 100%, lower is better): share of 100 simulated citizens below the essentials threshold under exact output-partition accounting." title="Synthetic Poverty Index (0% to 100%, lower is better)."><span class="hdr">Pov%</span></th>
+              <th data-tip="Top-5% Elite Capture Share (9% to 62%, lower is more dispersed): share of total realized output absorbed by the top 5% cohort." title="Top-5% Elite Capture Share (lower is more dispersed)."><span class="hdr">Top5%</span></th>
+              <th data-tip="External Spillover Harm (5 to 98, lower is better): unpriced ecological and economic damage exported onto neighboring societies." title="External Spillover Harm (5 to 98, lower is better)."><span class="hdr">Spill</span></th>
+              <th data-tip="Dual Capture Exposure (Authority / Regulator): YES/no means central boss bribery risk, no/YES means oligarchic board capture risk, no/no means both single-actor branches closed." title="Dual Capture Exposure (Authority / Regulator)."><span class="hdr">Cap(A/R)</span></th>
+              <th data-tip="External Border Posture: OPEN means domestic pause is exposed to an outside rival without treaties or shields; SHIELD means unilateral deterrence." title="External Border Posture (OPEN vs SHIELD)."><span class="hdr">Border</span></th>
+              <th data-tip="6D Domestic Pareto Status: FRONTIER means no other archetype in this 18-model set beats or ties it across all 6 primitive domestic axes (Paus, Ecol, Adap, Anti, Surv, Auto)." title="6D Domestic Pareto Status across the 6 primitive domestic axes."><span class="hdr">Pareto</span></th>
             </tr>
           </thead>
           <tbody id="archetype-rows"></tbody>
         </table>
       </div>
-      <div id="archetype-detail" class="detail-grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Four-Pillar Pause Gate and Dual-Capture Simulator</h2>
+      <p class="note">Exact integer mirror of code/base/pause-mechanisms.ts (escrow decoupled from externality fees, isolated Pillar 4 sunset/latency test, and costly border shield).</p>
+      <div class="controls" id="pillar-controls"></div>
+      <div class="status-strip" id="pillar-status"></div>
     </section>
   </main>
 
@@ -183,6 +223,7 @@
     }
 
     const ARCHETYPES = [
+      { title: 'Isolated Hunter-Gatherer Band', welf: 18, paus: 10, ecol: 36, adap: 24, anti: 60, surv: 100, auto: 72, pov: 68, hung: 20, dis: 92, top5: 9, spill: 76, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Zero Dunbar overload (N - 1 <= 150) and reverse-dominance leveling block both bosses and wealth hoarding', 'Natural geographic distance closes external border wall at zero military cost when bands remain separated'], cons: ['Cannot staff specialized medical/industrial roles below minimum efficient scale (N < M)', 'Breaks once population exceeds 151 or dense sedentism removes geographic isolation'] },
       { title: 'Spot Competitive Capitalism', welf: 25, paus: 10, ecol: 5, adap: 95, anti: 29, surv: 67, auto: 78, pov: 72, hung: 40, dis: 95, top5: 42, spill: 98, cap: 'no/YES', border: 'OPEN', frontier: false, pros: ['Fast local price discovery on reversible shifts', 'No central command boss over daily production'], cons: ['Preemption races punish unilateral pausing', 'Unpriced externalities and high cross-border spillover', 'Top-5% elite capture (42%) drives oligarchic regulatory capture'] },
       { title: 'Financialized Rentier Capitalism', welf: 25, paus: 10, ecol: 5, adap: 85, anti: 34, surv: 67, auto: 82, pov: 73, hung: 40, dis: 95, top5: 42, spill: 98, cap: 'no/YES', border: 'OPEN', frontier: false, pros: ['Rapid capital mobilization inside formal legal speech rights'], cons: ['Opaque corporate hierarchy slows real local adaptability (85 vs 95)', 'High elite capture (42%) and debt-service liquidity pressure'] },
       { title: 'Regulated Welfare Capitalism', welf: 32, paus: 25, ecol: 36, adap: 100, anti: 50, surv: 89, auto: 92, pov: 57, hung: 15, dis: 71, top5: 23, spill: 66, cap: 'no/YES', border: 'OPEN', frontier: true, pros: ['Peak local adaptability (100), strong civic autonomy (92), and progressive safety net'], cons: ['Lacks binding pause escrow for frontier races', 'Chronic oligarchic lobbying capture pressure remains'] },
@@ -202,7 +243,7 @@
       { title: 'Paused-Exploration Deliberative Commonwealth', welf: 91, paus: 96, ecol: 94, adap: 72, anti: 89, surv: 100, auto: 88, pov: 0, hung: 0, dis: 23, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Balances all four pause pillars, 0% poverty/hunger, lowest disease burden (23), low elite capture (9%)'], cons: ['Trades raw local market speed (72 vs 100), depends on oracle/classification juries, and requires reciprocal border treaties'] }
     ];
 
-    let selectedIndex = ARCHETYPES.length - 1;
+    let selectedIndex = 0;
     function bar(val, color) {
       return `<div>${val}</div><div class="bar-track"><div class="bar-fill" style="width:${val}%;background:${color};"></div></div>`;
     }
@@ -211,11 +252,15 @@
       const tbody = document.getElementById('archetype-rows');
       tbody.innerHTML = '';
       ARCHETYPES.forEach((a, idx) => {
+        const isOpen = idx === selectedIndex;
         const tr = document.createElement('tr');
-        if (idx === selectedIndex) tr.className = 'selected';
-        tr.addEventListener('click', () => { selectedIndex = idx; renderArchetypes(); });
+        tr.className = isOpen ? 'data-row selected' : 'data-row';
+        tr.addEventListener('click', () => {
+          selectedIndex = selectedIndex === idx ? -1 : idx;
+          renderArchetypes();
+        });
         tr.innerHTML = `
-          <td><strong>${a.title}</strong></td>
+          <td><span class="chevron">${isOpen ? '▾' : '▸'}</span><strong>${a.title}</strong></td>
           <td class="bar-cell">${bar(a.welf, '#2563eb')}</td>
           <td class="bar-cell">${bar(a.paus, '#7c3aed')}</td>
           <td class="bar-cell">${bar(a.ecol, '#059669')}</td>
@@ -231,27 +276,83 @@
           <td><span class="badge ${a.frontier ? 'badge-frontier' : ''}">${a.frontier ? 'FRONTIER' : 'dominated'}</span></td>
         `;
         tbody.appendChild(tr);
-      });
 
-      const cur = ARCHETYPES[selectedIndex];
-      document.getElementById('archetype-detail').innerHTML = `
-        <div class="stat">
-          <div class="stat-label">Selected Societal Model</div>
-          <div class="stat-value">${cur.title}</div>
-          <div style="margin-top:6px;font-size:13px;color:#52525b;">Human Outcomes: Poverty ${cur.pov}% · Hunger ${cur.hung}% · Disease ${cur.dis} · Top-5% Share ${cur.top5}% · Spillover ${cur.spill}</div>
-          <div style="margin-top:8px;font-size:13px;color:#52525b;">Structural Pros</div>
-          <ul>${cur.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+        if (isOpen) {
+          const detailTr = document.createElement('tr');
+          detailTr.className = 'detail-row';
+          detailTr.innerHTML = `
+            <td colspan="14">
+              <div class="detail-grid" style="margin-top:0;">
+                <div class="stat" style="background:#ffffff;">
+                  <div class="stat-label">Human Outcomes (100-Citizen Budget-Closed Scenario)</div>
+                  <div style="margin-top:6px;font-size:13px;font-weight:600;color:#18181b;">Poverty ${a.pov}% · Hunger ${a.hung}% · Disease ${a.dis} · Top-5% Capture ${a.top5}% · Spillover ${a.spill}</div>
+                  <div style="margin-top:10px;font-size:12px;font-weight:600;color:#059669;">Structural Pros</div>
+                  <ul>${a.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+                </div>
+                <div class="stat" style="background:#ffffff;">
+                  <div class="stat-label">Capture and Border Exposure</div>
+                  <div style="margin-top:6px;font-size:13px;font-weight:600;color:#18181b;">Capture (Authority / Regulator): ${a.cap} · Border: ${a.border}</div>
+                  <div style="margin-top:10px;font-size:12px;font-weight:600;color:#e11d48;">Structural Cons and Failure Modes</div>
+                  <ul>${a.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(detailTr);
+        }
+      });
+    }
+
+    const SCALES_DATA = [
+      { short: '2', label: 'Dyad / Pair (man & woman)', defMode: 'isolated', isoTop: ['#1 Isolated Hunter-Gatherer Band (98)', '#2 Gift & Reciprocity Economy (95)'], denseTop: ['#1 Gift & Reciprocity Economy (78)', '#2 Isolated Hunter-Gatherer Band (70)'], note: 'Minimum reproductive and cooperative society (1 tie). Zero bureaucracy, yet fragile to idiosyncratic shocks and below specialist scale (N < M).' },
+      { short: '30', label: 'Isolated Foraging Band', defMode: 'isolated', isoTop: ['#1 Isolated Hunter-Gatherer Band (97)', '#2 Gift & Reciprocity Economy (92)', '#3 Steady-State Ecological (84)'], denseTop: ['#1 Steady-State Ecological (84)', '#2 Guild & Craft Federation (82)', '#3 Ostrom Polycentric Commons (77)'], note: 'Face-to-face repeated monitoring + natural distance shield close both internal capture and external border preemption at zero military cost.' },
+      { short: '150', label: 'Dunbar Village / Tribe', defMode: 'neighbor_contact', isoTop: ['#1 Isolated Hunter-Gatherer Band (97)', '#2 Gift & Reciprocity Economy (92)', '#3 Steady-State Ecological (84)'], denseTop: ['#1 Steady-State Ecological (84)', '#2 Guild & Craft Federation (82)', '#3 Ostrom Polycentric Commons (77)'], note: 'Exact Handshaking/Dunbar attention edge (149 <= 150). One person more beyond 151 breaks flat all-to-all assembly.' },
+      { short: '1.5K', label: 'Town / Multi-Village', defMode: 'neighbor_contact', isoTop: ['#1 Paused-Exploration Commonwealth (90)', '#2 Georgist / Harberger Market (88)', '#3 Quadratic Plurality Hybrid (84)'], denseTop: ['#1 Paused-Exploration Commonwealth (82)', '#2 Georgist / Harberger Market (80)', '#3 Quadratic Plurality Hybrid (76)'], note: 'Crosses N > 151: flat assemblies and foraging bands collapse, while multi-branch constitutional, escrow, and state systems unlock (16/18 viable).' },
+      { short: '50K', label: 'City-State / Basin', defMode: 'neighbor_contact', isoTop: ['#1 Paused-Exploration Commonwealth (90)', '#2 Quadratic Plurality Hybrid (84)', '#3 Steady-State Ecological (84)'], denseTop: ['#1 Paused-Exploration Commonwealth (82)', '#2 Quadratic Plurality Hybrid (76)', '#3 Steady-State Ecological (76)'], note: 'Watershed and city-state scale (4 tiers at b=20). Centralized states drop to 43 on local information fidelity while federations hold 83..90.' },
+      { short: '1M', label: 'Metro / Small Nation', defMode: 'neighbor_contact', isoTop: ['#1 Paused-Exploration Commonwealth (88)', '#2 Quadratic Plurality Hybrid (82)', '#3 Steady-State Ecological (82)'], denseTop: ['#1 Paused-Exploration Commonwealth (80)', '#2 Quadratic Plurality Hybrid (74)', '#3 Steady-State Ecological (74)'], note: 'Small-nation scale (5 tiers). Uncapped price markets suffer wealth concentration and missing enforcement; centralized states compress to 29.' },
+      { short: '100M', label: 'Continental Nation-State', defMode: 'neighbor_contact', isoTop: ['#1 Paused-Exploration Commonwealth (85)', '#2 Quadratic Plurality Hybrid (79)', '#3 Steady-State Ecological (78)'], denseTop: ['#1 Paused-Exploration Commonwealth (77)', '#2 Quadratic Plurality Hybrid (71)', '#3 Steady-State Ecological (70)'], note: 'Continental nation scale (7 tiers). Centralized states hit floor (5) on upward compression while two-speed and polycentric federations stay 75..78.' },
+      { short: '10B', label: 'Planetary Civilization', defMode: 'isolated', isoTop: ['#1 Paused-Exploration Commonwealth (83)', '#2 Quadratic Plurality Hybrid (77)', '#3 Steady-State Ecological (77)'], denseTop: ['#1 Paused-Exploration Commonwealth (75)', '#2 Quadratic Plurality Hybrid (69)', '#3 Steady-State Ecological (69)'], note: 'Full Earth biosphere (8 tiers, 20^8 = 25.6B). Planetary unity closes Earth external borders; atmospheric commons require binding ecological ceilings.' },
+      { short: '100B', label: 'Orbital / Inner-Solar', defMode: 'neighbor_contact', isoTop: ['#1 Paused-Exploration Commonwealth (79)', '#2 Quadratic Plurality Hybrid (73)', '#3 Steady-State Ecological (73)'], denseTop: ['#1 Paused-Exploration Commonwealth (71)', '#2 Quadratic Plurality Hybrid (65)', '#3 Steady-State Ecological (65)'], note: 'Light-cone latency wall (signal delay 4 > local shift 3): Centralized Nation-States and synchronous global crypto ledgers FAIL (11/18 viable).' },
+      { short: '1T', label: 'Interplanetary Archipelago', defMode: 'isolated', isoTop: ['#1 Paused-Exploration Commonwealth (76)', '#2 Quadratic Plurality Hybrid (70)', '#3 Georgist / Harberger Market (69)'], denseTop: ['#1 Paused-Exploration Commonwealth (68)', '#2 Quadratic Plurality Hybrid (62)', '#3 Georgist / Harberger Market (61)'], note: '1 Trillion people (10 tiers, light-delay 12 >> local shift 3). Only asynchronous federated autonomy + local closed-loop habitat commons survive.' }
+    ];
+
+    let scaleIdx = 1;
+    let borderMode = SCALES_DATA[scaleIdx].defMode;
+
+    function renderScalePanel() {
+      const btnBox = document.getElementById('scale-buttons');
+      btnBox.innerHTML = '';
+      SCALES_DATA.forEach((s, idx) => {
+        const b = document.createElement('button');
+        b.style.cssText = 'border:none;border-radius:4px;padding:8px 6px;font-weight:600;font-size:13px;cursor:pointer;' +
+          (idx === scaleIdx ? 'background:#2563eb;color:#fff;' : 'background:#f4f4f5;color:#18181b;');
+        b.textContent = s.short;
+        b.onclick = () => { scaleIdx = idx; borderMode = s.defMode; renderScalePanel(); };
+        btnBox.appendChild(b);
+      });
+      document.getElementById('mode-iso').checked = borderMode === 'isolated';
+      document.getElementById('mode-dense').checked = borderMode === 'neighbor_contact';
+      const cur = SCALES_DATA[scaleIdx];
+      const topList = borderMode === 'isolated' ? cur.isoTop : cur.denseTop;
+      const topCards = topList.map((item, i) => `
+        <div class="stat" style="background:${i === 0 ? '#ecfdf5' : '#f4f4f5'};">
+          <div class="stat-label">Rank #${i + 1} at N = ${cur.short} (${borderMode === 'isolated' ? 'Isolated' : 'Neighbor Contact'})</div>
+          <div class="stat-value ${i === 0 ? 'ok' : 'neutral'}" style="font-size:15px;">${item.replace(/^#\d+\s*/, '')}</div>
         </div>
-        <div class="stat">
-          <div class="stat-label">Trade-Offs and Failure Modes</div>
-          <div class="stat-value" style="font-size:15px;">Capture: ${cur.cap} · Border: ${cur.border}</div>
-          <div style="margin-top:8px;font-size:13px;color:#52525b;">Structural Cons</div>
-          <ul>${cur.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+      `).join('');
+      document.getElementById('scale-ranking-out').innerHTML = `
+        ${topCards}
+        <div class="stat" style="grid-column: 1 / -1;">
+          <div class="stat-label">Why This Scale Behaves This Way · N = ${cur.short} (${cur.label})</div>
+          <div style="font-size:13px;color:#18181b;margin-top:4px;">${cur.note}</div>
         </div>
       `;
     }
+    document.getElementById('mode-iso').onchange = () => { borderMode = 'isolated'; renderScalePanel(); };
+    document.getElementById('mode-dense').onchange = () => { borderMode = 'neighbor_contact'; renderScalePanel(); };
 
     renderPillars();
+    renderScalePanel();
     renderArchetypes();
   </script>
 </body>

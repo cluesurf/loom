@@ -1,5 +1,5 @@
 /**
- * Live Deterministic Comparison of All 17 Canonical Societal Archetypes
+ * Live Deterministic Comparison of All 18 Canonical Societal Archetypes
  * across 6 Primitive Domestic Outcome Axes (plus Derived Composite Welfare)
  * and 7 Canonical Stress Environments.
  */

@@ -1,5 +1,5 @@
 /**
- * Parameterized Deterministic Scenario Evaluator across Seventeen Canonical
+ * Parameterized Deterministic Scenario Evaluator across Eighteen Canonical
  * Societal Archetypes and Seven Stress Environments.
  *
  * Epistemic scope: Unlike the parameter-free Lean theorems under `code/proof/Loom/`,
@@ -152,14 +152,17 @@ export function deriveInstitutionalMechanics(
   else if (configuration.allocation === 'sortition_federation') baseLocalLatency = 5
   else baseLocalLatency = 6 // central_command
 
-  const tempoFriction =
-    configuration.tempo === 'unthrottled_preemption'
-      ? 0
-      : configuration.tempo === 'unilateral_delay_only'
-        ? 0
-        : selectiveReversibilitySplit
-          ? 1
-          : 2
+  const bindingWindowEnforced =
+    configuration.governance !== 'exit_competition' &&
+    (configuration.tempo === 'synchronized_deliberation_window' ||
+      configuration.tempo === 'assurance_threshold_gate' ||
+      configuration.tempo === 'option_value_escrow')
+
+  const tempoFriction = !bindingWindowEnforced
+    ? 0
+    : selectiveReversibilitySplit
+      ? 1
+      : 2
 
   const cooperativeReallocationLag =
     configuration.ownership === 'cooperative_member' &&
@@ -382,7 +385,11 @@ export function evaluateConfiguration(
     pauseStability = 72
   } else if (mechanics.escrowBond > 0) {
     pauseStability = 62
-  } else if (configuration.tempo === 'unilateral_delay_only') {
+  } else if (
+    configuration.tempo === 'unilateral_delay_only' ||
+    (configuration.tempo === 'synchronized_deliberation_window' &&
+      configuration.governance === 'exit_competition')
+  ) {
     pauseStability = 25
   }
 
@@ -463,7 +470,8 @@ export function evaluateConfiguration(
 
   if (
     configuration.tempo === 'synchronized_deliberation_window' &&
-    !mechanics.selectiveReversibilitySplit
+    !mechanics.selectiveReversibilitySplit &&
+    mechanics.escrowBond > 0
   ) {
     individualAutonomy -= 10
   }
@@ -532,9 +540,9 @@ function strictlyDominatesPrimitiveAxes(
 }
 
 /**
- * Evaluates all 17 canonical societal archetypes through the parameterized scenario
+ * Evaluates all 18 canonical societal archetypes through the parameterized scenario
  * evaluator and computes 6-axis primitive domestic Pareto undominated status within
- * the 17-archetype benchmark set.
+ * the 18-archetype benchmark set.
  */
 export function evaluateAllCanonicalArchetypes(): readonly SocietalEvaluationRecord[] {
   const provisional = CANONICAL_SOCIETAL_ARCHETYPES.map((archetype) => {

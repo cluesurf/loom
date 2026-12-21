@@ -262,11 +262,13 @@ function convergeBestResponse(
       } else {
         const pausePayoff = computeWeedsFocalPayoff(parameters, 'pause', otherHackers)
         const hackPayoff = computeWeedsFocalPayoff(parameters, 'hack', otherHackers)
-        // Strict-improvement best response: ties stay with incumbent action so indifferent
-        // boundaries are never falsely upgraded to strict dominance.
-        if (hackPayoff > pausePayoff) chosen = 'hack'
-        else if (pausePayoff > hackPayoff) chosen = 'pause'
-        else chosen = currentActions[agentIdentifier]!
+        // Strict-equilibrium best response: exact ties do NOT stabilize as strict equilibria
+        // (matching `analyzeWeedsEquilibriumClosedForm` across all boundary points).
+        if (currentActions[agentIdentifier] === 'pause') {
+          chosen = pausePayoff > hackPayoff ? 'pause' : 'hack'
+        } else {
+          chosen = hackPayoff > pausePayoff ? 'hack' : 'pause'
+        }
       }
 
       nextActions[agentIdentifier] = chosen

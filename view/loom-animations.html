@@ -140,6 +140,21 @@
         Current Regime: Spot Competitive Capitalism. Trigger shocks above to watch deterministic inflection transitions across the formal societal state graph.
       </p>
     </section>
+    <!-- Animation 4: Population Scale Ladder (2 to 1 Trillion) -->
+    <section class="plate">
+      <div class="plate-head">
+        <h2>4. Population Scale Phase Transitions (2 People to 1 Trillion People)</h2>
+        <div class="btn-row">
+          <button id="btn-scale-prev">Prev Scale</button>
+          <button id="btn-scale-play" class="good">Auto Sweep 2 -> 1T</button>
+          <button id="btn-scale-next">Next Scale</button>
+        </div>
+      </div>
+      <canvas id="canvas-scale" width="1140" height="360"></canvas>
+      <p class="caption" id="caption-scale">
+        Watch how viable societal architectures transform from N = 2 (Dyad) and N = 30 (Isolated Hunter-Gatherer Band) across Dunbar's 151 attention edge up to the 100B–1T interplanetary light-cone wall.
+      </p>
+    </section>
   </main>
 
   <script>
@@ -507,10 +522,103 @@
       pulseTick += 1;
     }
 
+    // =========================================================================
+    // ANIMATION 4: POPULATION SCALE PHASE TRANSITIONS (2 -> 1,000,000,000,000)
+    // =========================================================================
+    const scaleCanvas = document.getElementById('canvas-scale');
+    const sCtx = scaleCanvas.getContext('2d');
+    const SCALE_STAGES = [
+      { short: '2', label: 'Dyad / Pair (Man & Woman)', tiers: 1, lightLag: 0, scores: [94, 0, 88, 0, 0, 0, 0, 0, 0, 0], note: 'Minimum reproductive society (1 direct tie). Zero bureaucracy, zero specialist depth.' },
+      { short: '30', label: 'Isolated Hunter-Gatherer Band', tiers: 2, lightLag: 0, scores: [0, 92, 88, 87, 85, 0, 83, 0, 0, 0], note: 'Natural distance shield + face-to-face monitoring make foraging bands #1.' },
+      { short: '150', label: 'Dunbar Village / Tribe (Dense)', tiers: 2, lightLag: 0, scores: [0, 68, 88, 87, 85, 0, 83, 0, 0, 0], note: 'Exact Handshaking limit (N-1 = 149 <= 150). Neighbor contact drops isolated bands.' },
+      { short: '1.5K', label: 'Town / Multi-Village', tiers: 3, lightLag: 0, scores: [0, 0, 0, 87, 85, 67, 83, 84, 85, 90], note: 'Crosses N > 151: flat assemblies collapse, institutional federations and states unlock.' },
+      { short: '50K', label: 'City-State / Watershed', tiers: 4, lightLag: 0, scores: [0, 0, 0, 87, 51, 33, 83, 84, 43, 90], note: '4 tiers: anonymous markets lose physical enforcement; central states drop to 43.' },
+      { short: '1M', label: 'Metro / Small Nation', tiers: 5, lightLag: 0, scores: [0, 0, 0, 83, 51, 33, 79, 80, 29, 86], note: '5 tiers: federated commonwealths lead (86) as central compression deepens (29).' },
+      { short: '100M', label: 'Continental Nation-State', tiers: 7, lightLag: 0, scores: [0, 0, 0, 75, 51, 33, 71, 72, 5, 78], note: '7 tiers: central reporting hits compression floor (5); polycentric & two-speed lead.' },
+      { short: '10B', label: 'Planetary Civilization', tiers: 8, lightLag: 0, scores: [0, 0, 0, 71, 51, 33, 67, 68, 5, 74], note: '8 tiers (20^8 = 25.6B): single biosphere closes external Earth border wall.' },
+      { short: '100B', label: 'Orbital / Inner-Solar', tiers: 9, lightLag: 4, scores: [0, 0, 0, 63, 47, 0, 59, 60, 0, 66], note: 'Light-cone lag (4 > 3): synchronous Nation-States and global crypto ledgers FAIL.' },
+      { short: '1T', label: 'Interplanetary Archipelago', tiers: 10, lightLag: 12, scores: [0, 0, 0, 55, 43, 0, 51, 52, 0, 58], note: '1 Trillion (10 tiers, light-lag 12): only asynchronous federated habitats survive.' }
+    ];
+    const TOPO_NAMES = [
+      'Dyadic Pair Covenant',
+      'Isolated Foraging Band',
+      'Direct Horizontal Assembly',
+      'Polycentric Ostrom Fed.',
+      'Decentralized Price Market',
+      'Crypto Protocol Escrow',
+      'Federated Guild Network',
+      'Sortition Federation',
+      'Centralized Nation-State',
+      'Two-Speed Commonwealth'
+    ];
+    let scaleStageIdx = 1;
+    let scaleAuto = false;
+    let scaleTick = 0;
+
+    document.getElementById('btn-scale-prev').onclick = () => { scaleAuto = false; scaleStageIdx = (scaleStageIdx + SCALE_STAGES.length - 1) % SCALE_STAGES.length; };
+    document.getElementById('btn-scale-next').onclick = () => { scaleAuto = false; scaleStageIdx = (scaleStageIdx + 1) % SCALE_STAGES.length; };
+    document.getElementById('btn-scale-play').onclick = () => { scaleAuto = !scaleAuto; };
+
+    function drawScale() {
+      const W = scaleCanvas.width;
+      const H = scaleCanvas.height;
+      sCtx.fillStyle = '#09090b';
+      sCtx.fillRect(0, 0, W, H);
+      if (scaleAuto && scaleTick > 0 && scaleTick % 95 === 0) {
+        scaleStageIdx = (scaleStageIdx + 1) % SCALE_STAGES.length;
+      }
+      scaleTick += 1;
+
+      const stage = SCALE_STAGES[scaleStageIdx];
+      sCtx.fillStyle = '#fafafa';
+      sCtx.font = '600 18px sans-serif';
+      sCtx.fillText(`N = ${stage.short}  ·  ${stage.label}`, 28, 36);
+      sCtx.fillStyle = stage.lightLag > 3 ? '#f43f5e' : '#3b82f6';
+      sCtx.font = '600 13px sans-serif';
+      sCtx.fillText(`Tiers (b=20): ${stage.tiers}   ·   Light-Cone Lag: ${stage.lightLag} steps (local shift = 3)`, 690, 36);
+
+      // Top log-scale scrubber bar
+      for (let i = 0; i < SCALE_STAGES.length; i++) {
+        const bx = 28 + i * 108;
+        sCtx.fillStyle = i === scaleStageIdx ? '#3b82f6' : '#18181b';
+        sCtx.fillRect(bx, 50, 98, 24);
+        sCtx.fillStyle = i === scaleStageIdx ? '#ffffff' : '#a1a1aa';
+        sCtx.font = '600 12px sans-serif';
+        sCtx.textAlign = 'center';
+        sCtx.fillText(SCALE_STAGES[i].short, bx + 49, 66);
+      }
+      sCtx.textAlign = 'left';
+
+      // Horizontal bars for all 10 topologies
+      for (let i = 0; i < TOPO_NAMES.length; i++) {
+        const y = 94 + i * 24;
+        const val = stage.scores[i];
+        sCtx.fillStyle = '#a1a1aa';
+        sCtx.font = '12px sans-serif';
+        sCtx.fillText(TOPO_NAMES[i], 28, y + 13);
+        sCtx.fillStyle = '#18181b';
+        sCtx.fillRect(230, y + 2, 760, 15);
+        if (val > 0) {
+          const bw = Math.floor((val / 100) * 760);
+          sCtx.fillStyle = val >= 80 ? '#10b981' : val >= 55 ? '#3b82f6' : '#8b5cf6';
+          sCtx.fillRect(230, y + 2, bw, 15);
+          sCtx.fillStyle = '#fafafa';
+          sCtx.fillText(`${val}`, 1004, y + 13);
+        } else {
+          sCtx.fillStyle = '#f43f5e';
+          sCtx.font = '600 12px sans-serif';
+          sCtx.fillText('FAIL / INAPPLICABLE', 1004, y + 13);
+        }
+      }
+
+      document.getElementById('caption-scale').textContent = `Scale N = ${stage.short} (${stage.label}): ${stage.note}`;
+    }
+
     function loop() {
       drawWeeds();
       drawRing();
       drawTrans();
+      drawScale();
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

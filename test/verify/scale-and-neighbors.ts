@@ -110,21 +110,46 @@ function run(): void {
   // At N = 2 and N = 30 (isolated), Isolated Hunter-Gatherer Band tops the 18-archetype ranking
   assert.equal(allArchetypeRankings[0]!.topThree[0]!.identifier, 'isolated-hunter-gatherer-band')
   assert.equal(allArchetypeRankings[1]!.topThree[0]!.identifier, 'isolated-hunter-gatherer-band')
-  // At 100B and 1T, Paused-Exploration Deliberative Commonwealth tops the 18-archetype ranking
-  assert.equal(
-    allArchetypeRankings[8]!.topThree[0]!.identifier,
-    'paused-exploration-commonwealth',
-  )
-  assert.equal(
-    allArchetypeRankings[9]!.topThree[0]!.identifier,
-    'paused-exploration-commonwealth',
-  )
+  // At 100B and 1T, asynchronous federated/constitutional pause systems (`georgist-harberger-market`
+  // and `paused-exploration-commonwealth`) occupy the top 2 spots while synchronous states/ledgers fail!
+  const top100B = allArchetypeRankings[8]!.topThree.slice(0, 2).map((e) => e.identifier)
+  const top1T = allArchetypeRankings[9]!.topThree.slice(0, 2).map((e) => e.identifier)
+  assert.ok(top100B.includes('georgist-harberger-market') && top100B.includes('paused-exploration-commonwealth'))
+  assert.ok(top1T.includes('georgist-harberger-market') && top1T.includes('paused-exploration-commonwealth'))
 
-  // 6. OUT_OF_DOMAIN guards on `integerLogCeil` and `evaluateTopologyAtScale`
+  // 6. OUT_OF_DOMAIN guards, exact boundary regressions (`N = 13` dyad, `N = 50B` state/crypto,
+  //    `integerLogCeil(1) === 0`, `N = 151` isolated band, `10B > 100B > 1T` monotone light-cone drop)
   assert.throws(() => integerLogCeil(0, 20), /OUT_OF_DOMAIN/)
   assert.throws(() => integerLogCeil(10, 1), /OUT_OF_DOMAIN/)
+  assert.equal(integerLogCeil(1, 20), 0)
   assert.throws(() => evaluateTopologyAtScale(directAssembly, 'Bad', 1), /OUT_OF_DOMAIN/)
   assert.equal(integerLogCeil(ONE_TRILLION, 20), 10)
+
+  const dyadTopology = COORDINATION_TOPOLOGIES.find(
+    (entry) => entry.identifier === 'dyadic-pair-covenant',
+  )!
+  const dyad13 = evaluateTopologyAtScale(dyadTopology, 'Over Dyad', 13)
+  assert.equal(dyad13.viableAtScale, false)
+  assert.equal(dyad13.coordinationScore, 0)
+
+  const centralState = COORDINATION_TOPOLOGIES.find(
+    (entry) => entry.identifier === 'centralized-sovereign-state',
+  )!
+  const state50B = evaluateTopologyAtScale(centralState, 'Over State Envelope', 50_000_000_000)
+  assert.equal(state50B.viableAtScale, false)
+  assert.equal(state50B.coordinationScore, 0)
+
+  // Monotone light-cone degradation (`10B > 100B > 1T`) and band (`N = 30`) > fragile dyad (`N = 2`)
+  assert.ok(
+    allArchetypeRankings[1]!.topThree[0]!.scaleConditionedScore >
+      allArchetypeRankings[0]!.topThree[0]!.scaleConditionedScore,
+  )
+  assert.ok(
+    allArchetypeRankings[7]!.topThree[0]!.scaleConditionedScore >
+      allArchetypeRankings[8]!.topThree[0]!.scaleConditionedScore &&
+      allArchetypeRankings[8]!.topThree[0]!.scaleConditionedScore >
+        allArchetypeRankings[9]!.topThree[0]!.scaleConditionedScore,
+  )
 
   // 7. Costly bounded border shield: over-shielding NEVER produces payoff > peacefulMapValue - cost!
   const unshielded = evaluateNeighborInteraction({

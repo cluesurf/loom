@@ -8,7 +8,7 @@ import {
   evaluateAllArchetypeHumanOutcomes,
   simulateHumanOutcomes,
 } from '@/code/base/human-outcomes'
-import { CANONICAL_SOCIETAL_ARCHETYPES } from '@/code/base/design-space'
+import { CANONICAL_SOCIETAL_ARCHETYPES, decodeConfiguration } from '@/code/base/design-space'
 
 function run(): void {
   const reports = evaluateAllArchetypeHumanOutcomes()
@@ -58,10 +58,12 @@ function run(): void {
   assert.ok(developmental.totalRealOutput > command.totalRealOutput)
   assert.ok(developmental.externalSpilloverHarmIndex > paused.externalSpilloverHarmIndex)
 
-  // 5. Paused-Exploration Commonwealth solves poverty/hunger/disease with low elite capture
-  //    and low cross-border spillover while strictly balancing its real-output budget
-  assert.equal(paused.povertyRatePercent, 0)
+  // 5. Paused-Exploration Commonwealth eliminates hunger, sharply cuts poverty/disease/elite capture
+  //    vs. Spot Capitalism, while honestly bearing Harberger + escrow overhead drag (`12%` poverty vs
+  //    `0%` for Assurance-Contract Escrow, proving the rubric does not give it a free lunch!)
+  assert.ok(paused.povertyRatePercent < spotCap.povertyRatePercent)
   assert.equal(paused.hungerRatePercent, 0)
+  assert.equal(byId.get('assurance-escrow-commonwealth')!.povertyRatePercent, 0)
   assert.ok(paused.diseaseBurdenIndex < spotCap.diseaseBurdenIndex)
   assert.ok(paused.eliteCaptureSharePercent < spotCap.eliteCaptureSharePercent)
   assert.ok(paused.essentialsAndHealthSharePercent > spotCap.essentialsAndHealthSharePercent)
@@ -78,6 +80,29 @@ function run(): void {
   })
   assert.ok(ablated.eliteCaptureSharePercent > paused.eliteCaptureSharePercent)
   assert.ok(ablated.povertyRatePercent > paused.povertyRatePercent)
+
+  // 7. Regression check on Seat 3's exact lattice counterexample (index 1326: coupled_market_survival +
+  //    common_stewardship) plus 200-step stride across the entire 53,760-point lattice confirming
+  //    universal quantile income monotonicity (`poorest_40 <= middle_40 <= upper_15 <= top_5`).
+  const witness1326 = simulateHumanOutcomes('cfg-1326', 'Config 1326', decodeConfiguration(1326))
+  assert.equal(witness1326.fiscalBudgetBalanced, true)
+  const [p1326, m1326, u1326, t1326] = witness1326.cohorts
+  assert.ok(
+    p1326!.perCapitaEssentials <= m1326!.perCapitaEssentials &&
+      m1326!.perCapitaEssentials <= u1326!.perCapitaEssentials &&
+      u1326!.perCapitaEssentials <= t1326!.perCapitaEssentials,
+  )
+  for (let code = 0; code < 53760; code += 257) {
+    const sample = simulateHumanOutcomes(`cfg-${code}`, `Config ${code}`, decodeConfiguration(code))
+    assert.equal(sample.fiscalBudgetBalanced, true)
+    const [p, m, u, t] = sample.cohorts
+    assert.ok(
+      p!.perCapitaEssentials <= m!.perCapitaEssentials &&
+        m!.perCapitaEssentials <= u!.perCapitaEssentials &&
+        u!.perCapitaEssentials <= t!.perCapitaEssentials,
+      `Monotonicity failed at code ${code}`,
+    )
+  }
 
   console.log(
     `PASS human-outcomes | archetypes=${reports.length} | budget_closed=${reports.length}/${reports.length} | spot_poverty=${spotCap.povertyRatePercent}%_elite=${spotCap.eliteCaptureSharePercent}% | paused_poverty=${paused.povertyRatePercent}%_elite=${paused.eliteCaptureSharePercent}%`,

@@ -41,12 +41,13 @@ A society cannot be collapsed to one scalar score (`Loom.institutional_profile_a
 
 Loom's parameterized scenario evaluator (`code/base/societal-evaluator.ts`) computes `0..100` comparative indices on **six primitive domestic axes** (`Pause Stability`, `Ecological Viability`, `Local Adaptability`, `Anti-Capture Resilience`, `Survival Security`, `Individual Autonomy`) plus a **derived composite summary** (`Welf*`). Multi-objective Pareto status is computed strictly across the **six primitive domestic axes** within the 17-archetype benchmark set (excluding derived `Welf*` and external `Border`).
 
-## 4. Seventeen Canonical Societal Archetypes (`L1/L2` Parameterized Scenario Rubric)
+## 4. Eighteen Canonical Societal Archetypes (`L1/L2` Parameterized Scenario Rubric)
 
-> **Model Grade Disclosure.** The numbers below are deterministic `L1/L2` comparative rubric outputs generated from explicit axis-to-parameter rules (`deriveInstitutionalMechanics`) on a single 6-agent stress scenario (`pnpm demo:societies`). They are NOT Lean-proved theorems or empirical national measurements.
+> **Model Grade Disclosure.** The numbers below are deterministic `L1/L2` comparative rubric outputs generated from explicit axis-to-parameter rules (`deriveInstitutionalMechanics`) on a single 6-agent anonymous stress scenario (`pnpm demo:societies`). They are NOT Lean-proved theorems or empirical national measurements. (At small geographically isolated scale `N = 2..150`, `Isolated Hunter-Gatherer Band` rises to `#1` in the scale-conditioned ranking in `03-decentralized-scale-and-neighbors.md`.)
 
 | Archetype | Code | Welf* | Paus | Ecol | Adap | Anti | Surv | Auto | Capture (A/R) | Border | Pareto (6D) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Isolated Hunter-Gatherer Band | `25468` | `18` | `10` | `36` | `24` | `60` | `100` | `72` | `no/no` | `OPEN` | dominated |
 | Spot Competitive Capitalism | `0` | `25` | `10` | `5` | `95` | `29` | `67` | `78` | `no/YES` | `OPEN` | dominated |
 | Financialized Rentier Capitalism | `7` | `25` | `10` | `5` | `85` | `34` | `67` | `82` | `no/YES` | `OPEN` | dominated |
 | Regulated Welfare Capitalism | `411` | `32` | `25` | `36` | `100` | `50` | `89` | `92` | `no/YES` | `OPEN` | **FRONTIER** |

@@ -8,7 +8,7 @@ Comparative real-world observations mapping documented societal systems onto Loo
 
 A purely abstract model can make pausing look effortless or markets look frictionless. Real countries illustrate the structural trade-offs modeled in `Loom.SocietalHardWalls` and `Loom.ScaleAndNeighbors` operating inside physical infrastructure, ecological footprint, corruption channels, and daily civic freedom.
 
-## 2. Eight Comparative Societal Cases
+## 2. Nine Comparative Societal Cases
 
 ### Case A: China (State-Directed Developmental Hybrid)
 
@@ -23,7 +23,7 @@ A purely abstract model can make pausing look effortless or markets look frictio
 
 ### Case B: United States (Spot and Financialized Market Democracy Hybrid)
 
-- **Closest Loom Archetype:** Hybrid spanning `spot-competitive-capitalism` (Code `0`), `financialized-rentier-capitalism` (Code `3`, inside a constitutional legal frame), and `regulated-social-democracy` (Code `411`).
+- **Closest Loom Archetype:** Hybrid spanning `spot-competitive-capitalism` (Code `0`), `financialized-rentier-capitalism` (Code `7`, inside a constitutional legal frame), and `regulated-social-democracy` (Code `411`).
 - **Documented Strengths:**
   - High decentralized commercial experimentation, deep venture capital mobilization, an independent judiciary, strong legal protections for speech and reversible personal autonomy, and long-horizon public basic research ecosystems (DARPA, NIH, NSF, public universities). US aggregate CO2 emissions have also declined substantially since their 2007 peak through energy transitions and state-level policies.
 - **Documented Costs and Structural Failure Modes:**
@@ -83,6 +83,16 @@ A purely abstract model can make pausing look effortless or markets look frictio
   - Severe Hayekian information and pricing collapse as economic complexity grew (chronic shortages alongside useless surpluses, falsified upward production reports).
   - Severe ecological disasters (Aral Sea desiccation, industrial contamination, Chernobyl secrecy) showing that removing markets does NOT protect the environment when upward telemetry is censored and local accountability is crushed.
   - Severe authoritarian suppression of civic autonomy and political freedom.
+
+### Case I: Immediate-Return vs. Delayed-Return Hunter-Gatherer Bands (Hadza, Ju/'hoansi, Mbuti vs. Pacific Northwest Coast Foragers)
+
+- **Closest Loom Archetype:** `isolated-hunter-gatherer-band` (Code `25468`) when geographically separated and nomadic; shifts toward `ostrom-polycentric-commons` or `feudal-tributary-hierarchy` once sedentism and storable surplus appear.
+- **Documented Strengths (Why Isolated Small Bands Avoid Both Bosses and Preemption Races):**
+  - Immediate-return nomadic foragers (Hadza of Tanzania, Ju/'hoansi of the Kalahari, Mbuti of the Ituri Forest; Woodburn 1982, Boehm 1999, Kelly 2013) live in bands of roughly `20` to `50` people inside Dunbar face-to-face attention capacity (`N - 1 <= 150`). Repeated lifetime visibility sustains cooperation natively without standing police or escrow contracts, mutual-aid meat sharing pools smooth daily hunting luck, and reverse-dominance leveling (collective ridicule, refusal to follow, and fission-fusion exit) prevents both central bosses and private wealth hoarding.
+  - Low regional population density creates a natural geographic distance shield (`Loom.isolated_small_band_pause_and_solitary_ceiling`), attenuating rival raiding at zero standing military cost.
+- **Documented Costs and Structural Boundaries:**
+  - **Minimum Efficient Scale Wall (`Loom.minimum_efficient_scale_threshold_wall`):** Bands of `30` people cannot staff specialized hospitals, antibiotic manufacturing, scientific labs, or industrial infrastructure, leaving vulnerability to injury, trauma, and regional drought.
+  - **Sedentism and Surplus Inflection:** Where foraging resources were dense and storable (such as Pacific Northwest Coast salmon and cedar economies among the Kwakiutl and Haida, or Calusa coastal chiefdoms), geographic isolation disappeared, storable surplus accumulated, and societies rapidly developed hereditary elites, territorial defense, and inter-group raiding. Geographic isolation and non-storable surplus, not romanticized human nature, kept the egalitarian band stable.
 
 ## 3. Main Comparative Takeaway
 

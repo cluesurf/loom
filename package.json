@@ -48,6 +48,10 @@
     "./transitions": {
       "types": "./host/code/base/transitions.d.ts",
       "import": "./host/code/base/transitions.js"
+    },
+    "./adoption-blockers": {
+      "types": "./host/code/base/adoption-blockers.d.ts",
+      "import": "./host/code/base/adoption-blockers.js"
     }
   },
   "files": [
@@ -68,6 +72,7 @@
     "demo:scale": "tsx --no-warnings=ExperimentalWarning task/demo-scale-and-neighbors.ts",
     "demo:human": "tsx --no-warnings=ExperimentalWarning task/demo-human-outcomes.ts",
     "demo:transitions": "tsx --no-warnings=ExperimentalWarning task/demo-transitions.ts",
+    "demo:blockers": "tsx --no-warnings=ExperimentalWarning task/demo-adoption-blockers.ts",
     "check:math": "tsx --no-warnings=ExperimentalWarning task/check-markdown-math.ts",
     "check:lean": "cd code/proof && lake build && lake env lean Axioms.lean",
     "test:holon": "tsx --no-warnings=ExperimentalWarning test/run.ts",

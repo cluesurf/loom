@@ -39,6 +39,7 @@ function main(): void {
   ])
 
   const origins = [
+    'isolated-hunter-gatherer-band',
     'spot-competitive-capitalism',
     'financialized-rentier-capitalism',
     'regulated-social-democracy',

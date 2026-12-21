@@ -21,6 +21,7 @@ type SuiteGroup =
   | 'scale-and-neighbors'
   | 'human-outcomes'
   | 'transitions'
+  | 'adoption-blockers'
 
 interface SuiteSpecification {
   readonly group: SuiteGroup
@@ -45,6 +46,7 @@ export const SUITE_REGISTRY: readonly SuiteSpecification[] = [
   { group: 'scale-and-neighbors', relativePath: 'test/verify/scale-and-neighbors.ts' },
   { group: 'human-outcomes', relativePath: 'test/verify/human-outcomes.ts' },
   { group: 'transitions', relativePath: 'test/verify/transitions.ts' },
+  { group: 'adoption-blockers', relativePath: 'test/verify/adoption-blockers.ts' },
 ]
 
 function findTsxBinary(packageRoot: string): string {

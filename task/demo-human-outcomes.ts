@@ -1,5 +1,5 @@
 /**
- * Live Deterministic Demo: Human Outcomes Across All 17 Societal Archetypes
+ * Live Deterministic Demo: Human Outcomes Across All 18 Societal Archetypes
  * (Real Output, Poverty, Hunger, Disease Burden, Top-5% Elite Capture,
  * Essentials+Health Share, and Cross-Border Spillover Harm).
  */

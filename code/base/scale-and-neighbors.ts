@@ -419,8 +419,8 @@ export const POPULATION_SCALES: readonly PopulationScaleCheckpoint[] = [
     physicalSpan: 'cis_lunar_inner_solar',
     signalRoundTripLatencySteps: 4,
     localShiftIntervalSteps: 3,
-    defaultBorderMode: 'neighbor_contact',
-    naturalDistanceShield: 25,
+    defaultBorderMode: 'isolated',
+    naturalDistanceShield: 35,
   },
   {
     label: 'Interplanetary Archipelago',
@@ -464,14 +464,14 @@ export function integerLogCeil(value: number, base: number): number {
     power *= bigBase
     exponent += 1
   }
-  return Math.max(1, exponent)
+  return exponent
 }
 
 /**
  * Evaluates a coordination topology at population `N` (`2 <= N <= 1,000,000,000,000`)
  * under exact Handshaking Lemma attention cap `attentionCap = 150` (`N > D + 1`),
- * minimum institutional scale, geographic isolation vs. dense neighbor contact, and
- * macro-scale physical signal latency (`signalRoundTripLatencySteps`).
+ * universal minimum/maximum institutional scale envelopes, geographic isolation vs.
+ * dense neighbor contact, and macro-scale physical signal latency.
  */
 export function evaluateTopologyAtScale(
   topology: TopologySpecification,
@@ -482,6 +482,9 @@ export function evaluateTopologyAtScale(
     readonly borderMode?: BorderContactMode
     readonly signalRoundTripLatencySteps?: number
     readonly localShiftIntervalSteps?: number
+    readonly physicalEnforcementOverride?: boolean
+    readonly plutocracyCappedOverride?: boolean
+    readonly sybilResistantOverride?: boolean
   },
 ): ScaleViabilityCell {
   if (!Number.isSafeInteger(population) || population < 2) {
@@ -493,6 +496,10 @@ export function evaluateTopologyAtScale(
     options?.signalRoundTripLatencySteps ??
     (population >= 1_000_000_000_000 ? 12 : population >= 100_000_000_000 ? 4 : 0)
   const localShiftInterval = options?.localShiftIntervalSteps ?? 3
+  const physicalEnforcementAvailable =
+    options?.physicalEnforcementOverride ?? topology.physicalEnforcementAvailable
+  const plutocracyCapped = options?.plutocracyCappedOverride ?? topology.plutocracyCapped
+  const sybilResistant = options?.sybilResistantOverride ?? topology.sybilResistant
 
   const localBranching = 20
   let tiersRequired = 1
@@ -500,37 +507,39 @@ export function evaluateTopologyAtScale(
   let viableAtScale = true
   const failureReasons: string[] = []
 
-  // 1. Minimum institutional population check
+  // 1. Universal minimum and maximum institutional population checks
   if (population < topology.minimumViablePopulation) {
     viableAtScale = false
     failureReasons.push('population_below_minimum_institutional_scale')
+  }
+  if (population > topology.maximumViablePopulation) {
+    viableAtScale = false
+    failureReasons.push(
+      topology.perPersonLinkComplexity === 'quadratic_all_to_all' &&
+        topology.maximumViablePopulation < attentionCap + 1
+        ? 'exceeds_household_span_without_band_or_tiers'
+        : 'exceeds_modeled_network_envelope',
+    )
   }
 
   // 2. Link complexity & Dunbar / Handshaking attention wall
   if (topology.perPersonLinkComplexity === 'quadratic_all_to_all') {
     tiersRequired = 1
     perPersonLoad = population - 1
-    const cap = Math.min(attentionCap, topology.maxFlatAttentionPopulation)
-    if (population > cap + 1) {
+    if (population > attentionCap + 1) {
       viableAtScale = false
-      failureReasons.push(
-        cap < attentionCap
-          ? 'exceeds_household_span_without_band_or_tiers'
-          : 'flat_ties_exceed_human_attention_cap',
-      )
+      if (!failureReasons.includes('flat_ties_exceed_human_attention_cap')) {
+        failureReasons.push('flat_ties_exceed_human_attention_cap')
+      }
     }
   } else if (topology.perPersonLinkComplexity === 'logarithmic_tiered') {
-    tiersRequired = integerLogCeil(population, localBranching)
+    tiersRequired = Math.max(1, integerLogCeil(population, localBranching))
     perPersonLoad = Math.min(population - 1, tiersRequired * localBranching)
-    if (population > topology.maximumViablePopulation) {
-      viableAtScale = false
-      failureReasons.push('exceeds_modeled_network_envelope')
-    }
   } else if (topology.perPersonLinkComplexity === 'constant_price') {
     tiersRequired = 1
     perPersonLoad = Math.min(population - 1, 12)
   } else {
-    tiersRequired = integerLogCeil(population, localBranching)
+    tiersRequired = Math.max(1, integerLogCeil(population, localBranching))
     perPersonLoad = Math.min(population - 1, 10)
   }
 
@@ -540,10 +549,9 @@ export function evaluateTopologyAtScale(
     failureReasons.push('lightcone_latency_breaks_synchronous_global_control')
   }
 
-  // 4. Parameterized L1/L2 local-information and coordination fidelity rubric
-  let coordinationScore = viableAtScale ? 85 : 10
+  // 4. Parameterized L1/L2 local-information and coordination fidelity rubric (`0` when non-viable)
+  let coordinationScore = viableAtScale ? 85 : 0
   if (viableAtScale) {
-    // Small-scale native advantage: zero bureaucracy and full face-to-face transparency
     if (topology.identifier === 'dyadic-pair-covenant' && population <= 12) {
       coordinationScore = 94
       if (borderMode === 'neighbor_contact') {
@@ -578,25 +586,23 @@ export function evaluateTopologyAtScale(
       coordinationScore -= (tiersRequired - 4) * 4
     }
     if (signalLatency > localShiftInterval && topology.supportsAsynchronousHabitatAutonomy) {
-      // Asynchronous inter-habitat coordination pays modest inter-node treaty delay
       coordinationScore -= signalLatency >= 10 ? 8 : 4
     }
-    if (!topology.physicalEnforcementAvailable && population >= 50_000) {
+    if (!physicalEnforcementAvailable && population >= 50_000) {
       coordinationScore -= 20
       failureReasons.push('no_physical_last_mile_enforcement_at_anonymous_scale')
     }
-    if (!topology.sybilResistant && population >= 500) {
+    if (!sybilResistant && population >= 500) {
       coordinationScore -= 18
       failureReasons.push('sybil_identity_vulnerability_beyond_face_to_face_scale')
     }
-    if (!topology.plutocracyCapped && population >= 50_000) {
+    if (!plutocracyCapped && population >= 50_000) {
       coordinationScore -= 14
       failureReasons.push('unbounded_wealth_or_stake_concentration_risk')
     }
+    if (coordinationScore < 5) coordinationScore = 5
+    if (coordinationScore > 100) coordinationScore = 100
   }
-
-  if (coordinationScore < 5) coordinationScore = 5
-  if (coordinationScore > 100) coordinationScore = 100
 
   return {
     topologyIdentifier: topology.identifier,
@@ -689,9 +695,10 @@ export function nativeTopologyForArchetype(
       return 'direct-horizontal-assembly'
     case 'spot-competitive-capitalism':
     case 'financialized-rentier-capitalism':
+      return 'decentralized-price-market'
     case 'regulated-social-democracy':
     case 'georgist-harberger-market':
-      return 'decentralized-price-market'
+      return 'two-speed-federated-commonwealth'
     case 'cooperative-market-socialism':
     case 'guild-craft-federation':
       return 'federated-guild-cooperatives'
@@ -759,10 +766,26 @@ export function rankArchetypesAtScale(
         ? topologyMap.get('dyadic-pair-covenant')!
         : topology
 
+    // Derive effective enforcement, wealth-cap, and Sybil-resistance flags directly from the
+    // archetype's actual 7-axis institutional coordinates rather than blindly inheriting raw flags.
+    const physicalEnforcementOverride =
+      archetype.configuration.governance !== 'exit_competition'
+    const plutocracyCappedOverride =
+      archetype.configuration.ownership !== 'private_exclusive' &&
+      !record.stress.regulatorCaptured
+    const sybilResistantOverride =
+      archetype.configuration.governance === 'constitutional_veto_sunset' ||
+      archetype.configuration.governance === 'polycentric_graduated' ||
+      archetype.configuration.governance === 'coercive_monopoly' ||
+      scale.population <= 151
+
     const cell = evaluateTopologyAtScale(effectiveTopology, scale.label, scale.population, 150, {
       borderMode,
       signalRoundTripLatencySteps: scale.signalRoundTripLatencySteps,
       localShiftIntervalSteps: scale.localShiftIntervalSteps,
+      physicalEnforcementOverride,
+      plutocracyCappedOverride,
+      sybilResistantOverride,
     })
 
     const failureReasons = [...cell.failureReasons]
@@ -797,16 +820,17 @@ export function rankArchetypesAtScale(
         6,
     )
 
-    // Geographic isolation bonus for band/gift economies at small isolated scale (`N <= 150`):
-    // natural distance closes the open-border wall and face-to-face repeated play replaces escrow!
+    // Geographic isolation bonus for band/gift economies at exact Handshaking Dunbar scale (`N <= 151`):
+    // natural distance closes the open-border wall and face-to-face repeated play replaces escrow.
+    // At N = 2 (dyad), deduct -6 for thin risk-pooling and specialist fragility vs. a 30-person band.
     let isolationAdjustment = 0
     if (
-      scale.population <= 150 &&
+      scale.population <= 151 &&
       borderMode === 'isolated' &&
       (archetype.identifier === 'isolated-hunter-gatherer-band' ||
         archetype.identifier === 'gift-reciprocity-economy')
     ) {
-      isolationAdjustment = archetype.identifier === 'isolated-hunter-gatherer-band' ? 28 : 16
+      isolationAdjustment = archetype.identifier === 'isolated-hunter-gatherer-band' ? 18 : 14
     } else if (
       borderMode === 'neighbor_contact' &&
       record.stress.openBorderVulnerable &&
@@ -814,11 +838,14 @@ export function rankArchetypesAtScale(
     ) {
       isolationAdjustment = -8
     }
+    const dyadFragilityAdjustment = scale.population <= 2 ? -6 : 0
 
     const rawScore = viableAtScale
-      ? Math.round((domesticMean * 55 + cell.coordinationScore * 45) / 100) + isolationAdjustment
-      : 5
-    const scaleConditionedScore = Math.max(5, Math.min(100, rawScore))
+      ? Math.round((domesticMean * 55 + cell.coordinationScore * 45) / 100) +
+        isolationAdjustment +
+        dyadFragilityAdjustment
+      : 0
+    const scaleConditionedScore = viableAtScale ? Math.max(5, Math.min(100, rawScore)) : 0
 
     return {
       identifier: archetype.identifier,
