@@ -3,7 +3,7 @@ import Loom
 /-!
 # Loom: Frozen Headline Theorem Manifest (`Statements.lean`)
 
-Referee-auditable manifest referencing all 26 public headline theorems exported
+Referee-auditable manifest referencing all 29 public headline theorems exported
 by the `Loom` Lean `4.35.0` formal proof suite across all 8 theorem-bearing
 library modules.
 
@@ -60,12 +60,15 @@ private def manifest_SocietalHardWalls : List Unit := [
   checkHeadline (@Loom.non_unanimous_holon_surrogate_drift)
 ]
 
-/-- `Loom.ScaleAndNeighbors` (4 headline theorems). -/
+/-- `Loom.ScaleAndNeighbors` (7 headline theorems). -/
 private def manifest_ScaleAndNeighbors : List Unit := [
   checkHeadline (@Loom.scale_communication_wall_and_federated_escape),
   checkHeadline (@Loom.decentralized_sybil_and_plutocracy_capture_wall),
   checkHeadline (@Loom.inter_society_asymmetric_interaction_equilibrium),
-  checkHeadline (@Loom.multi_scale_blast_radius_vs_mobilization_tradeoff)
+  checkHeadline (@Loom.multi_scale_blast_radius_vs_mobilization_tradeoff),
+  checkHeadline (@Loom.isolated_small_band_pause_and_solitary_ceiling),
+  checkHeadline (@Loom.minimum_efficient_scale_threshold_wall),
+  checkHeadline (@Loom.macro_scale_lightcone_and_hierarchy_latency_wall)
 ]
 
 /-- `Loom.Transitions` (2 headline theorems). -/
@@ -74,7 +77,7 @@ private def manifest_Transitions : List Unit := [
   checkHeadline (@Loom.reform_transition_requires_bridge_viability)
 ]
 
-/-- Complete manifest of all 26 public headline theorems across 8 modules. -/
+/-- Complete manifest of all 29 public headline theorems across 8 modules. -/
 def loomHeadlineManifest : List (List Unit) := [
   manifest_DesignSpace,
   manifest_PreemptionDilemma,
@@ -86,6 +89,6 @@ def loomHeadlineManifest : List (List Unit) := [
   manifest_Transitions
 ]
 
-/-- Kernel-checked total headline theorem count (`26`). -/
+/-- Kernel-checked total headline theorem count (`29`). -/
 theorem manifest_total_count :
-    (loomHeadlineManifest.map List.length).sum = 26 := rfl
+    (loomHeadlineManifest.map List.length).sum = 29 := rfl

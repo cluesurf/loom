@@ -6,9 +6,11 @@
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const ROOT = process.argv[2] ?? process.cwd()
+const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = process.argv[2] ?? PACKAGE_ROOT
 const SKIP_DIRECTORIES = new Set(['node_modules', '.git', '.lake', 'tmp', 'dist', 'host', 'target'])
 
 function collectMarkdownFiles(directory: string, output: string[] = []): string[] {

@@ -1,6 +1,7 @@
 /**
- * Live Deterministic Demo: Decentralized vs. Centralized Topologies across
- * Five Population Scales (50 to 500,000,000) and Costly Neighbor Border Dynamics.
+ * Live Deterministic Demo: Full Scale Ranking (`2` to `1,000,000,000,000` / 1 Trillion),
+ * Isolated Hunter-Gatherer Bands vs. Neighbor Contact, 10 Topologies, 18 Archetypes,
+ * and Multi-Society Costly Border Dynamics.
  */
 
 import {
@@ -8,6 +9,8 @@ import {
   POPULATION_SCALES,
   evaluateNeighborInteraction,
   evaluateTopologyAtScale,
+  rankArchetypesAcrossAllScales,
+  rankTopologiesAtScale,
   simulateMultiSocietyBorderRing,
 } from '../code/base/scale-and-neighbors'
 
@@ -21,36 +24,62 @@ function padLeft(value: number | string, width: number): string {
 }
 
 function main(): void {
-  console.log('=== LOOM THEORY: DECENTRALIZED VS. CENTRALIZED TOPOLOGIES BY SCALE ===')
+  console.log('=== LOOM THEORY: 10 TOPOLOGIES ACROSS 10 SCALES (2 TO 1,000,000,000,000) ===')
   console.log(
-    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | attention_cap=150 (exact Handshaking bound N > D + 1 = 151) | local_branching=20 | score=local_info_and_coordination_rubric_5_to_100\n',
+    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | attention_cap=150 (exact Handshaking bound N > D + 1 = 151) | local_branching=20 | lightcone_wall=100B_and_1T | L1/L2 comparative rubric\n',
   )
 
   const header =
-    padRight('Topology', 41) +
-    padLeft('Class', 14) +
-    padLeft('Crisis', 7) +
-    padLeft('Blast%', 7) +
-    POPULATION_SCALES.map((scale) => padLeft(scale.population.toLocaleString('en-US'), 12)).join('')
+    padRight('Topology', 39) +
+    POPULATION_SCALES.map((scale) => padLeft(scale.shortLabel, 7)).join('')
   console.log(header)
   console.log('-'.repeat(header.length))
 
   for (const topology of COORDINATION_TOPOLOGIES) {
     const scaleCells = POPULATION_SCALES.map((scale) => {
-      const cell = evaluateTopologyAtScale(topology, scale.label, scale.population)
-      return padLeft(cell.viableAtScale ? `${cell.coordinationScore}` : 'FAIL', 12)
+      const cell = evaluateTopologyAtScale(topology, scale.label, scale.population, 150, {
+        borderMode: scale.defaultBorderMode,
+        signalRoundTripLatencySteps: scale.signalRoundTripLatencySteps,
+        localShiftIntervalSteps: scale.localShiftIntervalSteps,
+      })
+      return padLeft(cell.viableAtScale ? `${cell.coordinationScore}` : 'FAIL', 7)
     }).join('')
+    console.log(padRight(topology.title, 39) + scaleCells)
+  }
+
+  console.log('\n=== GEOGRAPHIC ISOLATION VS. DENSE NEIGHBOR CONTACT AT BAND SCALE (N = 30) ===')
+  const bandScale = POPULATION_SCALES[1]!
+  const isoBand = rankTopologiesAtScale(bandScale, 'isolated')
+  const denseBand = rankTopologiesAtScale(bandScale, 'neighbor_contact')
+  console.log(
+    `Isolated (natural distance shield): #1 ${isoBand.ranked[0]!.topologyTitle} (${isoBand.ranked[0]!.coordinationScore}) | #2 ${isoBand.ranked[1]!.topologyTitle} (${isoBand.ranked[1]!.coordinationScore})`,
+  )
+  console.log(
+    `Dense Neighbor Contact (shield = 0): #1 ${denseBand.ranked[0]!.topologyTitle} (${denseBand.ranked[0]!.coordinationScore}) | Foraging Band drops to ${denseBand.ranked.find((e) => e.topologyIdentifier === 'egalitarian-foraging-band')!.coordinationScore}`,
+  )
+
+  console.log('\n=== FULL SOCIETAL ARCHETYPE RANKING FROM 2 PEOPLE TO 1 TRILLION (TOP 3 PER SCALE) ===')
+  const archetypeRankings = rankArchetypesAcrossAllScales()
+  for (const item of archetypeRankings) {
+    const topLine = item.topThree
+      .map((entry, idx) => `#${idx + 1} ${entry.title} (${entry.scaleConditionedScore})`)
+      .join(' | ')
     console.log(
-      padRight(topology.title, 41) +
-        padLeft(topology.architectureClass, 14) +
-        padLeft(`${topology.crisisActivationSteps}st`, 7) +
-        padLeft(`${topology.singlePointBlastRadiusFractionPercent}%`, 7) +
-        scaleCells,
+      `${padLeft(item.scale.shortLabel, 5)} (${padRight(item.scale.label, 26)}) [${padRight(item.borderMode, 16)}] viable=${padLeft(item.viableCount, 2)}/18 -> ${topLine}`,
     )
   }
 
   console.log('\n=== INTERACTING NEIGHBORING SOCIETIES: COSTLY BORDER SHIELDS & 8-SOCIETY RING ===')
   const borderCases = [
+    evaluateNeighborInteraction({
+      label: 'isolated_band_natural_distance_shield_zero_cost',
+      peacefulMapValue: 100,
+      defensiveMobilizeValue: 70,
+      neighborRaidGain: 35,
+      crossBorderSpilloverDamage: 20,
+      borderAdjustmentShield: 60,
+      shieldCost: 0,
+    }),
     evaluateNeighborInteraction({
       label: 'unshielded_pausing_society_vs_racing_neighbor',
       peacefulMapValue: 100,
@@ -59,15 +88,6 @@ function main(): void {
       crossBorderSpilloverDamage: 20,
       borderAdjustmentShield: 0,
       shieldCost: 0,
-    }),
-    evaluateNeighborInteraction({
-      label: 'partial_shield_still_leaks_spillover',
-      peacefulMapValue: 100,
-      defensiveMobilizeValue: 70,
-      neighborRaidGain: 35,
-      crossBorderSpilloverDamage: 20,
-      borderAdjustmentShield: 35,
-      shieldCost: 6,
     }),
     evaluateNeighborInteraction({
       label: 'affordable_reciprocal_border_shield',

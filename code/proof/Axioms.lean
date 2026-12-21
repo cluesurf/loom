@@ -5,7 +5,7 @@ import Statements
 /-!
 # Loom: Committed Kernel Axiom Audit (`Axioms.lean`)
 
-Prints `#print axioms` for every single one of the 26 public headline theorems
+Prints `#print axioms` for every single one of the 29 public headline theorems
 in `Loom.*` plus `manifest_total_count`, and executes a fail-closed `MetaM`
 kernel check asserting that every headline theorem depends strictly on a subset
 of `{propext, Quot.sound}` (zero `Classical.choice`, zero `sorryAx`,
@@ -46,11 +46,14 @@ set_option autoImplicit false
 #print axioms Loom.open_border_external_preemption_wall
 #print axioms Loom.non_unanimous_holon_surrogate_drift
 
--- Loom.ScaleAndNeighbors (4)
+-- Loom.ScaleAndNeighbors (7)
 #print axioms Loom.scale_communication_wall_and_federated_escape
 #print axioms Loom.decentralized_sybil_and_plutocracy_capture_wall
 #print axioms Loom.inter_society_asymmetric_interaction_equilibrium
 #print axioms Loom.multi_scale_blast_radius_vs_mobilization_tradeoff
+#print axioms Loom.isolated_small_band_pause_and_solitary_ceiling
+#print axioms Loom.minimum_efficient_scale_threshold_wall
+#print axioms Loom.macro_scale_lightcone_and_hierarchy_latency_wall
 
 -- Loom.Transitions (2)
 #print axioms Loom.inflection_point_triggers_regime_transition
@@ -87,6 +90,9 @@ open Lean in
     `Loom.decentralized_sybil_and_plutocracy_capture_wall,
     `Loom.inter_society_asymmetric_interaction_equilibrium,
     `Loom.multi_scale_blast_radius_vs_mobilization_tradeoff,
+    `Loom.isolated_small_band_pause_and_solitary_ceiling,
+    `Loom.minimum_efficient_scale_threshold_wall,
+    `Loom.macro_scale_lightcone_and_hierarchy_latency_wall,
     `Loom.inflection_point_triggers_regime_transition,
     `Loom.reform_transition_requires_bridge_viability,
     `manifest_total_count

@@ -12,9 +12,9 @@ import { CANONICAL_SOCIETAL_ARCHETYPES } from '@/code/base/design-space'
 
 function run(): void {
   const reports = evaluateAllArchetypeHumanOutcomes()
-  assert.equal(reports.length, 17)
+  assert.equal(reports.length, 18)
 
-  // 1. Exact output-partition accounting closure AND strict quantile income monotonicity across ALL 17 archetypes!
+  // 1. Exact output-partition accounting closure AND strict quantile income monotonicity across ALL 18 archetypes!
   for (const report of reports) {
     assert.equal(
       report.fiscalBudgetBalanced,
@@ -80,7 +80,7 @@ function run(): void {
   assert.ok(ablated.povertyRatePercent > paused.povertyRatePercent)
 
   console.log(
-    `PASS human-outcomes | archetypes=${reports.length} | budget_closed=17/17 | spot_poverty=${spotCap.povertyRatePercent}%_elite=${spotCap.eliteCaptureSharePercent}% | paused_poverty=${paused.povertyRatePercent}%_elite=${paused.eliteCaptureSharePercent}%`,
+    `PASS human-outcomes | archetypes=${reports.length} | budget_closed=${reports.length}/${reports.length} | spot_poverty=${spotCap.povertyRatePercent}%_elite=${spotCap.eliteCaptureSharePercent}% | paused_poverty=${paused.povertyRatePercent}%_elite=${paused.eliteCaptureSharePercent}%`,
   )
 }
 

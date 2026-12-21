@@ -252,9 +252,33 @@ export function countCoherentConfigurations(): {
 }
 
 /**
- * Seventeen canonical societal archetypes mapped onto exact 7-axis coordinates.
+ * Eighteen canonical societal archetypes mapped onto exact 7-axis coordinates.
  */
 export const CANONICAL_SOCIETAL_ARCHETYPES: readonly SocietalArchetype[] = [
+  {
+    identifier: 'isolated-hunter-gatherer-band',
+    title: 'Isolated Hunter-Gatherer Band',
+    family: 'commons',
+    summary:
+      'Geographically separated immediate-return foraging band (10 to 150 people) using gift food-sharing, common land stewardship, campfire consensus, and fission-fusion exit to prevent domination.',
+    configuration: {
+      allocation: 'gift_reciprocity',
+      ownership: 'common_stewardship',
+      survival: 'mutual_aid_pool',
+      tempo: 'synchronized_deliberation_window',
+      externality: 'shared_stock_equity',
+      information: 'deliberative_exploration',
+      governance: 'exit_competition',
+    },
+    structuralPros: [
+      'Zero Dunbar overload at band scale (N - 1 <= 150), with repeated face-to-face monitoring and reverse-dominance leveling blocking both official bosses and wealth hoarding.',
+      'Natural geographic separation closes external border preemption at zero military cost while mutual-aid meat sharing buffers daily foraging luck.',
+    ],
+    structuralCons: [
+      'Cannot sustain specialized medical, scientific, or industrial supply chains below minimum efficient scale (N < M).',
+      'Collapses rapidly if population exceeds Dunbar capacity or if sedentism and dense neighbors remove geographic isolation and add storable surplus.',
+    ],
+  },
   {
     identifier: 'spot-competitive-capitalism',
     title: 'Spot Competitive Capitalism',

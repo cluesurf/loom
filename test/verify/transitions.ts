@@ -67,6 +67,20 @@ function run(): void {
   ])
   assert.equal(regressionBorder[0]!.toRegime, 'state-directed-developmental-hybrid')
 
+  // 5b. Isolated Hunter-Gatherer Band transitions: scale expansion -> Ostrom Commons,
+  //     dense rival raiding -> Feudal Tributary Hierarchy, and 2-hop federation to Paused Commonwealth
+  const bandScale = simulateSocietalTrajectory('isolated-hunter-gatherer-band', ['scale_expansion'])
+  assert.equal(bandScale[0]!.toRegime, 'ostrom-polycentric-commons')
+  const bandRaid = simulateSocietalTrajectory('isolated-hunter-gatherer-band', [
+    'external_rival_race',
+  ])
+  assert.equal(bandRaid[0]!.toRegime, 'feudal-tributary-hierarchy')
+  const bandToPaused = findNonCoerciveReformPath(
+    'isolated-hunter-gatherer-band',
+    'paused-exploration-commonwealth',
+  )
+  assert.ok(bandToPaused !== null && bandToPaused.length === 2)
+
   // 6. Unreachable negative control: feudal-tributary-hierarchy has no direct non-coercive path
   assert.equal(
     findNonCoerciveReformPath('feudal-tributary-hierarchy', 'paused-exploration-commonwealth'),

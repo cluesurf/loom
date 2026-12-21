@@ -20,12 +20,14 @@ function main(): void {
   const lattice = countCoherentConfigurations()
   const records = evaluateAllCanonicalArchetypes()
 
-  console.log('=== LOOM THEORY: 7-AXIS SOCIETAL DESIGN LATTICE & 17-ARCHETYPE SCENARIO RUBRIC ===')
+  console.log(
+    `=== LOOM THEORY: 7-AXIS SOCIETAL DESIGN LATTICE & ${records.length}-ARCHETYPE SCENARIO RUBRIC ===`,
+  )
   console.log(
     `Design Lattice: total=${lattice.total} | coherent=${lattice.coherent} | contradictory=${lattice.contradictory}`,
   )
   console.log(
-    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | model_grade=L1_L2_parameterized_rubric | primitive_domestic_axes=6 | derived_composite=Welf | pareto_scope=6_primitive_domestic_axes_within_17_archetypes\n',
+    `Parameter Disclosure: arithmetic=exact_integer | randomness=none | model_grade=L1_L2_parameterized_rubric | primitive_domestic_axes=6 | derived_composite=Welf | pareto_scope=6_primitive_domestic_axes_within_${records.length}_archetypes\n`,
   )
 
   const header =
@@ -61,7 +63,7 @@ function main(): void {
   }
 
   const frontier = records.filter((record) => record.paretoUndominated)
-  console.log(`\n6-Axis Primitive Domestic Pareto Frontier (${frontier.length}/17):`)
+  console.log(`\n6-Axis Primitive Domestic Pareto Frontier (${frontier.length}/${records.length}):`)
   for (const record of frontier) {
     console.log(`  - ${record.title} (${record.identifier})`)
   }

@@ -48,14 +48,14 @@ Loom's parameterized scenario evaluator (`code/base/societal-evaluator.ts`) comp
 | Archetype | Code | Welf* | Paus | Ecol | Adap | Anti | Surv | Auto | Capture (A/R) | Border | Pareto (6D) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Spot Competitive Capitalism | `0` | `25` | `10` | `5` | `95` | `29` | `67` | `78` | `no/YES` | `OPEN` | dominated |
-| Financialized Rentier Capitalism | `3` | `27` | `10` | `5` | `95` | `34` | `67` | `82` | `no/YES` | `OPEN` | dominated |
+| Financialized Rentier Capitalism | `7` | `25` | `10` | `5` | `85` | `34` | `67` | `82` | `no/YES` | `OPEN` | dominated |
 | Regulated Welfare Capitalism | `411` | `32` | `25` | `36` | `100` | `50` | `89` | `92` | `no/YES` | `OPEN` | **FRONTIER** |
 | State-Directed Developmental Hybrid | `3045` | `15` | `72` | `10` | `57` | `18` | `65` | `18` | `YES/YES` | `SHIELD` | dominated |
 | Cooperative Market Socialism | `4602` | `32` | `25` | `36` | `86` | `66` | `100` | `100` | `no/no` | `OPEN` | **FRONTIER** |
 | Georgist and Harberger Partial-Commons Market | `6043` | `91` | `96` | `94` | `86` | `77` | `100` | `94` | `no/no` | `OPEN` | **FRONTIER** |
 | Feudal Tributary Hierarchy | `7749` | `5` | `25` | `5` | `8` | `5` | `67` | `5` | `YES/YES` | `SHIELD` | dominated |
-| Central Command Planning | `10725` | `5` | `72` | `10` | `8` | `18` | `65` | `5` | `YES/YES` | `SHIELD` | dominated |
-| Cybernetic Open-Telemetry Planning | `11051` | `73` | `96` | `100` | `8` | `69` | `100` | `70` | `no/no` | `OPEN` | dominated |
+| Central Command Planning | `10725` | `7` | `72` | `10` | `8` | `28` | `65` | `5` | `YES/no` | `SHIELD` | dominated |
+| Cybernetic Open-Telemetry Planning | `11051` | `75` | `96` | `100` | `8` | `76` | `100` | `70` | `no/no` | `OPEN` | dominated |
 | Steady-State Ecological Stewardship | `17454` | `78` | `96` | `100` | `24` | `79` | `100` | `84` | `no/no` | `OPEN` | **FRONTIER** |
 | Ostrom Polycentric Commons | `17770` | `46` | `62` | `100` | `24` | `75` | `76` | `74` | `no/no` | `OPEN` | dominated |
 | Guild and Craft Federation | `20474` | `82` | `96` | `88` | `48` | `71` | `100` | `86` | `no/no` | `OPEN` | dominated |

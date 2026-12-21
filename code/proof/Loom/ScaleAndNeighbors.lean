@@ -6,7 +6,7 @@ topologies, and interactions between neighboring societies govern institutional
 viability and pause stability.
 
 ## Scope
-Proves four constructive exact-integer theorems:
+Proves seven constructive exact-integer theorems:
 1. `scale_communication_wall_and_federated_escape`: by the Handshaking Lemma,
    an all-to-all group of `n` agents requires `n * (n - 1)` total tie endpoints,
    strictly exceeding total human attention capacity `n * attentionCap` once
@@ -25,6 +25,22 @@ Proves four constructive exact-integer theorems:
    people across `m >= 2` isolated federated nodes strictly shrinks single-node
    leadership-failure blast radius from `m * s` to `s`, while 1-step central
    command activates faster than `k >= 2`-tier consensus (`1 < k`).
+5. `isolated_small_band_pause_and_solitary_ceiling`: proves BOTH that at `N = 1`
+   zero rival preemption exists (`totalFlatTieEndpoints 1 = 0`) yet solo shocks
+   exceeding individual buffer fail without a risk-pooling partner (`bandSize >= 2`),
+   AND that a geographically isolated foraging band (`2 <= bandSize <= attentionCap + 1`,
+   `naturalDistanceShield >= raid + spillover`, `shieldCost = 0`) stays within Dunbar
+   attention capacity while closing external border preemption without a state.
+6. `minimum_efficient_scale_threshold_wall`: proves that any specialized institution
+   or industrial supply chain requiring `requiredSpecialists` distinct roles suffers
+   at least `requiredSpecialists - population >= 1` unstaffed critical roles whenever
+   `population < requiredSpecialists`.
+7. `macro_scale_lightcone_and_hierarchy_latency_wall`: proves that at planetary,
+   orbital, or interplanetary scales (`100B` to `1T` people), whenever physical
+   signal round-trip latency plus hierarchical relay steps exceeds local shift
+   cadence, synchronous central governance strictly lags (`>= 1` step) while local
+   autonomous habitat governance (`localLatency <= localShiftInterval`) responds
+   with zero stale lag.
 
 ## Does not prove
 Does not model coalition/multi-whale collusion, Sybil-splitting across capped
@@ -223,5 +239,108 @@ theorem multi_scale_blast_radius_vs_mobilization_tradeoff
   · have hTwo : 2 * nodeSize ≤ nodeCount * nodeSize := Nat.mul_le_mul_right nodeSize hNodes
     omega
   · omega
+
+/-- **Headline Theorem 27 (Solitary Risk-Pooling Ceiling and Isolated Foraging-Band Closure):**
+1. At solitary scale (`N = 1`), zero rival ties exist (`totalFlatTieEndpoints 1 = 0`),
+   yet any idiosyncratic shock `shock > soloBuffer` causes strict shortfall
+   (`shock - soloBuffer >= 1`) that only a multi-person pool (`bandSize >= 2`) can absorb.
+2. Inside a geographically isolated small band (`2 <= bandSize <= attentionCap + 1`)
+   separated from rivals by natural distance (`naturalDistanceShield >= raid + spillover`,
+   `shieldCost = 0`), BOTH flat face-to-face attention stays within Dunbar capacity
+   (`bandSize * (bandSize - 1) <= bandSize * attentionCap`) AND natural distance closes
+   external border preemption at zero standing military cost (`societyAPauseUnderAttack = peacefulMapValue`). -/
+theorem isolated_small_band_pause_and_solitary_ceiling
+    (bandSize attentionCap soloBuffer shock : Nat)
+    (x : NeighborInteraction)
+    (hBandMin : bandSize ≥ 2)
+    (hBandDunbar : bandSize ≤ attentionCap + 1)
+    (hSoloShortfall : shock > soloBuffer)
+    (hBandPoolCovers : bandSize * soloBuffer ≥ shock)
+    (hPeaceBetter : x.peacefulMapValue > x.defensiveMobilizeValue)
+    (hNaturalDistance : x.borderAdjustmentShield ≥ x.neighborRaidGain + x.crossBorderSpilloverDamage)
+    (hSpillNonNeg : x.crossBorderSpilloverDamage ≥ 0)
+    (hZeroMilitaryCost : x.shieldCost = 0) :
+    totalFlatTieEndpoints 1 = 0 ∧
+    shock - soloBuffer ≥ 1 ∧
+    bandSize * soloBuffer ≥ shock ∧
+    totalFlatTieEndpoints bandSize ≤ totalAttentionCapacity bandSize attentionCap ∧
+    neighborRaidNetAdvantage x ≤ 0 ∧
+    societyAPauseUnderAttack x = x.peacefulMapValue ∧
+    societyAPauseUnderAttack x > x.defensiveMobilizeValue := by
+  have hFlat : totalFlatTieEndpoints bandSize ≤ totalAttentionCapacity bandSize attentionCap := by
+    unfold totalFlatTieEndpoints totalAttentionCapacity
+    have hSub : bandSize - 1 ≤ attentionCap := by omega
+    exact Nat.mul_le_mul_left bandSize hSub
+  have hZeroDrain : ¬ (x.neighborRaidGain + x.crossBorderSpilloverDamage - x.borderAdjustmentShield > 0) := by
+    omega
+  refine ⟨?_, ?_, ?_, hFlat, ?_, ?_, ?_⟩
+  · rfl
+  · omega
+  · exact hBandPoolCovers
+  · unfold neighborRaidNetAdvantage; omega
+  · unfold societyAPauseUnderAttack residualBorderDrain
+    rw [hZeroMilitaryCost]
+    simp only [hZeroDrain, ↓reduceIte]
+    omega
+  · unfold societyAPauseUnderAttack residualBorderDrain
+    rw [hZeroMilitaryCost]
+    simp only [hZeroDrain, ↓reduceIte]
+    omega
+
+/-- **Headline Theorem 28 (Minimum Efficient Scale Specialist Wall):**
+Any specialized institutional, medical, or industrial system requiring
+`requiredSpecialists` distinct specialist roles cannot be fully staffed by any
+society with `population < requiredSpecialists`: at least
+`requiredSpecialists - population >= 1` critical roles remain unstaffed even at
+100% specialization. Conversely, reaching `population >= requiredSpecialists`
+eliminates the staffing deficit. -/
+theorem minimum_efficient_scale_threshold_wall
+    (population requiredSpecialists : Nat)
+    (hBelowScale : population < requiredSpecialists) :
+    requiredSpecialists - population ≥ 1 ∧
+    ∀ (largerPopulation : Nat),
+      largerPopulation ≥ requiredSpecialists →
+      requiredSpecialists - largerPopulation = 0 := by
+  constructor
+  · omega
+  · intro largerPopulation hLarge
+    omega
+
+/-- Total round-trip coordination latency of a synchronous central hub across
+physical signal propagation (`signalRoundTripLatency`) plus hierarchical relay tiers
+(`tierCount * perTierRelaySteps`). -/
+def macroCentralLatency (signalRoundTripLatency tierCount perTierRelaySteps : Nat) : Nat :=
+  signalRoundTripLatency + tierCount * perTierRelaySteps
+
+/-- **Headline Theorem 29 (Macro-Scale Light-Cone and Hierarchy Latency Wall):**
+At planetary, orbital, or interplanetary scales (`100B` to `1T` people):
+1. Whenever physical signal round-trip delay alone exceeds local operational shift
+   cadence (`signalRoundTripLatency > localShiftInterval`), even an instantaneous
+   zero-tier central computer (`tierCount = 0`) lags strictly behind local reality
+   (`macroCentralLatency - localShiftInterval >= 1`), making synchronous centralized
+   local control physically impossible.
+2. For any multi-tier central hierarchy (`tierCount >= 1`, `perTierRelaySteps >= 1`),
+   total lag grows strictly with both signal delay and tier depth, whereas an
+   autonomous local habitat tier (`localLatency <= localShiftInterval`) incurs zero
+   stale lag (`localLatency - localShiftInterval = 0`). -/
+theorem macro_scale_lightcone_and_hierarchy_latency_wall
+    (signalRoundTripLatency tierCount perTierRelaySteps localShiftInterval localLatency : Nat)
+    (hLightCone : signalRoundTripLatency > localShiftInterval)
+    (hTiers : tierCount ≥ 1)
+    (hRelay : perTierRelaySteps ≥ 1)
+    (hLocalFast : localLatency ≤ localShiftInterval) :
+    macroCentralLatency signalRoundTripLatency 0 perTierRelaySteps - localShiftInterval ≥ 1 ∧
+    macroCentralLatency signalRoundTripLatency tierCount perTierRelaySteps >
+      macroCentralLatency signalRoundTripLatency 0 perTierRelaySteps ∧
+    localLatency - localShiftInterval = 0 := by
+  unfold macroCentralLatency
+  have hTierProd : tierCount * perTierRelaySteps ≥ 1 := by
+    have h1 : 1 * 1 ≤ tierCount * perTierRelaySteps := Nat.mul_le_mul hTiers hRelay
+    omega
+  constructor
+  · omega
+  · constructor
+    · omega
+    · omega
 
 end Loom

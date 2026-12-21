@@ -41,6 +41,17 @@ export interface RegimeStabilityProfile {
 
 export const REGIME_STABILITY_PROFILES: readonly RegimeStabilityProfile[] = [
   {
+    identifier: 'isolated-hunter-gatherer-band',
+    successPoints: [
+      'Low regional population density (natural geographic distance shielding) with N <= 150 and non-storable immediate-return foraging.',
+      'High face-to-face transparency and fission-fusion exit mobility preventing alpha dominance or wealth accumulation.',
+    ],
+    failurePoints: [
+      'Population growth past Dunbar attention cap (N > 151) breaks direct face-to-face consensus.',
+      'Sedentism, storable grain/salmon surplus, and dense rival neighbors expose bands to raiding and chiefdom consolidation.',
+    ],
+  },
+  {
     identifier: 'spot-competitive-capitalism',
     successPoints: [
       'Reversible low-externality markets with low entry barriers and dispersed small competitors.',
@@ -151,6 +162,30 @@ export const REGIME_STABILITY_PROFILES: readonly RegimeStabilityProfile[] = [
 ] as const
 
 export const SOCIETAL_TRANSITION_EDGES: readonly SocietalInflectionEdge[] = [
+  // From Isolated Hunter-Gatherer Band (Neolithic scale and neighbor-contact inflections)
+  {
+    from: 'isolated-hunter-gatherer-band',
+    to: 'ostrom-polycentric-commons',
+    shock: 'scale_expansion',
+    kind: 'federation',
+    inflectionCondition: 'population crosses Dunbar attention cap (N > 151) and bands federate across shared watersheds',
+    transitionCost: 15,
+    coerciveJump: false,
+    mechanismExplanation:
+      'Crossing face-to-face band size without coercive conquest leads groups to formalize nested watershed commons and graduated peer rules.',
+  },
+  {
+    from: 'isolated-hunter-gatherer-band',
+    to: 'feudal-tributary-hierarchy',
+    shock: 'external_rival_race',
+    kind: 'hardening',
+    inflectionCondition: 'sedentary storable surplus + loss of geographic isolation trigger territorial raiding and hierarchical chiefdoms',
+    transitionCost: 15,
+    coerciveJump: true,
+    mechanismExplanation:
+      'Once storable surplus and dense neighboring rivals remove fission exit, defensive mobilization hardens into hereditary tributary hierarchy.',
+  },
+
   // From Spot Competitive Capitalism
   {
     from: 'spot-competitive-capitalism',

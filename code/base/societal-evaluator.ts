@@ -197,8 +197,11 @@ export function deriveInstitutionalMechanics(
     topPrivateWealth = configuration.allocation === 'central_command' ? 20 : 140
   } else if (configuration.ownership === 'cooperative_member') topPrivateWealth = 190
   else if (configuration.ownership === 'harberger_partial') topPrivateWealth = 165
-  else if (configuration.ownership === 'common_stewardship') topPrivateWealth = 140
-  else topPrivateWealth = 130
+  else if (configuration.ownership === 'common_stewardship') {
+    // Immediate-return foraging bands have portable non-storable goods (no oligarchic hoarding),
+    // whereas settled commons still accumulate modest household assets.
+    topPrivateWealth = configuration.allocation === 'gift_reciprocity' ? 40 : 140
+  } else topPrivateWealth = 130
 
   let discretionarySurplus = 120
   if (configuration.governance === 'exit_competition') {

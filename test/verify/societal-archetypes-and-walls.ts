@@ -16,7 +16,7 @@ function run(): void {
 
   // 1. Strict bit-identical determinism
   assert.deepEqual(secondRun, firstRun)
-  assert.equal(firstRun.length, 17)
+  assert.equal(firstRun.length, 18)
 
   const byId = new Map(firstRun.map((record) => [record.identifier, record]))
 

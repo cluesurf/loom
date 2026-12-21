@@ -133,8 +133,12 @@ theorem reform_transition_requires_bridge_viability
   unfold twoStageViable
   constructor
   · intro hZero
+    rcases hZero with ⟨h1, h2⟩
     omega
   · intro bridgeGain hViable
-    omega
+    rcases hViable with ⟨h1, h2⟩
+    constructor
+    · omega
+    · omega
 
 end Loom

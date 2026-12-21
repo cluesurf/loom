@@ -29,8 +29,8 @@ function run(): void {
   assert.throws(() => decodeConfiguration(DESIGN_SPACE_CARDINALITY), /OUT_OF_DOMAIN/)
   assert.throws(() => decodeConfiguration(1.5), /OUT_OF_DOMAIN/)
 
-  // 4. All 17 canonical societal archetypes map to 17 strictly distinct codes
-  assert.equal(CANONICAL_SOCIETAL_ARCHETYPES.length, 17)
+  // 4. All 18 canonical societal archetypes map to 18 strictly distinct codes
+  assert.equal(CANONICAL_SOCIETAL_ARCHETYPES.length, 18)
   const seenCodes = new Set<number>()
   for (const archetype of CANONICAL_SOCIETAL_ARCHETYPES) {
     const code = encodeConfiguration(archetype.configuration)

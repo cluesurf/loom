@@ -4,7 +4,7 @@ Formal specification of `Loom.ScaleAndNeighbors` and `code/base/scale-and-neighb
 
 ## 1. Eight Coordination Topologies Compared
 
-"Decentralized" is not one architecture. The table below summarizes parameterized topology profiles (`COORDINATION_TOPOLOGIES` in `code/base/scale-and-neighbors.ts`) comparing six distributed and federated topologies against centralized sovereign states and a two-speed federated hybrid:
+"Decentralized" is not one architecture. The table below summarizes parameterized `L1/L2` topology rubric profiles (`COORDINATION_TOPOLOGIES` in `code/base/scale-and-neighbors.ts`, stylized comparative inputs rather than empirical measurements or Lean theorems) comparing six distributed or federated topologies, one centralized sovereign state, and one two-speed federated hybrid:
 
 | Topology | Class | Crisis Trigger | Single-Node Blast Radius | Primary Strengths | Primary Failure Modes |
 | --- | --- | --- | --- | --- | --- |
@@ -19,9 +19,9 @@ Formal specification of `Loom.ScaleAndNeighbors` and `code/base/scale-and-neighb
 
 ## 2. Population Scale Phase Transitions (Exact Handshaking Bound)
 
-By the Handshaking Lemma, an undirected all-to-all group of $N$ people requires $N(N - 1)$ total tie endpoints ($N - 1$ ties per person). `Loom.scale_communication_wall_and_federated_escape` proves that once population exceeds $D + 1$ (`N > attentionCap + 1`, i.e. $N \ge 152$ at $D = 150$), flat all-to-all coordination strictly exceeds total human attention capacity $N \cdot D$, whereas any spanning nested hierarchy ($N \le b^k$, $b \ge 2$) keeps per-person load $k \cdot b$ strictly below $N - 1$ once $N > k \cdot b + 1$.
+By the Handshaking Lemma, an undirected all-to-all group of $N$ people requires $N(N - 1)$ total tie endpoints ($N - 1$ ties per person). `Loom.scale_communication_wall_and_federated_escape` proves that once population exceeds $D + 1$ (`N > attentionCap + 1`, i.e. $N \ge 152$ at $D = 150$), flat all-to-all coordination strictly exceeds total human attention capacity $N \cdot D$, whereas any spanning nested hierarchy ($N \le b^k$ with $b \ge 2$ and $k \ge 5$) constructively satisfies $k \cdot b + 1 < b^k$, keeping per-person load $k \cdot b$ strictly below $N - 1$ at scale.
 
-> **Model Grade Disclosure.** The `5..100` numbers below (`pnpm demo:scale`, `attention_cap = 150`, `local_branching = 20`) are a parameterized **local-information and coordination fidelity rubric**, NOT an empirical test of whether sovereign states can exist at `500,000,000` (sovereign states clearly operate at that scale, with a score of `5` reflecting severe central-to-local upward reporting compression rather than non-existence).
+> **Model Grade Disclosure (`L1/L2` Parameterized Rubric).** The `5..100` numbers below (`pnpm demo:scale`, `attention_cap = 150`, `local_branching = 20`) are a parameterized **local-information and coordination fidelity rubric**, NOT an empirical test of whether sovereign states can exist at `500,000,000` (sovereign states clearly operate at that scale, with a score of `5` reflecting severe central-to-local upward reporting compression rather than non-existence).
 
 | Topology | `50` | `500` | `50,000` | `5,000,000` | `500,000,000` |
 | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ By the Handshaking Lemma, an undirected all-to-all group of $N$ people requires 
 | Polycentric Ostrom Federation | `85` | `85` | `85` | `73` | `67` |
 | Decentralized Price Market | `85` | `85` | `51` | `51` | `51` |
 | Cryptographic Protocol and Escrow Mesh | `85` | `67` | `33` | `33` | `33` |
-| Federated Guild and Cooperative Network | `85` | `85` | `85` | `73` | `FAIL` |
+| Federated Guild and Cooperative Network | `85` | `85` | `85` | `73` | `67` |
 | Sortition and Rotating-Jury Federation | `85` | `85` | `85` | `73` | `67` |
 | Centralized Sovereign Nation-State | `85` | `85` | `43` | `15` | `5` |
 | Two-Speed Federated Commonwealth | `85` | `85` | `85` | `73` | `67` |
