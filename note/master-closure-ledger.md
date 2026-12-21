@@ -2,9 +2,9 @@
 
 Canonical verification ledger tying every formal claim in `@cluesurf/loom` to its exact Lean `4.35.0` theorem, strictly discrete TypeScript implementation, and deterministic verification suite.
 
-## 1. Lean `4.35.0` Formal Proof Suite (`8` modules, `29` headline theorems + `1` manifest theorem)
+## 1. Lean `4.35.0` Formal Proof Suite (`9` modules, `31` headline theorems + `1` manifest theorem)
 
-All `30` checked theorems compile under `leanprover/lean4:v4.35.0` with zero warnings, zero `sorry`, zero `Classical.choice`, zero `native_decide`, zero custom axioms, and axioms strictly within `{propext, Quot.sound}` (verified by `code/proof/Axioms.lean`).
+All `32` checked theorems compile under `leanprover/lean4:v4.35.0` with zero warnings, zero `sorry`, zero `Classical.choice`, zero `native_decide`, zero custom axioms, and axioms strictly within `{propext, Quot.sound}` (verified by `code/proof/Axioms.lean`).
 
 | Module | Headline Theorem | What It Proves |
 | --- | --- | --- |
@@ -32,13 +32,15 @@ All `30` checked theorems compile under `leanprover/lean4:v4.35.0` with zero war
 | `Loom.ScaleAndNeighbors` | `decentralized_sybil_and_plutocracy_capture_wall` | Single-actor Sybil splitting and whale majority capture occur in identity-free and stake-weighted networks, blocked for single actors by unique personhood and stake ceilings |
 | `Loom.ScaleAndNeighbors` | `inter_society_asymmetric_interaction_equilibrium` | Unshielded pausing next to an aggressive neighbor drops below defensive mobilization, while a bounded costly reciprocal shield closes raid profit and keeps pausing above mobilization |
 | `Loom.ScaleAndNeighbors` | `multi_scale_blast_radius_vs_mobilization_tradeoff` | Isolated federation shrinks single-node failure blast radius (`s < m * s`), while 1-step central command activates faster than `k >= 2` federated tiers |
-| `Loom.ScaleAndNeighbors` | `isolated_small_band_pause_and_solitary_ceiling` | Solitary `N = 1` has `0` rival ties yet fails idiosyncratic shock pooling, whereas an isolated band (`2 <= N <= D + 1`, natural distance shield, `0` military cost) stays within Dunbar attention capacity and closes external border preemption without a state |
-| `Loom.ScaleAndNeighbors` | `minimum_efficient_scale_threshold_wall` | Any specialized institution requiring `M` distinct roles leaves `M - N >= 1` critical roles unstaffed whenever `N < M` |
-| `Loom.ScaleAndNeighbors` | `macro_scale_lightcone_and_hierarchy_latency_wall` | At planetary/interplanetary scales (`100B` to `1T`), physical signal round-trip latency exceeding local shift cadence forces synchronous central lag `>= 1` even at `0` tiers, while autonomous local habitat tiers keep `0` lag |
+| `Loom.ScaleAndNeighbors` | `isolated_small_band_pause_and_solitary_ceiling` | Solitary `N = 1` has `0` rival ties yet any shock in `(soloBuffer, 2 * soloBuffer]` fails solo while constructively covered by every band `N >= 2`; isolated bands (`2 <= N <= D + 1`, natural distance shield, `0` military cost) stay inside Dunbar attention capacity and close border preemption without a state |
+| `Loom.ScaleAndNeighbors` | `minimum_efficient_scale_threshold_wall` | Constructive finite-set Pigeonhole induction: whenever `population < requiredSpecialists`, no assignment `Fin population -> Fin requiredSpecialists` can be surjective |
+| `Loom.ScaleAndNeighbors` | `macro_scale_lightcone_and_hierarchy_latency_wall` | Whenever physical signal round-trip latency exceeds local shift cadence (stylized `100B` to `1T` spatial dispersion), synchronous central lag is `>= 1` even at `0` tiers, while autonomous local habitat tiers keep `0` lag |
 | `Loom.Transitions` | `inflection_point_triggers_regime_transition` | Crossing any structural stress threshold (`substrate`, `liquidity`, `capture`, `latency`) is logically equivalent to exiting the stability basin |
 | `Loom.Transitions` | `reform_transition_requires_bridge_viability` | Under cost conservation (`stage1 + stage2 >= directJumpCost`) when a direct cold jump exceeds reserves, zero-gain splits fail solvency and any viable two-stage split forces `bridgeGain >= directJumpCost - reserves >= 1` |
+| `Loom.AdoptionBlockers` | `incumbent_veto_and_jcurve_adoption_wall` | Proves Olson concentrated incumbent veto blockade despite net-positive citizen gain, plus electoral J-curve negative within-term return despite positive full-horizon gain |
+| `Loom.AdoptionBlockers` | `evolutionary_compound_selection_and_complexity_fragility` | Constructive induction proves faster-compounding rivals (`raceGrowthFactor > pauseGrowthFactor >= 1`) out-compound higher-welfare pausers for every horizon `t >= 1` while attracting mobile capital, and coupled multi-pillar protocols break on any single pillar failure |
 
-## 2. Strictly Discrete TypeScript Verification Suites (`8/8` Passing)
+## 2. Strictly Discrete TypeScript Verification Suites (`9/9` Passing)
 
 - `test/verify/design-space.ts`: exhaustive `53,760`-point bijection check, out-of-domain fail-closed errors, `45,000` coherent vs `8,760` contradictory partition, `18` distinct canonical archetypes.
 - `test/verify/preemption-and-survival.ts`: true independent dual-method cross-check across unthrottled all-hack, Stag-Hunt two-equilibrium coexistence, and strict-dominance escrow pause regimes, survival-coupling ratchet, decoupled Pigouvian check, and bit-identical determinism.
@@ -48,3 +50,4 @@ All `30` checked theorems compile under `leanprover/lean4:v4.35.0` with zero war
 - `test/verify/scale-and-neighbors.ts`: `10` topologies across `10` scales (`2` people to `1,000,000,000,000`), exact Handshaking boundary (`151` ok vs `152` fail at `D = 150`), isolated vs. dense foraging-band flip at `N = 30`, `100B–1T` light-cone wall breaking synchronous states/ledgers while async federations survive, full `18`-archetype scale ranking, costly bounded shields, and 8-society border ring (`0/8`, `0/8`, `8/8`).
 - `test/verify/human-outcomes.ts`: `18/18` strict output-partition accounting closure, monotone cohort per-capita income ordering (`900`-bps top-5% floor), poverty/hunger/disease/elite-capture/spillover checks, and private-ownership/coupled-survival ablation control.
 - `test/verify/transitions.ts`: `22` directed transition edges (including Neolithic hunter-gatherer scale/raiding transitions), shock trajectories, shortest non-coercive staged reform paths (`3` hops from Spot Capitalism, `2` hops from Isolated Foraging Band), and honest regression controls (`capture_erosion` and `external_rival_race`).
+- `test/verify/adoption-blockers.ts`: Olson incumbent veto blockade, electoral J-curve valley, exact `BigInt` evolutionary compound-growth and capital-flight selection, and anti-bias selection landscape proving `State-Directed Developmental Hybrid (88)` and `Spot Capitalism (82)` out-select `Paused-Exploration Commonwealth (26)` in real history.

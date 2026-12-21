@@ -17,6 +17,7 @@
   <a href='#decentralized-topologies-vs-centralized-nodes'>Decentralized vs. States</a> ·
   <a href='#population-scale-2-to-1-trillion-and-neighboring-societies'>Scale and Neighbors</a> ·
   <a href='#models-that-support-coordinated-pausing'>Pause Mechanisms</a> ·
+  <a href='#why-high-welfare-pause-systems-get-blocked'>Why It Gets Blocked</a> ·
   <a href='#foundation-theorems'>Theorems</a> ·
   <a href='#empirical-evidence-and-real-world-trade-offs'>Evidence</a> ·
   <a href='#scope-and-hard-walls'>Hard Walls</a> ·
@@ -33,7 +34,7 @@ Yet societies almost never pause on those irreversible bets. And whenever someon
 
 Meanwhile, decentralized market capitalism avoids having one single boss over daily trade, yet it brings its own structural failures: short-sighted preemption races, solvency pressure on cash-constrained households and small firms, unpriced ecological damage, under-investment in public health and basic needs relative to elite luxury sinks, and wealth concentration large enough to bribe politicians and capture regulators anyway.
 
-Loom Theory turns this puzzle into a formal mathematical and computational system without picking a political ideology up front. Instead of debating slogans, Loom represents discrete institutional configurations inside a **seven-axis orthogonal design lattice** (`53,760` rule combinations, `45,000` structurally coherent under four consistency checks), maps `18` canonical historical and theoretical societal archetypes (from isolated hunter-gatherer bands to two-speed federated commonwealths) onto exact coordinates, ranks societal systems across population scales from **`2` people (dyad) to `1,000,000,000,000` (1 trillion)**, proves threshold walls inside Lean `4.35.0`, and evaluates parameterized `L1/L2` scenarios across **six primitive domestic axes** (plus derived composite welfare `Welf*`):
+Loom Theory turns this puzzle into a formal mathematical and computational system without picking a political ideology up front. Instead of debating slogans, Loom represents discrete institutional configurations inside a **seven-axis orthogonal design lattice** (`53,760` rule combinations, `45,000` structurally coherent under four consistency checks), maps `18` canonical historical and theoretical societal archetypes (from isolated hunter-gatherer bands to two-speed federated commonwealths) onto exact coordinates, ranks societal systems across population scales from **`2` people (dyad) to `1,000,000,000,000` (1 trillion)** (stylized `L1/L2` rubric), models why high-welfare pause systems get blocked in real-world political and evolutionary selection, proves threshold walls inside Lean `4.35.0`, and evaluates parameterized `L1/L2` scenarios across **six primitive domestic axes** (plus derived composite welfare `Welf*`):
 
 1. **Pause Stability (`Paus`):** whether coordinated deliberation survives defection pressure.
 2. **Ecological Viability (`Ecol`):** whether shared physical substrates stay above irreversible collapse thresholds.
@@ -90,7 +91,7 @@ A TypeScript structural coherence filter (`assessConfigurationCoherence`) partit
 
 | Societal Archetype | Code | Welf* | Paus | Ecol | Adap | Anti | Surv | Auto | Capture (A/R) | Border | Pareto (6D) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Isolated Hunter-Gatherer Band** | `25468` | `18` | `10` | `36` | `24` | `60` | `100` | `72` | `no/no` | `OPEN` | dominated |
+| **Isolated Hunter-Gatherer Band** | `25468` | `28` | `25` | `36` | `72` | `60` | `100` | `82` | `no/no` | `OPEN` | dominated |
 | **Spot Competitive Capitalism** | `0` | `25` | `10` | `5` | `95` | `29` | `67` | `78` | `no/YES` | `OPEN` | dominated |
 | **Financialized Rentier Capitalism** | `7` | `25` | `10` | `5` | `85` | `34` | `67` | `82` | `no/YES` | `OPEN` | dominated |
 | **Regulated Welfare Capitalism** | `411` | `32` | `25` | `36` | `100` | `50` | `89` | `92` | `no/YES` | `OPEN` | **FRONTIER** |
@@ -119,18 +120,19 @@ Every major societal family shows structural trade-offs inside this scenario rub
 
 Beyond abstract equilibrium scores, Loom simulates whether each societal system solves concrete human needs (**poverty**, **hunger**, **preventable disease**, and **cross-border spillover harm**) rather than funneling output into a narrow top-5% luxury sink (`code/base/human-outcomes.ts`, `pnpm demo:human`).
 
-> **Model Grade (`L1/L2` Parameterized Scenario Rubric).** The numbers below are deterministic comparative scenario indices, NOT empirical national accounts or Lean theorems. `Real Output` includes a stylized `+1400` lock-in-avoidance bonus for pause-gated regimes and does not yet subtract asset-tenure or committee-deliberation output drags (such as Harberger under-investment). `Poverty` and `Hunger` are synthetic `0..100%` cohort-adequacy indices under an exact **output-partition accounting identity** where cohort consumption, public health, and top-5% capture sum identically to realized production (with a `9%` floor on top-5% capture preserving monotone per-capita incomes across all four cohorts).
+> **Model Grade (`L1/L2` Parameterized Scenario Rubric).** The numbers below are deterministic comparative scenario indices, NOT empirical national accounts or Lean theorems. Every archetype is evaluated inside the same 100-citizen anonymous modern-throughput stress environment (so `Isolated Hunter-Gatherer Band` reflects band-level informal governance exposed to an anonymous extraction economy, NOT an isolated foraging range). `Real Output` includes a stylized `+1400` lock-in-avoidance bonus for pause-gated regimes AND explicitly deducts `-500` Harberger asset-tenure/specific-investment drag (`harberger_partial`) and `-350` multi-committee escrow/deliberation overhead (`option_value_escrow`, `protocol_escrow`, `quadratic_deliberative`). `Poverty` and `Hunger` are synthetic `0..100%` cohort-adequacy indices under an exact **output-partition accounting identity** with a dynamic monotonicity floor guaranteeing `poorest_40 <= middle_40 <= upper_15 <= top_5` per capita across all `53,760` lattice points.
 
 | Representative Archetype | Real Output | Poverty | Hunger | Disease | Top-5% Capture | Essentials + Health | Spillover Harm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Isolated Hunter-Gatherer Band | `4972` | `68%` | `20%` | `92` | `9%` | `71%` | `76` |
+| Isolated Hunter-Gatherer Band | `6316` | `30%` | `0%` | `63` | `9%` | `71%` | `76` |
 | Spot Competitive Capitalism | `6960` | `72%` | `40%` | `95` | `42%` | `38%` | `98` |
 | Regulated Welfare Capitalism | `7100` | `57%` | `15%` | `71` | `23%` | `60%` | `66` |
 | Central Command Planning | `4524` | `79%` | `52%` | `95` | `17%` | `64%` | `98` |
 | State-Directed Developmental Hybrid | `5896` | `72%` | `30%` | `95` | `25%` | `58%` | `98` |
 | Cooperative Market Socialism | `6708` | `21%` | `0%` | `53` | `9%` | `73%` | `76` |
-| Georgist and Harberger Partial-Commons Market | `9008` | `0%` | `0%` | `33` | `9%` | `73%` | `5` |
-| Paused-Exploration Deliberative Commonwealth | `8616` | `0%` | `0%` | `23` | `9%` | `74%` | `5` |
+| Georgist and Harberger Partial-Commons Market | `8158` | `0%` | `0%` | `38` | `9%` | `73%` | `5` |
+| Assurance-Contract Escrow Commonwealth | `8266` | `0%` | `0%` | `23` | `9%` | `74%` | `5` |
+| Paused-Exploration Deliberative Commonwealth | `7766` | `12%` | `0%` | `34` | `9%` | `74%` | `5` |
 
 Full 18-archetype table and formal transition graph live in [`note/math/04-human-outcomes-and-transitions.md`](note/math/04-human-outcomes-and-transitions.md). Using `code/base/transitions.ts` (`pnpm demo:transitions`) and `Loom.Transitions`, Loom maps each regime's success points, failure thresholds, shock trajectories, and shortest non-coercive staged reform paths:
 
@@ -167,12 +169,12 @@ Two Lean theorems (alongside the Handshaking attention bound, isolated-band clos
 
 ## Population Scale (`2` to `1 Trillion`) and Neighboring Societies
 
-A self-sustaining human society starts at **`N = 2` (man and woman: the minimum reproductive and cooperative dyad)** because a solitary individual (`N = 1`) has zero social ties and zero risk-pooling partner (`Loom.isolated_small_band_pause_and_solitary_ceiling`). From `2` people up to `1,000,000,000,000` (1 trillion), four distinct mathematical and physical phase transitions reshape which societal architectures are even possible:
+The minimum cooperative and reproductive social unit starts at **`N = 2` (man and woman)** because a solitary individual (`N = 1`) has zero social ties and zero risk-pooling partner (`Loom.isolated_small_band_pause_and_solitary_ceiling`). From `2` people up to `1,000,000,000,000` (1 trillion), four mathematical and physical phase transitions reshape which societal architectures remain feasible:
 
-- **Isolated Hunter-Gatherer Bands (`N = 2..150`):** When bands stay inside face-to-face attention capacity ($N - 1 \le D = 150$) and geographically separated from rivals (`naturalDistanceShield >= raid + spillover` at zero military cost), repeated lifetime visibility, mutual-aid food sharing, and reverse-dominance leveling eliminate both central bosses and private wealth hoarding without a state (`Loom.isolated_small_band_pause_and_solitary_ceiling`). The exact price is the **Minimum Efficient Scale Wall** (`Loom.minimum_efficient_scale_threshold_wall`): bands below specialist threshold $M$ cannot staff hospitals, scientific labs, or industrial supply chains, and losing geographic isolation (`N = 30`, dense neighbor contact) drops foraging bands sharply from `92` to `68`.
+- **Isolated Hunter-Gatherer Bands (`N = 2..151`):** Inside face-to-face attention capacity ($N \le D + 1 = 151$), pooled buffers cover shocks that overwhelm a solitary actor and natural geographic distance (`borderAdjustmentShield >= raid + spillover` at zero military cost) closes external border preemption without a state (`Loom.isolated_small_band_pause_and_solitary_ceiling`). Ethnographic studies of *immediate-return nomadic* foragers without storable surplus further document repeated lifetime visibility, mutual-aid food sharing, and reverse-dominance leveling curbing bosses and hoarding (Case I in [`empirical-societal-casebook.md`](note/evidence/empirical-societal-casebook.md)). The exact price is the **Minimum Efficient Scale Specialist Wall** (`Loom.minimum_efficient_scale_threshold_wall`): by constructive Pigeonhole induction, whenever $N < M$ no staffing assignment can cover $M$ distinct specialist roles (hospitals, labs, industrial supply chains), and losing geographic isolation (`N = 30`, dense neighbor contact) drops foraging bands sharply from `92` to `68`.
 - **The Dunbar / Handshaking Edge (`N > 151`):** Once $N > D + 1$, flat all-to-all coordination strictly exceeds human attention capacity (`Loom.scale_communication_wall_and_federated_escape`), collapsing horizontal assemblies and foraging bands permanently while unlocking multi-tier federations, markets, escrows, and sovereign states.
 - **Planetary Unification (`N = 10B`, `8` nested tiers at $b = 20$):** Reaching full Earth scale closes external planetary borders (leaving internal bloc coordination and shared atmospheric ceilings as the primary challenge).
-- **Orbital and Interplanetary Light-Cone Wall (`N = 100B` to `1T`, `9..10` tiers):** Once physical round-trip signal delay exceeds local operational shift cadence (`signalRoundTripLatency > localShiftInterval`), even a zero-tier central computer lags strictly behind local reality (`Loom.macro_scale_lightcone_and_hierarchy_latency_wall`). Synchronous centralized sovereign states and synchronous global cryptographic ledgers both break down (`FAIL`), leaving **asynchronous multi-tier federated autonomy plus closed-loop local habitat commons and slow inter-polity escrow compacts** as the sole viable architectures at `100B` and `1T`.
+- **Orbital and Interplanetary Light-Cone Wall (`N = 100B` to `1T`, `9..10` tiers):** In this stylized spatial-dispersion scenario, physical signal separation (not headcount $N$ alone) drives round-trip delay past local operational shift cadence (`signalRoundTripLatency > localShiftInterval`), forcing synchronous central lag $\ge 1$ even at `0` tiers (`Loom.macro_scale_lightcone_and_hierarchy_latency_wall`). Synchronous centralized sovereign states and synchronous global cryptographic ledgers both fail (`FAIL`), leaving asynchronous locally autonomous architectures (`5/10` topologies and `11/18` archetypes below, including decentralized regional price markets, federated guilds, sortition federations, and polycentric or two-speed compacts) feasible across light-cone lag.
 
 > **Model Grade (`L1/L2` Parameterized Scale Rubric).** The `5..100` scores below (`pnpm demo:scale`) are stylized comparative indices of **local-information and coordination fidelity** across `10` scales from `2` to `1,000,000,000,000`, NOT empirical national measurements or Lean theorems. `FAIL` marks structural infeasibility (below minimum institutional scale, above Dunbar attention cap, or broken by interplanetary light-cone latency).
 
@@ -191,20 +193,20 @@ A self-sustaining human society starts at **`N = 2` (man and woman: the minimum 
 
 ### Full Ranking of All `18` Societal Systems from `2` People to `1 Trillion` People (`L1/L2` Rubric)
 
-> **Model Grade (`L1/L2` Parameterized Scale Ranking).** Deterministic output from `rankArchetypesAcrossAllScales()` (`pnpm demo:scale`), combining domestic institutional rubric scores with scale viability, geographic isolation vs. neighbor contact, and light-cone latency constraints (NOT empirical predictions).
+> **Model Grade (`L1/L2` Parameterized Scale Ranking).** Deterministic output from `rankArchetypesAcrossAllScales()` (`pnpm demo:scale`), combining domestic institutional rubric scores with archetype-derived scale viability, geographic isolation vs. neighbor contact, and light-cone latency constraints (NOT empirical predictions or Lean theorems).
 
 | Scale (`N`) | Regime | Contact Mode | Viable | `#1` Top-Ranked System | `#2` Runner-Up | `#3` Third |
 | --- | --- | --- | --- | --- | --- | --- |
-| `2` | Dyad / Pair | `isolated` | `2/18` | Isolated Hunter-Gatherer Band (`98`, dyad mode) | Gift and Reciprocity Economy (`95`) | — |
-| `30` | Isolated Foraging Band | `isolated` | `7/18` | Isolated Hunter-Gatherer Band (`97`) | Gift and Reciprocity Economy (`92`) | Steady-State Ecological Stewardship (`84`) |
+| `2` | Dyad / Pair | `isolated` | `2/18` | Isolated Hunter-Gatherer Band (`89`, dyad mode) | Gift and Reciprocity Economy (`87`) | none |
+| `30` | Isolated Foraging Band | `isolated` | `7/18` | Isolated Hunter-Gatherer Band (`94`) | Gift and Reciprocity Economy (`90`) | Steady-State Ecological Stewardship (`84`) |
 | `150` | Dunbar Village / Tribe | `neighbor_contact` | `7/18` | Steady-State Ecological Stewardship (`84`) | Guild and Craft Federation (`82`) | Ostrom Polycentric Commons (`77`) |
-| `1,500` | Town / Multi-Village | `neighbor_contact` | `16/18` | Paused-Exploration Commonwealth (`82`) | Georgist and Harberger Market (`80`) | Quadratic Plurality Hybrid (`76`) |
-| `50,000` | City-State / Basin | `neighbor_contact` | `16/18` | Paused-Exploration Commonwealth (`82`) | Quadratic Plurality Hybrid (`76`) | Steady-State Ecological Stewardship (`76`) |
-| `1,000,000` | Metro / Small Nation | `neighbor_contact` | `16/18` | Paused-Exploration Commonwealth (`80`) | Quadratic Plurality Hybrid (`74`) | Steady-State Ecological Stewardship (`74`) |
-| `100,000,000` | Continental Nation-State | `neighbor_contact` | `16/18` | Paused-Exploration Commonwealth (`77`) | Quadratic Plurality Hybrid (`71`) | Steady-State Ecological Stewardship (`70`) |
-| `10,000,000,000` | Planetary Civilization | `isolated` | `16/18` | Paused-Exploration Commonwealth (`83`) | Quadratic Plurality Hybrid (`77`) | Steady-State Ecological Stewardship (`77`) |
-| `100,000,000,000` | Orbital / Inner-Solar | `neighbor_contact` | `11/18` | Paused-Exploration Commonwealth (`71`) | Quadratic Plurality Hybrid (`65`) | Steady-State Ecological Stewardship (`65`) |
-| `1,000,000,000,000` | Interplanetary Archipelago | `isolated` | `11/18` | Paused-Exploration Commonwealth (`76`) | Quadratic Plurality Hybrid (`70`) | Georgist and Harberger Market (`69`) |
+| `1,500` | Town / Multi-Village | `neighbor_contact` | `16/18` | Georgist and Harberger Market (`83`) | Paused-Exploration Commonwealth (`82`) | Assurance-Contract Escrow (`80`) |
+| `50,000` | City-State / Basin | `neighbor_contact` | `16/18` | Georgist and Harberger Market (`83`) | Paused-Exploration Commonwealth (`82`) | Assurance-Contract Escrow (`80`) |
+| `1,000,000` | Metro / Small Nation | `neighbor_contact` | `16/18` | Georgist and Harberger Market (`81`) | Assurance-Contract Escrow (`80`) | Paused-Exploration Commonwealth (`80`) |
+| `100,000,000` | Continental Nation-State | `neighbor_contact` | `16/18` | Assurance-Contract Escrow (`80`) | Georgist and Harberger Market (`77`) | Paused-Exploration Commonwealth (`77`) |
+| `10,000,000,000` | Planetary Civilization | `isolated` | `16/18` | Assurance-Contract Escrow (`88`) | Georgist and Harberger Market (`83`) | Paused-Exploration Commonwealth (`83`) |
+| `100,000,000,000` | Orbital / Inner-Solar | `isolated` | `11/18` | Georgist and Harberger Market (`80`) | Paused-Exploration Commonwealth (`79`) | Quadratic Plurality Hybrid (`73`) |
+| `1,000,000,000,000` | Interplanetary Archipelago | `isolated` | `11/18` | Georgist and Harberger Market (`76`) | Paused-Exploration Commonwealth (`76`) | Quadratic Plurality Hybrid (`70`) |
 
 Societies also interact across borders (`Loom.inter_society_asymmetric_interaction_equilibrium`, with bounded drain neutralization and explicit shield maintenance cost):
 
@@ -235,9 +237,33 @@ Every single pillar is isolated and tested in the paired negative-control ablati
 | `ablation_concentrate_private_wealth` | `YES` | `YES` | `YES` | `YES` | `60` | `ok` | `FAIL` | `ok` | `BLOCK` |
 | `ablation_weak_external_border_shield` | `YES` | `YES` | `YES` | `YES` | `60` | `ok` | `ok` | `FAIL` | `PASS` (external wall exposed) |
 
+## Why High-Welfare Pause Systems Get Blocked
+
+If pause-capable commonwealths (`Georgist and Harberger`, `Assurance-Contract Escrow`, `Paused-Exploration Commonwealth`) score at the top on **conditional long-run domestic welfare**, why have zero continental nations implemented them, and why do market capitalism, state-directed hybrids, and hierarchical regimes dominate real history?
+
+To guard against ideological bias, `Loom.AdoptionBlockers` and `code/base/adoption-blockers.ts` (`pnpm demo:blockers`, [`note/math/05-why-paused-systems-get-blocked.md`](note/math/05-why-paused-systems-get-blocked.md)) explicitly model **four structural blocking walls**:
+
+1. **Olson Incumbent Veto Blockade (`Loom.incumbent_veto_and_jcurve_adoption_wall`):** Wealth dispersion and escrow gates inflict concentrated immediate losses on incumbent asset owners and political gatekeepers while spreading gains thinly across millions of citizens, so veto coalitions organize and block adoption even when net aggregate citizen gain is large.
+2. **Electoral J-Curve Valley (`Loom.incumbent_veto_and_jcurve_adoption_wall`):** Upfront institutional disruption lands inside the current election or succession horizon (`-400`), while long-run survey and ecological gains (`+2000`) arrive after incumbents would already be ousted.
+3. **Evolutionary Compound-Growth and Capital-Flight Selection (`Loom.evolutionary_compound_selection_and_complexity_fragility`):** Before ecological limits bind, fast-racing regimes that externalize costs offer higher short-run private capital returns (pulling mobile capital away) and faster compound growth (`3^10 = 59,049` vs. `2^10 = 1,024` over `10` rounds), out-growing and out-arming careful pausers despite lower per-capita human welfare.
+4. **Coupled-Pillar Complexity Fragility (`Loom.evolutionary_compound_selection_and_complexity_fragility`):** A six-mechanism commonwealth fails whenever any single pillar erodes, whereas crude single-mechanism attractors (spot property rights or coercive police monopoly) self-stabilize robustly at low welfare.
+
+> **Model Grade (`L1/L2` Selection vs. Welfare Rubric).** Live verbatim output from `pnpm demo:blockers` (stylized comparative rubric, NOT empirical econometrics or Lean theorems). The exact top six systems in real-world selection fitness are the six regimes that historically dominated large societies, while `Paused-Exploration Deliberative Commonwealth` ranks **#17 of 18 (`26`)** on raw real-world selection:
+
+| Representative Archetype | Selection Fitness | Adopt | Growth / Capital | Simplicity | Border | Conditional Welfare |
+| --- | --- | --- | --- | --- | --- | --- |
+| State-Directed Developmental Hybrid | `88` | `94` | `81` | `87` | `92` | `15` |
+| Feudal Tributary Hierarchy | `83` | `94` | `57` | `98` | `92` | `5` |
+| Financialized Rentier Capitalism | `82` | `82` | `100` | `87` | `52` | `25` |
+| Spot Competitive Capitalism | `82` | `82` | `100` | `98` | `38` | `25` |
+| Regulated Welfare Capitalism | `77` | `82` | `95` | `65` | `52` | `32` |
+| Central Command Planning | `70` | `94` | `19` | `87` | `92` | `7` |
+| Georgist and Harberger Partial-Commons Market | `34` | `16` | `49` | `21` | `52` | `91` |
+| Paused-Exploration Deliberative Commonwealth | `26` | `16` | `23` | `21` | `52` | `91` |
+
 ## Foundation Theorems
 
-Twenty-nine headline theorems across eight modules in [`code/proof/Loom/`](code/proof/Loom/) machine-check Loom's discrete integer specifications, algebraic boundary inequalities, and structural impossibility walls in Lean `4.35.0` with zero warnings, zero `sorry`, zero `Classical.choice`, zero `native_decide`, and zero custom axioms (strictly within `{propext, Quot.sound}`, verified by [`code/proof/Axioms.lean`](code/proof/Axioms.lean)):
+Thirty-one headline theorems across nine modules in [`code/proof/Loom/`](code/proof/Loom/) machine-check Loom's discrete integer specifications, algebraic boundary inequalities, and structural impossibility walls in Lean `4.35.0` with zero warnings, zero `sorry`, zero `Classical.choice`, zero `native_decide`, and zero custom axioms (strictly within `{propext, Quot.sound}`, verified by [`code/proof/Axioms.lean`](code/proof/Axioms.lean)):
 
 | Module and Theorem | What It Proves |
 | --- | --- |
@@ -265,11 +291,13 @@ Twenty-nine headline theorems across eight modules in [`code/proof/Loom/`](code/
 | `Loom.decentralized_sybil_and_plutocracy_capture_wall` | Identity-free peer networks fall to single-actor Sybil majorities and stake-weighted networks fall to whale majorities, blocked for single actors by unique personhood and stake ceilings. |
 | `Loom.inter_society_asymmetric_interaction_equilibrium` | An unshielded pausing society next to an aggressive neighbor falls below defensive mobilization, whereas a bounded costly reciprocal shield closes raid profit and keeps pausing above mobilization. |
 | `Loom.multi_scale_blast_radius_vs_mobilization_tradeoff` | Partitioning $N = m \cdot s$ people into $m \ge 2$ isolated federated nodes shrinks single-node failure blast radius from $m \cdot s$ to $s$, while 1-step central command activates faster than $k \ge 2$ federated tiers. |
-| `Loom.isolated_small_band_pause_and_solitary_ceiling` | At $N = 1$, zero rival ties exist yet solo shocks fail without a risk-pooling partner ($N \ge 2$), whereas an isolated band ($2 \le N \le D + 1$, natural distance shield, zero military cost) stays inside Dunbar attention capacity and closes external border preemption without a state. |
-| `Loom.minimum_efficient_scale_threshold_wall` | Any specialized institution requiring $M$ distinct specialist roles leaves at least $M - N \ge 1$ critical roles unstaffed whenever $N < M$. |
-| `Loom.macro_scale_lightcone_and_hierarchy_latency_wall` | At orbital and interplanetary scales (`100B` to `1T`), physical round-trip signal delay exceeding local shift cadence forces synchronous central lag $\ge 1$ even at `0` tiers, while autonomous local habitat tiers keep `0` stale lag. |
+| `Loom.isolated_small_band_pause_and_solitary_ceiling` | At $N = 1$, zero rival ties exist yet shocks in `(soloBuffer, 2 * soloBuffer]` fail solo while constructively covered by every band $N \ge 2$; isolated bands ($2 \le N \le D + 1$, natural distance shield, zero military cost) stay inside Dunbar attention capacity and close border preemption without a state. |
+| `Loom.minimum_efficient_scale_threshold_wall` | Constructively by finite-set Pigeonhole induction (zero `Classical.choice`), whenever $N < M$, no staffing assignment `Fin N -> Fin M` can be surjective onto all $M$ distinct specialist roles. |
+| `Loom.macro_scale_lightcone_and_hierarchy_latency_wall` | Whenever physical round-trip signal delay exceeds local shift cadence (applied in stylized `100B` to `1T` spatial-dispersion scenarios), synchronous central lag is $\ge 1$ even at `0` tiers, while autonomous local habitat tiers keep `0` stale lag. |
 | `Loom.inflection_point_triggers_regime_transition` | Crossing any structural stress threshold (substrate, liquidity, capture, or latency) is logically equivalent to exiting the incumbent stability basin. |
 | `Loom.reform_transition_requires_bridge_viability` | Under cost conservation ($\text{stage}_1 + \text{stage}_2 \ge \text{directJumpCost}$) when a direct cold jump exceeds reserves, every zero-gain split fails solvency and any viable two-stage split strictly requires intermediate bridge gain $\ge \text{directJumpCost} - \text{reserves} \ge 1$. |
+| `Loom.incumbent_veto_and_jcurve_adoption_wall` | Proves Olson concentrated incumbent veto blockade despite net-positive citizen gain, plus electoral J-curve negative within-term return despite positive full-horizon gain. |
+| `Loom.evolutionary_compound_selection_and_complexity_fragility` | Constructive induction proves faster-compounding rivals (`raceGrowthFactor > pauseGrowthFactor >= 1`) strictly out-compound higher-welfare pausers at every horizon $t \ge 1$ while draining mobile capital, and coupled multi-pillar protocols fail on any single pillar break. |
 
 ## Empirical Evidence and Real-World Trade-Offs
 
@@ -290,40 +318,42 @@ Loom Theory states its remaining mathematical, economic, and methodological limi
 - **Oracle and Classification Capture Surface:** Protocol-locked escrow does not erase human judgment on physical-world disputes. Whichever rotating jury classifies moves as "irreversible" or adjudicates covert off-ledger defection remains a residual capture surface requiring open telemetry and strict rotation.
 - **Limited-Liability and Bond-Collateral Wall:** Escrow bonds deter preemption only when participants can post liquid collateral covering the forfeiture bound ($w_0 \ge B_{\text{escrow}}$). Cash-poor startups, shell entities, or judgment-proof actors with $w_0 < B_{\text{escrow}}$ cannot post full bonds without mutual insurance pools, third-party underwriting, or regulatory pre-clearance.
 - **Fiscal and Real-Resource Funding Wall:** Monetary transfers cannot create food, housing, or energy if everyone stops producing simultaneously. Unconditional floors during pauses require pre-accumulated real reserves or strict two-speed selectivity keeping essential output balanced.
-- **Social-Choice and Incentive-Compatibility Walls:** Even after pausing cleanly, collectives still face Arrow/Condorcet preference cycling and agenda control across $\ge 3$ competing goals, Gibbard-Satterthwaite strategic voting, and private misreporting of damages $E$ or reversibility.
+- **Social-Choice and Incentive-Compatibility Walls:** Even after pausing cleanly, collectives still face Arrow/Condorcet preference cycling and agenda control across $\ge 3$ competing goals, Gibbard-Satterthwaite strategic voting, Myerson-Satterthwaite bilateral trade impossibility, and private misreporting of damages $E$ or reversibility.
 - **Open-Border Geopolitical and Coalition Limits:** Domestic pause protocols cannot bind sovereign external rivals without credible treaties or affordable defensive shields, and real shields carry economic cost, alliance free-riding, and escalation risks.
 - **Holon Compression Testbed Status:** The nested holon commuting-square engine (`code/agent/`, `code/compress/`, `test/run.ts`) models composite institutional agents ("holons": entities acting as wholes from outside while containing sub-agents inside). Its test runner (`pnpm test:holon`) currently passes `18/18` conformance tests with `0` crashes and records `2 pass / 4 scientific negative-result fail` experiments (published candidly under `note/experimental-methodology.md` rather than tuned to green).
 
 ## The Bottom Line
 
 - **What is impossible inside Loom's modeled constraints:** No single societal architecture in Loom's lattice maximizes raw local speed, ecological conservation, individual civic autonomy, anti-capture resilience, and unilateral border defense simultaneously. Unthrottled markets hit preemption, externality, and oligarchic-capture walls. Top-down command hits Hayekian latency, authority-capture, and civic-freedom walls. Flat all-to-all assemblies hit the Handshaking attention bound once $N > D + 1$, while anonymous or stake-weighted decentralized protocols hit Sybil, whale-plutocracy, oracle, and physical-enforcement walls.
-- **What actually supports pausing and doing things right:** A **two-speed federated architecture** that keeps reversible local choices fast and decentralized while gating only high-externality irreversible commitments behind four coupled rules: a real-output-funded survival floor, conditional escrow bonds, recycled externality pricing, and hard sunsets paired with wealth dispersion and rotating open-telemetry audits.
-- **What stays permanently open:** Honest physical-world classification oracles, non-coercive staged transitions from incumbent power, reciprocal cross-border treaties, and irreducible human pluralism over which values come first.
+- **What supports pausing inside Loom's model (a theoretical design hypothesis, untested at continental scale):** A **two-speed federated architecture** that keeps reversible local choices fast and decentralized while gating only high-externality irreversible commitments behind four coupled rules: a real-output-funded survival floor, conditional escrow bonds, recycled externality pricing, and hard sunsets paired with wealth dispersion and rotating open-telemetry audits.
+- **Why it does not win automatically:** The exact features that lift conditional long-run welfare (wealth dispersion, escrow bonds, six coupled checks, non-coercive consensus) trigger Olson incumbent vetoes, electoral J-curve rejection, short-run capital flight, slower compounding against racing rivals, and coupled-pillar fragility (`#17` of `18` on raw real-world selection fitness).
+- **What stays permanently open:** Honest physical-world classification oracles, non-coercive staged transitions past incumbent vetoes, reciprocal cross-border treaties, and irreducible human pluralism over which values come first.
 
 ## Interactive Explorers and Animations
 
 - Open [`view/loom-animations.html`](view/loom-animations.html) directly in a browser for four live deterministic Dark Instrument animations: **Weeds-vs-Survey Race vs. Coordinated Pause**, **8-Society Border Ring Propagation**, the **Interactive Societal Inflection-Point State Machine**, and **Population Scale Phase Transitions (`2` to `1 Trillion` People)**.
-- Open [`view/societal-explorer.html`](view/societal-explorer.html) to scrub the full **`2` to `1 Trillion` Scale Ranking** (toggling Isolated vs. Dense Neighbor Contact), compare all `18` societal archetypes across every domestic axis and human outcome, and toggle each pause pillar live.
+- Open [`view/societal-explorer.html`](view/societal-explorer.html) to inspect the **Top 3 Systems by Scale (`2` to `1 Trillion`)** right up front, view the **Real-World Selection vs. Conditional Welfare** anti-bias comparison, compare all `18` societal archetypes with hover header tooltips and inline expandable Pros/Cons/Human Outcomes, and toggle each pause pillar live.
 
 ## Verification and Reproduction
 
-Every formal claim in this repository is tied to `29` machine-checked Lean `4.35.0` headline theorems (plus `1` manifest theorem, `30` total checked with zero warnings, zero `sorry`, zero `Classical.choice`, and zero custom axioms), `8` deterministic exact-integer TypeScript verification suites, and `5` live societal simulation demos. Full ledger: [`note/master-closure-ledger.md`](note/master-closure-ledger.md).
+Every formal claim in this repository is tied to `31` machine-checked Lean `4.35.0` headline theorems (plus `1` manifest theorem, `32` total checked with zero warnings, zero `sorry`, zero `Classical.choice`, and zero custom axioms), `9` deterministic exact-integer TypeScript verification suites, and `6` live societal simulation demos. Full ledger: [`note/master-closure-ledger.md`](note/master-closure-ledger.md).
 
 ```bash
-# Machine-check all 29 Lean 4.35.0 headline theorems and run the fail-closed axiom audit
+# Machine-check all 31 Lean 4.35.0 headline theorems and run the fail-closed axiom audit
 pnpm check:lean
 
-# Run TypeScript typecheck, MathJax hygiene gate, and all 8 fail-closed verification suites
+# Run TypeScript typecheck, MathJax hygiene gate, and all 9 fail-closed verification suites
 pnpm check
 pnpm check:math
 pnpm verify
 
-# Run all 5 live societal, pause-ablation, scale/neighbor, human-outcome, and transition demos
+# Run all 6 live societal, pause-ablation, scale/neighbor, human-outcome, transition, and blocker demos
 pnpm demo:societies
 pnpm demo:pause-gate
 pnpm demo:scale
 pnpm demo:human
 pnpm demo:transitions
+pnpm demo:blockers
 
 # Run the nested holon commuting-square testbed (18/18 conformance, 2 pass and 4 candid negative-result fail)
 pnpm test:holon

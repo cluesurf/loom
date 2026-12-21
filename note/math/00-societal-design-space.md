@@ -39,7 +39,7 @@ Exhaustive enumeration across all `53,760` configurations partitions the lattice
 
 A society cannot be collapsed to one scalar score (`Loom.institutional_profile_axis_independence` proves constructively that two abstract 7-axis outcome vectors with identical unweighted sums can hold strictly opposite adaptability, autonomy, pause stability, ecological viability, and anti-capture profiles).
 
-Loom's parameterized scenario evaluator (`code/base/societal-evaluator.ts`) computes `0..100` comparative indices on **six primitive domestic axes** (`Pause Stability`, `Ecological Viability`, `Local Adaptability`, `Anti-Capture Resilience`, `Survival Security`, `Individual Autonomy`) plus a **derived composite summary** (`Welf*`). Multi-objective Pareto status is computed strictly across the **six primitive domestic axes** within the 17-archetype benchmark set (excluding derived `Welf*` and external `Border`).
+Loom's parameterized scenario evaluator (`code/base/societal-evaluator.ts`) computes `0..100` comparative indices on **six primitive domestic axes** (`Pause Stability`, `Ecological Viability`, `Local Adaptability`, `Anti-Capture Resilience`, `Survival Security`, `Individual Autonomy`) plus a **derived composite summary** (`Welf*`). Multi-objective Pareto status is computed strictly across the **six primitive domestic axes** within the 18-archetype benchmark set (excluding derived `Welf*` and external `Border`).
 
 ## 4. Eighteen Canonical Societal Archetypes (`L1/L2` Parameterized Scenario Rubric)
 
@@ -47,7 +47,7 @@ Loom's parameterized scenario evaluator (`code/base/societal-evaluator.ts`) comp
 
 | Archetype | Code | Welf* | Paus | Ecol | Adap | Anti | Surv | Auto | Capture (A/R) | Border | Pareto (6D) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Isolated Hunter-Gatherer Band | `25468` | `18` | `10` | `36` | `24` | `60` | `100` | `72` | `no/no` | `OPEN` | dominated |
+| Isolated Hunter-Gatherer Band | `25468` | `28` | `25` | `36` | `72` | `60` | `100` | `82` | `no/no` | `OPEN` | dominated |
 | Spot Competitive Capitalism | `0` | `25` | `10` | `5` | `95` | `29` | `67` | `78` | `no/YES` | `OPEN` | dominated |
 | Financialized Rentier Capitalism | `7` | `25` | `10` | `5` | `85` | `34` | `67` | `82` | `no/YES` | `OPEN` | dominated |
 | Regulated Welfare Capitalism | `411` | `32` | `25` | `36` | `100` | `50` | `89` | `92` | `no/YES` | `OPEN` | **FRONTIER** |
@@ -66,4 +66,4 @@ Loom's parameterized scenario evaluator (`code/base/societal-evaluator.ts`) comp
 | Assurance-Contract Escrow Commonwealth | `50779` | `89` | `96` | `94` | `72` | `83` | `100` | `98` | `no/no` | `OPEN` | **FRONTIER** |
 | Paused-Exploration Deliberative Commonwealth | `52127` | `91` | `96` | `94` | `72` | `89` | `100` | `88` | `no/no` | `OPEN` | **FRONTIER** |
 
-Seven distinct archetypes sit on the 6-axis primitive domestic Pareto frontier within this 17-model benchmark set, and notably **all seven remain `Border = OPEN`** against aggressive non-member rivals, while coercive sovereign models (`Central Command`, `State-Directed Developmental Hybrid`, `Feudal`) maintain unilateral `Border = SHIELD` at the cost of severe authority capture and low civic autonomy. Note also that Harberger partial common ownership trades allocative dispersion against reduced incentive for asset-specific non-contractible improvements (Posner and Weyl 2018).
+Seven distinct archetypes sit on the 6-axis primitive domestic Pareto frontier within this 18-model benchmark set, and notably **all seven remain `Border = OPEN`** against aggressive non-member rivals, while coercive sovereign models (`Central Command`, `State-Directed Developmental Hybrid`, `Feudal`) maintain unilateral `Border = SHIELD` at the cost of severe authority capture and low civic autonomy. Note also that Harberger partial common ownership trades allocative dispersion against reduced incentive for asset-specific non-contractible improvements (Posner and Weyl 2018).

@@ -6,11 +6,11 @@ All notable changes to `@cluesurf/loom` are documented in this file.
 
 ### Added
 
-- Complete 7-axis orthogonal societal design space (`53,760` discrete institutional configurations) mapping 16 canonical societal archetypes across allocation, ownership, survival coupling, tempo and commitment gates, externality closure, information architecture, and governance.
-- Constructive Lean `4.35.0` formal proof suite under `code/proof/Loom/` (`Loom.DesignSpace`, `Loom.PreemptionDilemma`, `Loom.SurvivalAndExternalities`, `Loom.OptionValueAndLockIn`, `Loom.PauseMechanisms`, `Loom.SocietalHardWalls`) plus frozen headline manifest `Statements.lean` and kernel axiom audit `Axioms.lean` with zero `sorry`, zero `Classical.choice`, and zero custom axioms.
-- Strictly discrete, zero-PRNG, exact-integer TypeScript simulation and evaluation engines under `code/base/` covering the Weeds-vs-Survey game, four-pillar coordinated pause mechanisms with paired ablation mutants, and six-axis evaluation across six stress environments.
-- Fail-closed deterministic verification suites under `test/verify/` plus `task/check-verify.ts`, `task/check-markdown-math.ts`, `task/demo-societies.ts`, and `task/demo-pause-gate.ts`.
-- Formal mathematical notes under `note/math/`, separation decision record under `note/decision/`, master closure ledger, interactive explorer under `view/societal-explorer.html`, and updated `readme.md` aligned with `@cluesurf/link`.
+- Complete 7-axis orthogonal societal design space (`53,760` discrete institutional configurations) mapping `18` canonical societal archetypes (from isolated hunter-gatherer bands to two-speed federated commonwealths) across allocation, ownership, survival coupling, tempo and commitment gates, externality closure, information architecture, and governance.
+- Constructive Lean `4.35.0` formal proof suite under `code/proof/Loom/` (`9` modules, `31` public headline theorems + `1` manifest theorem = `32` audited): `Loom.DesignSpace`, `Loom.PreemptionDilemma`, `Loom.SurvivalAndExternalities`, `Loom.OptionValueAndLockIn`, `Loom.PauseMechanisms`, `Loom.SocietalHardWalls`, `Loom.ScaleAndNeighbors`, `Loom.Transitions`, and `Loom.AdoptionBlockers`, plus frozen manifest `Statements.lean` and kernel axiom audit `Axioms.lean` strictly within `{propext, Quot.sound}`.
+- Strictly discrete, zero-PRNG, exact-integer TypeScript simulation engines under `code/base/` covering the Weeds-vs-Survey game, four-pillar pause mechanisms with `7/7` isolated ablations, `18`-archetype scenario evaluation, `10` topologies and full scale ranking from `2` people to `1,000,000,000,000` (1 trillion), budget-closed human outcomes, `22`-edge inflection/transition graph, and real-world adoption/evolutionary blockers.
+- Fail-closed deterministic verification suites (`9/9` under `test/verify/`) plus `task/check-verify.ts`, `task/check-markdown-math.ts`, and `6` live demos (`demo:societies`, `demo:pause-gate`, `demo:scale`, `demo:human`, `demo:transitions`, `demo:blockers`).
+- Formal mathematical notes under `note/math/00..05`, 9-case empirical casebook under `note/evidence/`, separation decision record, master closure ledger, interactive explorer (`view/societal-explorer.html`), and 4-plate Dark Instrument animations (`view/loom-animations.html`).
 
 ## [0.1.0] - 2026-07-26
 
