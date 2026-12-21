@@ -52,6 +52,10 @@
     "./adoption-blockers": {
       "types": "./host/code/base/adoption-blockers.d.ts",
       "import": "./host/code/base/adoption-blockers.js"
+    },
+    "./inter-society-ecology": {
+      "types": "./host/code/base/inter-society-ecology.d.ts",
+      "import": "./host/code/base/inter-society-ecology.js"
     }
   },
   "files": [
@@ -73,6 +77,7 @@
     "demo:human": "tsx --no-warnings=ExperimentalWarning task/demo-human-outcomes.ts",
     "demo:transitions": "tsx --no-warnings=ExperimentalWarning task/demo-transitions.ts",
     "demo:blockers": "tsx --no-warnings=ExperimentalWarning task/demo-adoption-blockers.ts",
+    "demo:ecology": "tsx --no-warnings=ExperimentalWarning task/demo-inter-society-ecology.ts",
     "check:math": "tsx --no-warnings=ExperimentalWarning task/check-markdown-math.ts",
     "check:lean": "cd code/proof && lake build && lake env lean Axioms.lean",
     "test:holon": "tsx --no-warnings=ExperimentalWarning test/run.ts",

@@ -3,8 +3,8 @@ import Loom
 /-!
 # Loom: Frozen Headline Theorem Manifest (`Statements.lean`)
 
-Referee-auditable manifest referencing all 31 public headline theorems exported
-by the `Loom` Lean `4.35.0` formal proof suite across all 9 theorem-bearing
+Referee-auditable manifest referencing all 35 public headline theorems exported
+by the `Loom` Lean `4.35.0` formal proof suite across all 10 theorem-bearing
 library modules.
 
 Compiling this file (`lake build Statements`) verifies inside the Lean `4.35.0`
@@ -83,7 +83,15 @@ private def manifest_AdoptionBlockers : List Unit := [
   checkHeadline (@Loom.evolutionary_compound_selection_and_complexity_fragility)
 ]
 
-/-- Complete manifest of all 31 public headline theorems across 9 modules. -/
+/-- `Loom.InterSocietyEcology` (4 headline theorems). -/
+private def manifest_InterSocietyEcology : List Unit := [
+  checkHeadline (@Loom.lone_commonwealth_erosion_under_hostile_surround),
+  checkHeadline (@Loom.foreign_wealth_capture_and_garrison_conversion),
+  checkHeadline (@Loom.shielded_coalition_survival_and_tipping_threshold),
+  checkHeadline (@Loom.minimum_coalition_share_for_global_commons_closure)
+]
+
+/-- Complete manifest of all 35 public headline theorems across 10 modules. -/
 def loomHeadlineManifest : List (List Unit) := [
   manifest_DesignSpace,
   manifest_PreemptionDilemma,
@@ -93,9 +101,10 @@ def loomHeadlineManifest : List (List Unit) := [
   manifest_SocietalHardWalls,
   manifest_ScaleAndNeighbors,
   manifest_Transitions,
-  manifest_AdoptionBlockers
+  manifest_AdoptionBlockers,
+  manifest_InterSocietyEcology
 ]
 
-/-- Kernel-checked total headline theorem count (`31`). -/
+/-- Kernel-checked total headline theorem count (`35`). -/
 theorem manifest_total_count :
-    (loomHeadlineManifest.map List.length).sum = 31 := rfl
+    (loomHeadlineManifest.map List.length).sum = 35 := rfl

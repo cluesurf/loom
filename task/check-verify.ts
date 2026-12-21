@@ -22,6 +22,7 @@ type SuiteGroup =
   | 'human-outcomes'
   | 'transitions'
   | 'adoption-blockers'
+  | 'inter-society-ecology'
 
 interface SuiteSpecification {
   readonly group: SuiteGroup
@@ -47,6 +48,7 @@ export const SUITE_REGISTRY: readonly SuiteSpecification[] = [
   { group: 'human-outcomes', relativePath: 'test/verify/human-outcomes.ts' },
   { group: 'transitions', relativePath: 'test/verify/transitions.ts' },
   { group: 'adoption-blockers', relativePath: 'test/verify/adoption-blockers.ts' },
+  { group: 'inter-society-ecology', relativePath: 'test/verify/inter-society-ecology.ts' },
 ]
 
 function findTsxBinary(packageRoot: string): string {

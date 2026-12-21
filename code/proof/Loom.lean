@@ -7,3 +7,4 @@ import Loom.SocietalHardWalls
 import Loom.ScaleAndNeighbors
 import Loom.Transitions
 import Loom.AdoptionBlockers
+import Loom.InterSocietyEcology
