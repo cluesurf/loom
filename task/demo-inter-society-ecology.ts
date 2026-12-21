@@ -35,7 +35,7 @@ function main(): void {
     const shielded = evaluateSurroundingEcology(commonwealth, neighbor, SHIELDED_LONE_BORDER)
     const club = evaluateSurroundingEcology(commonwealth, neighbor, {
       ...SHIELDED_LONE_BORDER,
-      treatyCoalitionSize: Math.min(8, shielded.minimumCoalitionForFullSurvival),
+      treatyCoalitionSize: Math.min(8, shielded.minimumCoalitionForFullSurvival ?? 8),
     })
     console.log(`Surrounding Regime: ${neighbor.title}`)
     console.log(`  1. Open Borders (1/8):     score=${open.survivalScore}/100  verdict=${open.verdict}`)

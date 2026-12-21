@@ -64,10 +64,10 @@ set_option autoImplicit false
 #print axioms Loom.evolutionary_compound_selection_and_complexity_fragility
 
 -- Loom.InterSocietyEcology (4)
-#print axioms Loom.lone_commonwealth_erosion_under_hostile_surround
-#print axioms Loom.foreign_wealth_capture_and_garrison_conversion
-#print axioms Loom.shielded_coalition_survival_and_tipping_threshold
-#print axioms Loom.minimum_coalition_share_for_global_commons_closure
+#print axioms Loom.tax_base_flight_and_unpriced_dumping_erosion
+#print axioms Loom.foreign_capture_bypass_and_garrison_conversion
+#print axioms Loom.cbam_parity_and_coalition_commons_monotonicity
+#print axioms Loom.exact_critical_coalition_threshold_for_shared_commons
 
 -- Manifest (1)
 #print axioms manifest_total_count
@@ -107,10 +107,10 @@ open Lean in
     `Loom.reform_transition_requires_bridge_viability,
     `Loom.incumbent_veto_and_jcurve_adoption_wall,
     `Loom.evolutionary_compound_selection_and_complexity_fragility,
-    `Loom.lone_commonwealth_erosion_under_hostile_surround,
-    `Loom.foreign_wealth_capture_and_garrison_conversion,
-    `Loom.shielded_coalition_survival_and_tipping_threshold,
-    `Loom.minimum_coalition_share_for_global_commons_closure,
+    `Loom.tax_base_flight_and_unpriced_dumping_erosion,
+    `Loom.foreign_capture_bypass_and_garrison_conversion,
+    `Loom.cbam_parity_and_coalition_commons_monotonicity,
+    `Loom.exact_critical_coalition_threshold_for_shared_commons,
     `manifest_total_count
   ]
   for decl in targets do

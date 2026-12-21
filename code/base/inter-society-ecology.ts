@@ -7,21 +7,24 @@
  * State-Directed Developmental Hybrid) is surrounded by neighboring societies of
  * the same or different institutional architectures.
  *
- * Models six explicit cross-society transmission channels:
+ * Models six explicit cross-society transmission channels on a unified [-100, +100]
+ * net-margin scale (`netMargin = defenseScore - pressureScore`):
  * 1. Mobile Capital, Talent, and Tax-Base Flight (factor arbitrage)
- * 2. Trade Dumping and Shared-Commons Pollution Leakage (CBAM vs open import)
+ * 2. Trade Dumping and Price Undercutting (CBAM vs open import)
  * 3. Frontier Tech / Standard-Setting Preemption (network lock-in)
  * 4. Coercive / Military Compounding and Garrison-State Conversion
  * 5. Cross-Border Political Subversion and Foreign-Wealth Capture Bypass
- * 6. Coalition Tipping (Treaty Club critical mass k* out of N societies)
+ * 6. Shared Global Physical Commons Ceiling (full regional emissions including focal)
  *
- * Scope: Parameterized exact-integer institutional interaction model aligned with
- * Lean module `Loom.InterSocietyEcology` (Theorems 32-35). Does not substitute for
- * empirical econometric forecasts of specific historical states.
+ * Scope: Parameterized comparative-statics model aligned with Lean module
+ * `Loom.InterSocietyEcology` (Theorems 32-35).
+ * Does not prove: Does not model retaliatory tariff wars, endogenous migration
+ * elasticity, or second-order administrative/autonomy costs of border shields, and
+ * does not substitute for empirical econometric forecasts of historical states.
  */
 
 import { CANONICAL_SOCIETAL_ARCHETYPES, type SocietalArchetype } from './design-space'
-import { evaluateSocietalConfiguration } from './societal-evaluator'
+import { evaluateConfiguration } from './societal-evaluator'
 
 export type BorderDefenseConfiguration = {
   /** Immobile land, spectrum, and physical extraction revenue floor (cannot flee across borders). */
@@ -63,23 +66,14 @@ export const SHIELDED_LONE_BORDER: BorderDefenseConfiguration = {
 export interface SocietyBorderProfile {
   readonly identifier: string
   readonly title: string
-  /** Private return offered to mobile capital / impatient frontier founders (0..100). */
   readonly mobileCapitalPull: number
-  /** Domestic externality price / ecological fee levied per production unit (0..40). */
   readonly externalityPrice: number
-  /** Unpriced physical pollution / spillover emitted into shared global commons per round (0..45). */
   readonly sharedCommonsEmission: number
-  /** Speed of frontier standard-setting / deployment preemption (0..100). */
   readonly frontierSprintSpeed: number
-  /** Coercive / industrial military mobilization power per round (0..100). */
   readonly offensiveMobilization: number
-  /** Uncapped oligarchic or sovereign cross-border political-influence budget (0..100). */
   readonly crossBorderInfluenceExport: number
-  /** Domestic oversight threshold against political capture (0..100). */
   readonly domesticOversightBarrier: number
-  /** Base domestic defense endurance without turning into a garrison dictatorship (0..100). */
   readonly baselineDefenseCapacity: number
-  /** Share of domestic survival floor funded from immobile local substrate vs mobile tax base (0..100). */
   readonly defaultImmobileFundingShare: number
 }
 
@@ -94,6 +88,7 @@ export interface ChannelAssessment {
   readonly label: string
   readonly pressureScore: number
   readonly defenseScore: number
+  /** Unified [-100, +100] net margin (`defenseScore - pressureScore`) across all 6 channels. */
   readonly netMargin: number
   readonly status: 'HOLDING' | 'STRAINED' | 'BREACHED'
   readonly mechanism: string
@@ -117,8 +112,12 @@ export interface SurroundingEcologyReport {
   readonly breachedChannels: number
   readonly survivalScore: number
   readonly verdict: SurvivalVerdict
-  readonly minimumCoalitionForCommonsClosure: number
-  readonly minimumCoalitionForFullSurvival: number
+  /** Minimum coalition `k` in `1..total` that closes the global commons, or `null` if even `total/total` overshoots. */
+  readonly minimumCoalitionForCommonsClosure: number | null
+  /** Minimum coalition `k` in `1..total` where all 6 channels hold under current shields, or `null` if impossible without changing shields or domestic emissions. */
+  readonly minimumCoalitionForFullSurvival: number | null
+  /** True if even 100% focal societies (`total * focalEmission > 110`) breach the global physical commons ceiling. */
+  readonly focalSelfOvershootsCommons: boolean
   readonly summary: string
 }
 
@@ -141,17 +140,12 @@ function clampInteger(value: number, minimum: number, maximum: number): number {
   return Math.max(minimum, Math.min(maximum, Math.trunc(value)))
 }
 
-/**
- * Derives exact integer cross-border profile directly from an archetype's
- * 7-axis institutional configuration (zero ad-hoc per-name overrides).
- */
 export function deriveSocietyBorderProfile(
   archetype: SocietalArchetype,
 ): SocietyBorderProfile {
   const configuration = archetype.configuration
-  const evaluation = evaluateSocietalConfiguration(configuration)
+  const evaluation = evaluateConfiguration(configuration)
 
-  // 1. Mobile capital pull: high when private exclusive + unpriced + unthrottled, low under Harberger/escrow/caps
   let mobileCapitalPull = 45
   if (configuration.ownership === 'private_exclusive') mobileCapitalPull += 30
   else if (configuration.ownership === 'public_sovereign') mobileCapitalPull += 10
@@ -162,7 +156,10 @@ export function deriveSocietyBorderProfile(
 
   if (configuration.tempo === 'unthrottled_preemption') mobileCapitalPull += 20
   else if (configuration.tempo === 'unilateral_delay_only') mobileCapitalPull += 8
-  else if (configuration.tempo === 'option_value_escrow' || configuration.tempo === 'assurance_threshold_gate') {
+  else if (
+    configuration.tempo === 'option_value_escrow' ||
+    configuration.tempo === 'assurance_threshold_gate'
+  ) {
     mobileCapitalPull -= 14
   } else {
     mobileCapitalPull -= 10
@@ -172,7 +169,6 @@ export function deriveSocietyBorderProfile(
   else if (configuration.externality === 'pigouvian_internalization') mobileCapitalPull -= 8
   else if (configuration.externality === 'hard_ecological_cap') mobileCapitalPull -= 12
 
-  // 2. Domestic externality price (0..40) and shared commons emission (5..45)
   let externalityPrice = 0
   let sharedCommonsEmission = 40
   if (configuration.externality === 'unpriced_externalities') {
@@ -183,7 +179,6 @@ export function deriveSocietyBorderProfile(
     sharedCommonsEmission = 10
   } else if (configuration.externality === 'hard_ecological_cap') {
     if (configuration.information === 'hierarchical_report') {
-      // Censored upward reporting allows significant off-ledger industrial emissions
       externalityPrice = 14
       sharedCommonsEmission = 36
     } else {
@@ -191,12 +186,10 @@ export function deriveSocietyBorderProfile(
       sharedCommonsEmission = 6
     }
   } else {
-    // shared_stock_equity
     externalityPrice = 24
     sharedCommonsEmission = 16
   }
 
-  // 3. Frontier sprint speed (standard-setting / race preemption pressure on neighbors)
   let frontierSprintSpeed = 40
   if (configuration.allocation === 'decentralized_market') frontierSprintSpeed += 28
   else if (configuration.allocation === 'central_command') frontierSprintSpeed += 12
@@ -209,27 +202,24 @@ export function deriveSocietyBorderProfile(
     configuration.tempo === 'synchronized_deliberation_window' &&
     configuration.governance === 'coercive_monopoly'
   ) {
-    // State-directed mobilization sprints on strategic state targets
     frontierSprintSpeed += 22
   } else {
     frontierSprintSpeed -= 14
   }
 
-  // 4. Offensive mobilization capacity (military / geopolitical coercion capability)
-  let offensiveMobilization = 25
-  if (configuration.governance === 'coercive_monopoly') offensiveMobilization += 52
-  else if (configuration.governance === 'constitutional_veto_sunset') offensiveMobilization += 24
-  else if (configuration.governance === 'polycentric_graduated') offensiveMobilization += 12
+  let offensiveMobilization = 18
+  if (configuration.governance === 'coercive_monopoly') offensiveMobilization += 56
+  else if (configuration.governance === 'constitutional_veto_sunset') offensiveMobilization += 16
+  else if (configuration.governance === 'polycentric_graduated') offensiveMobilization += 10
   else offensiveMobilization += 4
 
-  if (configuration.allocation === 'decentralized_market') offensiveMobilization += 18
-  else if (configuration.allocation === 'central_command') offensiveMobilization += 16
-  else if (configuration.allocation === 'gift_reciprocity') offensiveMobilization -= 18
+  if (configuration.allocation === 'decentralized_market') offensiveMobilization += 14
+  else if (configuration.allocation === 'central_command') offensiveMobilization += 14
+  else if (configuration.allocation === 'gift_reciprocity') offensiveMobilization -= 12
 
   if (configuration.ownership === 'public_sovereign') offensiveMobilization += 10
-  else if (configuration.ownership === 'private_exclusive') offensiveMobilization += 8
+  else if (configuration.ownership === 'private_exclusive') offensiveMobilization += 6
 
-  // 5. Cross-border political influence export (uncapped oligarchs or sovereign funds)
   let crossBorderInfluenceExport = 15
   if (configuration.ownership === 'private_exclusive') crossBorderInfluenceExport += 55
   else if (configuration.ownership === 'public_sovereign') crossBorderInfluenceExport += 50
@@ -239,17 +229,14 @@ export function deriveSocietyBorderProfile(
   if (configuration.information === 'hierarchical_report') crossBorderInfluenceExport += 18
   else if (configuration.information === 'price_only_compressed') crossBorderInfluenceExport += 12
 
-  // 6. Domestic oversight barrier against capture (from antiCaptureResilience)
   const domesticOversightBarrier = clampInteger(evaluation.outcomes.antiCaptureResilience, 10, 98)
 
-  // 7. Baseline defense capacity
   let baselineDefenseCapacity = 30
   if (configuration.governance === 'coercive_monopoly') baselineDefenseCapacity = 88
   else if (configuration.governance === 'constitutional_veto_sunset') baselineDefenseCapacity = 54
   else if (configuration.governance === 'polycentric_graduated') baselineDefenseCapacity = 44
   else baselineDefenseCapacity = 24
 
-  // 8. Default immobile funding share (Harberger & sovereign land hold stronger immobile base than pure income tax)
   let defaultImmobileFundingShare = 38
   if (configuration.ownership === 'harberger_partial') defaultImmobileFundingShare = 52
   else if (configuration.ownership === 'public_sovereign') defaultImmobileFundingShare = 60
@@ -271,11 +258,6 @@ export function deriveSocietyBorderProfile(
   }
 }
 
-/**
- * Evaluates all 6 cross-society interaction channels when `focalArchetype` sits inside
- * a region of `totalNeighborhoodSocieties` societies where `totalNeighborhoodSocieties - treatyCoalitionSize`
- * neighbors run `surroundingArchetype`.
- */
 export function evaluateSurroundingEcology(
   focalArchetype: SocietalArchetype,
   surroundingArchetype: SocietalArchetype,
@@ -288,33 +270,37 @@ export function evaluateSurroundingEcology(
   const focal = deriveSocietyBorderProfile(focalArchetype)
   const rival = deriveSocietyBorderProfile(surroundingArchetype)
 
-  // Channel 1: Mobile capital, talent, and tax-base flight
+  // Channel 1: Mobile capital, talent, and tax-base flight (0 if rival has no pull advantage)
   const rawArbitrageGap = Math.max(0, rival.mobileCapitalPull - focal.mobileCapitalPull)
   const capitalFlightPressure =
-    rivalCount === 0
+    rivalCount === 0 || rawArbitrageGap === 0
       ? 0
-      : clampInteger(Math.floor((rawArbitrageGap * (rivalCount + 2)) / total) + (rawArbitrageGap > 0 ? 12 : 0), 0, 100)
+      : clampInteger(Math.floor((rawArbitrageGap * (rivalCount + 2)) / total) + 10, 0, 100)
   const immobileDefense = borderConfiguration.immobileRevenueBase
-    ? 68
+    ? 86
     : Math.floor(focal.defaultImmobileFundingShare / 2)
   const coalitionCapitalDefense = Math.floor((coalition * 36) / total)
   const capitalDefense = clampInteger(immobileDefense + coalitionCapitalDefense, 0, 100)
   const capitalMargin = capitalDefense - capitalFlightPressure
 
-  // Channel 2: Trade dumping and domestic price undercutting
+  // Channel 2: Trade dumping and domestic price undercutting (0 if rival prices externalities >= focal)
   const feeGap = Math.max(0, focal.externalityPrice - rival.externalityPrice)
   const tradeDumpingPressure =
-    rivalCount === 0 ? 0 : clampInteger(feeGap * 2 + Math.floor((rivalCount * 16) / total), 0, 100)
-  const cbamDefense = borderConfiguration.borderAdjustmentTariff ? feeGap * 2 + 12 : 0
+    rivalCount === 0 || feeGap === 0
+      ? 0
+      : clampInteger(feeGap * 2 + Math.floor((rivalCount * 16) / total), 0, 100)
+  const cbamDefense = borderConfiguration.borderAdjustmentTariff ? feeGap * 2 + 24 : 0
   const coalitionTradeDefense = Math.floor((coalition * 40) / total)
   const tradeDefense = clampInteger(12 + cbamDefense + coalitionTradeDefense, 0, 100)
   const tradeMargin = tradeDefense - tradeDumpingPressure
 
-  // Channel 3: Frontier standard-setting and network lock-in preemption
+  // Channel 3: Frontier standard-setting and network lock-in preemption (0 if rival is not faster)
   const sprintGap = Math.max(0, rival.frontierSprintSpeed - focal.frontierSprintSpeed)
   const standardPressure =
-    rivalCount === 0 ? 0 : clampInteger(sprintGap + Math.floor((rivalCount * 28) / total), 0, 100)
-  const interopDefense = borderConfiguration.openStandardInteroperability ? 32 : 8
+    rivalCount === 0 || sprintGap === 0
+      ? 0
+      : clampInteger(sprintGap + Math.floor((rivalCount * 28) / total), 0, 100)
+  const interopDefense = borderConfiguration.openStandardInteroperability ? 42 : 8
   const coalitionStandardDefense = Math.floor((coalition * 56) / total)
   const standardDefense = clampInteger(interopDefense + coalitionStandardDefense, 0, 100)
   const standardMargin = standardDefense - standardPressure
@@ -328,7 +314,7 @@ export function evaluateSurroundingEcology(
           0,
           100,
         )
-  const asymmetricBonus = borderConfiguration.asymmetricDefensePosture ? 30 : 0
+  const asymmetricBonus = borderConfiguration.asymmetricDefensePosture ? 38 : 0
   const coalitionShield = (coalition - 1) * 14
   const coerciveDefense = clampInteger(
     focal.baselineDefenseCapacity + asymmetricBonus + coalitionShield,
@@ -338,7 +324,6 @@ export function evaluateSurroundingEcology(
   const coerciveMargin = coerciveDefense - coercivePressure
 
   // Channel 5: Foreign oligarchic or sovereign political subversion
-  // Note: Domestic oversight barrier alone does NOT stop uncapped foreign dark money/media without a firewall.
   const subversionPressure =
     rivalCount === 0
       ? 0
@@ -347,7 +332,7 @@ export function evaluateSurroundingEcology(
           0,
           100,
         )
-  const firewallBonus = borderConfiguration.foreignInfluenceFirewall ? 58 : 0
+  const firewallBonus = borderConfiguration.foreignInfluenceFirewall ? 70 : 0
   const domesticPartialResistance = Math.floor(focal.domesticOversightBarrier / 3)
   const subversionDefense = clampInteger(
     domesticPartialResistance + firewallBonus + (coalition - 1) * 5,
@@ -356,20 +341,32 @@ export function evaluateSurroundingEcology(
   )
   const subversionMargin = subversionDefense - subversionPressure
 
-  // Channel 6: Shared global physical commons (atmosphere, oceans, climate)
-  // Even a perfectly shielded LONE society cannot stop N-1 dirty neighbors from breaching global regeneration!
+  // Channel 6: Shared global physical commons (unified 0..100 pressure/defense scale -> netMargin = defense - pressure)
   const sharedRegenerationBudget = 110
   const totalRegionalEmission =
     coalition * focal.sharedCommonsEmission + rivalCount * rival.sharedCommonsEmission
   const commonsPressure = clampInteger(Math.floor((totalRegionalEmission * 100) / 320), 0, 100)
   const commonsDefense = clampInteger(Math.floor((sharedRegenerationBudget * 100) / 320), 0, 100)
-  const commonsMargin = sharedRegenerationBudget - totalRegionalEmission
+  const commonsMargin = commonsDefense - commonsPressure
+  const commonsEmissionDeficit = sharedRegenerationBudget - totalRegionalEmission
 
   function classify(margin: number): 'HOLDING' | 'STRAINED' | 'BREACHED' {
     if (margin >= 6) return 'HOLDING'
     if (margin >= -10) return 'STRAINED'
     return 'BREACHED'
   }
+
+  const capitalStatus = classify(capitalMargin)
+  const tradeStatus = classify(tradeMargin)
+  const standardStatus = classify(standardMargin)
+  const coerciveStatus = classify(coerciveMargin)
+  const subversionStatus = classify(subversionMargin)
+  const commonsStatus: 'HOLDING' | 'STRAINED' | 'BREACHED' =
+    commonsEmissionDeficit >= 0
+      ? 'HOLDING'
+      : commonsEmissionDeficit >= -35
+        ? 'STRAINED'
+        : 'BREACHED'
 
   const channels: ChannelAssessment[] = [
     {
@@ -378,11 +375,15 @@ export function evaluateSurroundingEcology(
       pressureScore: capitalFlightPressure,
       defenseScore: capitalDefense,
       netMargin: capitalMargin,
-      status: classify(capitalMargin),
+      status: capitalStatus,
       mechanism:
-        capitalMargin < 0
-          ? `Rival private-return arbitrage (${rival.mobileCapitalPull} vs ${focal.mobileCapitalPull}) drains mobile tax base and starves the domestic survival floor.`
-          : `Immobile land/spectrum funding plus coalition scale keeps the survival floor solvent even if mobile capital exits.`,
+        rawArbitrageGap === 0
+          ? `No mobile capital arbitrage drain (${focal.mobileCapitalPull} vs neighbor ${rival.mobileCapitalPull}).`
+          : capitalStatus === 'BREACHED'
+            ? `Rival private-return pull (${rival.mobileCapitalPull} vs ${focal.mobileCapitalPull}) drains mobile tax base and starves the domestic survival floor.`
+            : capitalStatus === 'STRAINED'
+              ? `Rival pull (${rival.mobileCapitalPull} vs ${focal.mobileCapitalPull}) strains domestic mobile capital despite ${borderConfiguration.immobileRevenueBase ? 'immobile local revenue funding' : 'partial local revenue base'}.`
+              : `${borderConfiguration.immobileRevenueBase ? 'Immobile land and spectrum funding' : 'Coalition fiscal scale'} keeps the survival floor solvent even if mobile capital exits.`,
     },
     {
       channel: 'trade_and_commons_leakage',
@@ -390,11 +391,15 @@ export function evaluateSurroundingEcology(
       pressureScore: tradeDumpingPressure,
       defenseScore: tradeDefense,
       netMargin: tradeMargin,
-      status: classify(tradeMargin),
+      status: tradeStatus,
       mechanism:
-        tradeMargin < 0
-          ? `Unpriced foreign imports (externality fee ${rival.externalityPrice} vs ${focal.externalityPrice}) undercut domestic producers who internalize ecological costs.`
-          : `Border Externality Adjustment Tariff (CBAM) and coalition market scale neutralize unpriced import dumping.`,
+        feeGap === 0
+          ? `No unpriced import fee gap (neighbor externality price ${rival.externalityPrice} vs focal ${focal.externalityPrice}).`
+          : tradeStatus === 'BREACHED'
+            ? `Unpriced foreign imports (externality fee ${rival.externalityPrice} vs ${focal.externalityPrice}) undercut domestic producers who internalize ecological costs.`
+            : tradeStatus === 'STRAINED'
+              ? `Narrow trade margin against lower-priced imports (${rival.externalityPrice} vs ${focal.externalityPrice}) without full border fee parity.`
+              : `${borderConfiguration.borderAdjustmentTariff ? 'Border Externality Adjustment Tariff (CBAM)' : 'Coalition market scale'} neutralizes unpriced import undercutting.`,
     },
     {
       channel: 'standard_preemption',
@@ -402,11 +407,15 @@ export function evaluateSurroundingEcology(
       pressureScore: standardPressure,
       defenseScore: standardDefense,
       netMargin: standardMargin,
-      status: classify(standardMargin),
+      status: standardStatus,
       mechanism:
-        standardMargin < 0
-          ? `Faster-sprinting neighbors (${rival.frontierSprintSpeed} vs ${focal.frontierSprintSpeed}) lock in global tech and supply-chain standards during domestic survey windows.`
-          : `Open-protocol interoperability mandates and treaty-club market mass prevent unilateral foreign standard lock-in.`,
+        sprintGap === 0
+          ? `No sprint-speed disadvantage against surrounding neighbors (${focal.frontierSprintSpeed} vs ${rival.frontierSprintSpeed}).`
+          : standardStatus === 'BREACHED'
+            ? `Faster-sprinting neighbors (${rival.frontierSprintSpeed} vs ${focal.frontierSprintSpeed}) lock in global standards during domestic survey windows.`
+            : standardStatus === 'STRAINED'
+              ? `Faster neighbors (${rival.frontierSprintSpeed} vs ${focal.frontierSprintSpeed}) strain domestic technical autonomy despite ${borderConfiguration.openStandardInteroperability ? 'open-protocol mandates' : 'partial coalition scale'}.`
+              : `${borderConfiguration.openStandardInteroperability ? 'Open-protocol interoperability mandates' : 'Coalition market mass'} prevents unilateral foreign standard lock-in.`,
     },
     {
       channel: 'coercive_and_garrison_pressure',
@@ -414,11 +423,13 @@ export function evaluateSurroundingEcology(
       pressureScore: coercivePressure,
       defenseScore: coerciveDefense,
       netMargin: coerciveMargin,
-      status: classify(coerciveMargin),
+      status: coerciveStatus,
       mechanism:
-        coerciveMargin < 0
-          ? `Surrounding offensive mobilization (${rival.offensiveMobilization}) outstrips peaceful baseline defense (${focal.baselineDefenseCapacity}), forcing either annexation or garrison-state conversion.`
-          : `Asymmetric territorial defense and coalition deterrence neutralize external coercion without domestic dictatorship.`,
+        coerciveStatus === 'BREACHED'
+          ? `Surrounding offensive mobilization (${rival.offensiveMobilization}) outstrips domestic defense (${coerciveDefense}), forcing annexation or garrison-state conversion.`
+          : coerciveStatus === 'STRAINED'
+            ? `Surrounding mobilization (${rival.offensiveMobilization}) keeps defense posture strained near parity (${coerciveDefense} vs ${coercivePressure}).`
+            : `${borderConfiguration.asymmetricDefensePosture ? 'Asymmetric territorial defense' : 'Baseline deterrence'} and coalition scale neutralize external coercion without domestic dictatorship.`,
     },
     {
       channel: 'foreign_capture_subversion',
@@ -426,11 +437,13 @@ export function evaluateSurroundingEcology(
       pressureScore: subversionPressure,
       defenseScore: subversionDefense,
       netMargin: subversionMargin,
-      status: classify(subversionMargin),
+      status: subversionStatus,
       mechanism:
-        subversionMargin < 0
-          ? `Uncapped foreign oligarchs or sovereign funds (export power ${rival.crossBorderInfluenceExport}) bypass domestic wealth caps through cross-border media, shells, and political spending.`
-          : `Beneficial-ownership transparency and a strict foreign-lobbying firewall block cross-border capture without domestic censorship.`,
+        subversionStatus === 'BREACHED'
+          ? `Uncapped foreign oligarchs or sovereign funds (export power ${rival.crossBorderInfluenceExport}) bypass domestic wealth caps via cross-border media and campaign channels.`
+          : subversionStatus === 'STRAINED'
+            ? `Heavy foreign influence export (${rival.crossBorderInfluenceExport}) tests domestic political resilience near parity (${subversionDefense} vs ${subversionPressure}).`
+            : `${borderConfiguration.foreignInfluenceFirewall ? 'Beneficial-ownership transparency and a strict foreign-lobbying firewall' : 'Domestic oversight barrier'} holds against cross-border political capture.`,
     },
     {
       channel: 'shared_global_commons',
@@ -438,18 +451,17 @@ export function evaluateSurroundingEcology(
       pressureScore: commonsPressure,
       defenseScore: commonsDefense,
       netMargin: commonsMargin,
-      status: commonsMargin >= 0 ? 'HOLDING' : commonsMargin >= -35 ? 'STRAINED' : 'BREACHED',
+      status: commonsStatus,
       mechanism:
-        commonsMargin < 0
-          ? `Even with domestic shields active, ${rivalCount} high-emission neighbors emit ${rivalCount * rival.sharedCommonsEmission} units (total ${totalRegionalEmission} > ceiling ${sharedRegenerationBudget}), degrading the shared climate and biosphere.`
-          : `Regional emissions (${totalRegionalEmission}) stay inside the shared ecological regeneration ceiling (${sharedRegenerationBudget}).`,
+        commonsEmissionDeficit < 0
+          ? `Regional emissions reach ${totalRegionalEmission} units against a ${sharedRegenerationBudget}-unit regeneration ceiling (${rivalCount} neighbors emit ${rivalCount * rival.sharedCommonsEmission}, ${coalition} coalition members emit ${coalition * focal.sharedCommonsEmission}).`
+          : `Regional emissions (${totalRegionalEmission} units) remain inside the shared ${sharedRegenerationBudget}-unit regeneration ceiling.`,
     },
   ]
 
   const survivingChannels = channels.filter((item) => item.status === 'HOLDING').length
   const breachedChannels = channels.filter((item) => item.status === 'BREACHED').length
 
-  // Exact integer survival score (0..100)
   let rawScore = 100
   for (const item of channels) {
     if (item.status === 'BREACHED') rawScore -= 18
@@ -457,33 +469,38 @@ export function evaluateSurroundingEcology(
   }
   const survivalScore = clampInteger(rawScore, 0, 100)
 
-  // Compute exact minimum coalition sizes by exact discrete sweep k = 1..total
-  let minimumCoalitionForCommonsClosure = total + 1
-  let minimumCoalitionForFullSurvival = total + 1
+  const focalSelfOvershootsCommons = total * focal.sharedCommonsEmission > sharedRegenerationBudget
+
+  let minimumCoalitionForCommonsClosure: number | null = null
+  let minimumCoalitionForFullSurvival: number | null = null
   for (let k = 1; k <= total; k += 1) {
     const regionalEmissionAtK =
       k * focal.sharedCommonsEmission + (total - k) * rival.sharedCommonsEmission
     if (
-      minimumCoalitionForCommonsClosure > total &&
+      minimumCoalitionForCommonsClosure === null &&
       regionalEmissionAtK <= sharedRegenerationBudget
     ) {
       minimumCoalitionForCommonsClosure = k
     }
-    if (minimumCoalitionForFullSurvival > total) {
+    if (minimumCoalitionForFullSurvival === null) {
       const kRivals = total - k
       const kCapGap = Math.max(0, rival.mobileCapitalPull - focal.mobileCapitalPull)
       const kCapPress =
-        kRivals === 0
+        kRivals === 0 || kCapGap === 0
           ? 0
-          : clampInteger(Math.floor((kCapGap * (kRivals + 2)) / total) + (kCapGap > 0 ? 12 : 0), 0, 100)
+          : clampInteger(Math.floor((kCapGap * (kRivals + 2)) / total) + 10, 0, 100)
       const kCapDef = clampInteger(immobileDefense + Math.floor((k * 36) / total), 0, 100)
 
       const kTradePress =
-        kRivals === 0 ? 0 : clampInteger(feeGap * 2 + Math.floor((kRivals * 16) / total), 0, 100)
+        kRivals === 0 || feeGap === 0
+          ? 0
+          : clampInteger(feeGap * 2 + Math.floor((kRivals * 16) / total), 0, 100)
       const kTradeDef = clampInteger(12 + cbamDefense + Math.floor((k * 40) / total), 0, 100)
 
       const kStdPress =
-        kRivals === 0 ? 0 : clampInteger(sprintGap + Math.floor((kRivals * 28) / total), 0, 100)
+        kRivals === 0 || sprintGap === 0
+          ? 0
+          : clampInteger(sprintGap + Math.floor((kRivals * 28) / total), 0, 100)
       const kStdDef = clampInteger(interopDefense + Math.floor((k * 56) / total), 0, 100)
 
       const kCoercPress =
@@ -527,13 +544,14 @@ export function evaluateSurroundingEcology(
     }
   }
 
+  // Military breach against a high-mobilization coercive surround takes precedence over niche survival.
   let verdict: SurvivalVerdict = 'SURVIVES_STABLE'
   if (breachedChannels === 0 && survivalScore >= 84) {
     verdict = 'SURVIVES_STABLE'
-  } else if (breachedChannels <= 1 && survivalScore >= 64) {
-    verdict = 'NICHE_SURVIVAL_UNDER_STRAIN'
   } else if (coerciveMargin < -10 && rival.offensiveMobilization >= 70) {
     verdict = 'CONVERTS_TO_GARRISON_STATE'
+  } else if (breachedChannels <= 2 && survivalScore >= 52) {
+    verdict = 'NICHE_SURVIVAL_UNDER_STRAIN'
   } else if (subversionMargin < -10 && capitalMargin < -10) {
     verdict = 'ERODES_TO_MARKET_CONVERGENCE'
   } else if (breachedChannels >= 3) {
@@ -542,11 +560,21 @@ export function evaluateSurroundingEcology(
     verdict = 'ERODES_TO_MARKET_CONVERGENCE'
   }
 
+  const commonsLabel =
+    minimumCoalitionForCommonsClosure !== null
+      ? `k>=${minimumCoalitionForCommonsClosure}/${total}`
+      : 'impossible without lowering domestic emissions'
+  const fullLabel =
+    minimumCoalitionForFullSurvival !== null
+      ? `k>=${minimumCoalitionForFullSurvival}/${total}`
+      : focalSelfOvershootsCommons
+        ? 'impossible without lowering domestic emissions'
+        : 'requires stronger border shields'
+
   const summary =
     `${focal.title} (${coalition}/${total} coalition) surrounded by ${rivalCount} ${rival.title} neighbors: ` +
     `${verdict} (score=${survivalScore}/100, holding=${survivingChannels}/6, breached=${breachedChannels}/6). ` +
-    `Critical mass: k>=${minimumCoalitionForCommonsClosure}/${total} for global commons, ` +
-    `k>=${minimumCoalitionForFullSurvival}/${total} for full 6-channel stability under current shields.`
+    `Critical mass: ${commonsLabel} for global commons, ${fullLabel} for full 6-channel stability under current shields.`
 
   return {
     focalIdentifier: focal.identifier,
@@ -565,15 +593,11 @@ export function evaluateSurroundingEcology(
     verdict,
     minimumCoalitionForCommonsClosure,
     minimumCoalitionForFullSurvival,
+    focalSelfOvershootsCommons,
     summary,
   }
 }
 
-/**
- * Evaluates a focused pairwise relationship matrix across flagship societal families
- * so readers can inspect every asymmetric pairing (e.g. Paused Commonwealth surrounded
- * by Spot Capitalism vs State-Directed Developmental vs Regulated Welfare, and vice versa).
- */
 export function evaluateFlagshipInterSocietyMatrix(): readonly PairwiseInteractionCell[] {
   const flagshipIdentifiers = [
     'paused-exploration-commonwealth',

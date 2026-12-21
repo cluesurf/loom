@@ -85,10 +85,10 @@ private def manifest_AdoptionBlockers : List Unit := [
 
 /-- `Loom.InterSocietyEcology` (4 headline theorems). -/
 private def manifest_InterSocietyEcology : List Unit := [
-  checkHeadline (@Loom.lone_commonwealth_erosion_under_hostile_surround),
-  checkHeadline (@Loom.foreign_wealth_capture_and_garrison_conversion),
-  checkHeadline (@Loom.shielded_coalition_survival_and_tipping_threshold),
-  checkHeadline (@Loom.minimum_coalition_share_for_global_commons_closure)
+  checkHeadline (@Loom.tax_base_flight_and_unpriced_dumping_erosion),
+  checkHeadline (@Loom.foreign_capture_bypass_and_garrison_conversion),
+  checkHeadline (@Loom.cbam_parity_and_coalition_commons_monotonicity),
+  checkHeadline (@Loom.exact_critical_coalition_threshold_for_shared_commons)
 ]
 
 /-- Complete manifest of all 35 public headline theorems across 10 modules. -/
