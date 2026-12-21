@@ -294,9 +294,9 @@ theorem exact_critical_coalition_threshold_for_shared_commons
       have hMulGe : kStar * d ≤ k * d := Nat.mul_le_mul_right d hkGe
       omega
 
-/-- Concrete non-vacuity witness: verifies all four theorems have satisfiable
-non-trivial integer parameters matching `inter-society-ecology.ts`
-(`total = 8, focalEmission = 10, neighborEmission = 42, sharedRegeneration = 110 -> k* = 8`). -/
+/-- Concrete kernel-decided witness matching `inter-society-ecology.ts` parameters
+(`total = 8, focalEmission = 10, neighborEmission = 42, sharedRegeneration = 110 -> k* = 8`,
+showing `k = 7` overshoots at `112` while `k = 8` closes at `80`). -/
 private theorem witness_inter_society_non_vacuous :
     criticalCommonsCoalition 8 10 42 110 = 8 ∧
     regionalEmissions 8 7 10 42 = 112 ∧

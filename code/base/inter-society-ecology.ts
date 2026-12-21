@@ -473,73 +473,75 @@ export function evaluateSurroundingEcology(
 
   let minimumCoalitionForCommonsClosure: number | null = null
   let minimumCoalitionForFullSurvival: number | null = null
-  for (let k = 1; k <= total; k += 1) {
-    const regionalEmissionAtK =
-      k * focal.sharedCommonsEmission + (total - k) * rival.sharedCommonsEmission
-    if (
-      minimumCoalitionForCommonsClosure === null &&
-      regionalEmissionAtK <= sharedRegenerationBudget
-    ) {
-      minimumCoalitionForCommonsClosure = k
-    }
-    if (minimumCoalitionForFullSurvival === null) {
-      const kRivals = total - k
-      const kCapGap = Math.max(0, rival.mobileCapitalPull - focal.mobileCapitalPull)
-      const kCapPress =
-        kRivals === 0 || kCapGap === 0
-          ? 0
-          : clampInteger(Math.floor((kCapGap * (kRivals + 2)) / total) + 10, 0, 100)
-      const kCapDef = clampInteger(immobileDefense + Math.floor((k * 36) / total), 0, 100)
-
-      const kTradePress =
-        kRivals === 0 || feeGap === 0
-          ? 0
-          : clampInteger(feeGap * 2 + Math.floor((kRivals * 16) / total), 0, 100)
-      const kTradeDef = clampInteger(12 + cbamDefense + Math.floor((k * 40) / total), 0, 100)
-
-      const kStdPress =
-        kRivals === 0 || sprintGap === 0
-          ? 0
-          : clampInteger(sprintGap + Math.floor((kRivals * 28) / total), 0, 100)
-      const kStdDef = clampInteger(interopDefense + Math.floor((k * 56) / total), 0, 100)
-
-      const kCoercPress =
-        kRivals === 0
-          ? 0
-          : clampInteger(
-              Math.floor((rival.offensiveMobilization * (kRivals + 3)) / (total + 1)),
-              0,
-              100,
-            )
-      const kCoercDef = clampInteger(
-        focal.baselineDefenseCapacity + asymmetricBonus + (k - 1) * 14,
-        0,
-        100,
-      )
-
-      const kSubvPress =
-        kRivals === 0
-          ? 0
-          : clampInteger(
-              Math.floor((rival.crossBorderInfluenceExport * (kRivals + 2)) / total),
-              0,
-              100,
-            )
-      const kSubvDef = clampInteger(
-        domesticPartialResistance + firewallBonus + (k - 1) * 5,
-        0,
-        100,
-      )
-
-      const allSixHold =
-        kCapDef - kCapPress >= 6 &&
-        kTradeDef - kTradePress >= 6 &&
-        kStdDef - kStdPress >= 6 &&
-        kCoercDef - kCoercPress >= 6 &&
-        kSubvDef - kSubvPress >= 6 &&
+  if (!focalSelfOvershootsCommons) {
+    for (let k = 1; k <= total; k += 1) {
+      const regionalEmissionAtK =
+        k * focal.sharedCommonsEmission + (total - k) * rival.sharedCommonsEmission
+      if (
+        minimumCoalitionForCommonsClosure === null &&
         regionalEmissionAtK <= sharedRegenerationBudget
-      if (allSixHold) {
-        minimumCoalitionForFullSurvival = k
+      ) {
+        minimumCoalitionForCommonsClosure = k
+      }
+      if (minimumCoalitionForFullSurvival === null) {
+        const kRivals = total - k
+        const kCapGap = Math.max(0, rival.mobileCapitalPull - focal.mobileCapitalPull)
+        const kCapPress =
+          kRivals === 0 || kCapGap === 0
+            ? 0
+            : clampInteger(Math.floor((kCapGap * (kRivals + 2)) / total) + 10, 0, 100)
+        const kCapDef = clampInteger(immobileDefense + Math.floor((k * 36) / total), 0, 100)
+
+        const kTradePress =
+          kRivals === 0 || feeGap === 0
+            ? 0
+            : clampInteger(feeGap * 2 + Math.floor((kRivals * 16) / total), 0, 100)
+        const kTradeDef = clampInteger(12 + cbamDefense + Math.floor((k * 40) / total), 0, 100)
+
+        const kStdPress =
+          kRivals === 0 || sprintGap === 0
+            ? 0
+            : clampInteger(sprintGap + Math.floor((kRivals * 28) / total), 0, 100)
+        const kStdDef = clampInteger(interopDefense + Math.floor((k * 56) / total), 0, 100)
+
+        const kCoercPress =
+          kRivals === 0
+            ? 0
+            : clampInteger(
+                Math.floor((rival.offensiveMobilization * (kRivals + 3)) / (total + 1)),
+                0,
+                100,
+              )
+        const kCoercDef = clampInteger(
+          focal.baselineDefenseCapacity + asymmetricBonus + (k - 1) * 14,
+          0,
+          100,
+        )
+
+        const kSubvPress =
+          kRivals === 0
+            ? 0
+            : clampInteger(
+                Math.floor((rival.crossBorderInfluenceExport * (kRivals + 2)) / total),
+                0,
+                100,
+              )
+        const kSubvDef = clampInteger(
+          domesticPartialResistance + firewallBonus + (k - 1) * 5,
+          0,
+          100,
+        )
+
+        const allSixHold =
+          kCapDef - kCapPress >= 6 &&
+          kTradeDef - kTradePress >= 6 &&
+          kStdDef - kStdPress >= 6 &&
+          kCoercDef - kCoercPress >= 6 &&
+          kSubvDef - kSubvPress >= 6 &&
+          regionalEmissionAtK <= sharedRegenerationBudget
+        if (allSixHold) {
+          minimumCoalitionForFullSurvival = k
+        }
       }
     }
   }

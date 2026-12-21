@@ -100,7 +100,7 @@ function main(): void {
     assert.equal(ch.status, 'HOLDING')
   }
 
-  // 8. Self-overshooting null sentinel: Spot Capitalism surrounded by Rentier Capitalism returns null (never sentinel 9)
+  // 8. Self-overshooting null sentinels: even vs clean Ostrom Commons, dirty focal Spot Capitalism returns null (no upward-closed k*)
   const spotVsRentier = evaluateSurroundingEcology(
     spotCapitalism,
     rentierCapitalism,
@@ -110,6 +110,12 @@ function main(): void {
   assert.equal(spotVsRentier.minimumCoalitionForCommonsClosure, null)
   assert.equal(spotVsRentier.minimumCoalitionForFullSurvival, null)
   assert.ok(!spotVsRentier.summary.includes('9/8'))
+
+  const ostrom = getArchetype('ostrom-polycentric-commons')
+  const spotVsOstrom = evaluateSurroundingEcology(spotCapitalism, ostrom, SHIELDED_LONE_BORDER)
+  assert.equal(spotVsOstrom.focalSelfOvershootsCommons, true)
+  assert.equal(spotVsOstrom.minimumCoalitionForCommonsClosure, null)
+  assert.equal(spotVsOstrom.minimumCoalitionForFullSurvival, null)
 
   // 9. Foreign-wealth capture bypass & firewall recovery
   const loneVsRentier = evaluateSurroundingEcology(
