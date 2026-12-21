@@ -1,40 +1,38 @@
 # Societal Hard Walls and Capture Symmetry
 
-Formal specification of `Loom.SocietalHardWalls`.
+Formal specification of `Loom.SocietalHardWalls` plus unformalized mechanism-design boundaries.
 
-Every societal model hits mathematical walls. A credible theory of societal systems must state its impossibility boundaries just as sharply as its positive mechanisms.
+## 1. Discrete Information-Latency and Channel-Compression Wall
 
-## 1. Hayekian Information-Latency and Channel-Compression Wall
+Inspired by Hayek's (1945) critique of dispersed tacit local knowledge, `Loom.hayek_information_latency_wall` formalizes two discrete threshold inequalities for centralized steering:
 
-If a rigid central planner attempts to pause and coordinate every local decision from the top down, two exact mathematical barriers trigger (`Loom.hayek_information_latency_wall`):
+1. **Latency Barrier:** When local conditions shift every $\tau_{\text{shift}}$ steps and central deliberation takes $\tau_{\text{delib}} > \tau_{\text{shift}}$ steps, every central directive arrives at least $\tau_{\text{delib}} - \tau_{\text{shift}} \ge 1$ steps late.
+2. **Lossless Channel-Compression Barrier:** When local states span $m$ discrete bits and upward administrative reports carry $k < m$ bits, pigeonhole counting ($2^k < 2^m$) precludes injective lossless recovery of full local state at the center (unless a coarse sufficient statistic happens to govern the specific decision).
 
-1. **Latency Barrier:** When local conditions shift every $\tau_{\text{shift}}$ steps and central deliberation takes $\tau_{\text{delib}} > \tau_{\text{shift}}$ steps, every central directive arrives at least $\tau_{\text{delib}} - \tau_{\text{shift}} \ge 1$ regimes behind reality.
-2. **Channel-Compression Barrier:** When local reality spans $m$ discrete state bits and upward administrative reports carry only $k < m$ bits, pigeonhole counting ($2^k < 2^m$) guarantees distinct local states collapse onto identical reports, making accurate central correction mathematically impossible.
+## 2. Dual Capture Symmetry: Authority Bribery vs. Oligarchic Wealth Capture
 
-This proves why replacing unthrottled capitalism with total central command trades preemption races for bureaucratic blindness.
+Giving a single ruler or committee discretionary authority to pause society creates an immediate bribery target. Leaving wealth unconstrained inside markets creates a mirror target: concentrated winners acquire enough capital to buy politicians and regulators.
 
-## 2. Dual Capture Symmetry: Authority Bribery vs. Oligarchic Regulatory Capture
-
-Giving a committee or ruler discretionary authority to pause society immediately creates the bribery problem ("who is in charge, and who bribes them?"). Yet leaving everything inside unthrottled private markets does not eliminate bribery either: winners accumulate concentrated private wealth and buy the politicians and regulators who write or waive the rules.
-
-`Loom.dual_capture_symmetry_authority_and_wealth` unifies both failure modes inside one exact integer inequality:
+`Loom.dual_capture_symmetry_authority_and_wealth` proves both capture exposures and both dispersion closures inside one unified theorem:
 
 - **Central Authority Capture:** Concentrating discretionary surplus $W_{\text{disc}}$ into $1$ gatekeeper with corruption cost $C_{\text{corrupt}} < W_{\text{disc}}$ yields strictly positive bribery profit $W_{\text{disc}} - C_{\text{corrupt}} > 0$.
-- **Oligarchic Regulatory Capture:** Allowing private wealth concentration $W_{\text{top}} > k_{\text{reg}} \cdot C_{\text{corrupt}}$ lets a dominant private faction profitably capture a $k_{\text{reg}}$-member regulatory or legislative committee.
-- **Anti-Capture Dispersion Bound:** Bribery becomes strictly unprofitable (`< 0`) under two complementary levers: (a) protocol-locked non-discretionary triggers that shrink discretionary windfalls ($W_{\text{disc}} \to 0$), and (b) rotating independent audited juries plus wealth-concentration ceilings so $k_{\text{jury}} \cdot C_{\text{corrupt}} > W_{\text{top}}$ and $k_{\text{jury}} \cdot C_{\text{corrupt}} > W_{\text{disc}}$.
+- **Oligarchic Budget Feasibility:** Allowing private wealth concentration $W_{\text{top}} > k_{\text{reg}} \cdot C_{\text{corrupt}}$ gives a dominant faction strictly positive budget margin to buy a $k_{\text{reg}}$-member regulatory board.
+- **Anti-Capture Dispersion Bound (Both Branches Closed):** Shrinking discretionary windfalls ($W_{\text{disc}} = 0$) or dispersing authority across $k_{\text{jury}}$ audited jurors ($k_{\text{jury}} \cdot C_{\text{corrupt}} > W_{\text{disc}}$) makes central authority bribery strictly unprofitable (`< 0`), AND dispersing top private wealth below $k_{\text{reg}} \cdot C_{\text{corrupt}}$ makes unilateral oligarchic board capture strictly budget-infeasible (`< 0`).
+
+> **Political-Economy Boundaries Beyond the Base Inequality.** Real-world regulatory capture also depends on policy rent flows $\Delta R_{\text{reg}}$ (Stigler 1971), pooled industry trade-association lobbying even when individual firms are moderate in size (Olson 1965), majority-vote vs. unanimity-veto thresholds (capturing a majority takes $\lfloor k/2 \rfloor + 1$ officials, while blocking a unanimity rule takes only $1$), and the **residual oracle/classification surface** (even with protocol-locked escrows, whichever rotating jury classifies moves as "irreversible" or adjudicates covert off-ledger defection holds residual discretion that must stay open and auditable).
 
 ## 3. Open-Border External Preemption Wall
 
-Even when a domestic commonwealth satisfies all four internal pause pillars and blocks both internal bribery channels, an outside non-member rival unbound by the domestic escrow bond re-introduces preemption whenever cross-border capture $R_{\text{ext}}$ exceeds the domestic defensive shield $D_{\text{shield}}$ plus peaceful return $V_{\text{peace}}$ (`Loom.open_border_external_preemption_wall`):
-
-$$R_{\text{ext}} - D_{\text{shield}} > V_{\text{peace}}.$$
-
-Closing this external boundary requires either a credible treaty linking escrow enforcement across borders or raising the defensive shield to $D_{\text{shield}} \ge R_{\text{ext}} - V_{\text{peace}}$. This explains why real-world sovereign states facing geopolitical rivals frequently revert from deliberate pauses back to high-speed mobilization.
+Even when a domestic commonwealth satisfies all internal pause pillars, an outside non-member rival unbound by domestic escrow captures positive preemption advantage whenever $R_{\text{ext}} - D_{\text{shield}} > V_{\text{peace}}$ (`Loom.open_border_external_preemption_wall`). Closing this external wall requires raising the defensive shield or linking reciprocal treaties so $D_{\text{shield}} \ge R_{\text{ext}} - V_{\text{peace}}$, noting that real border shields carry ongoing economic and defense maintenance costs.
 
 ## 4. Non-Unanimous Holon Surrogate Drift
 
-Institutions are nested hierarchies (individuals inside firms, firms inside industries, industries inside states). `Loom.non_unanimous_holon_surrogate_drift` proves that whenever two members prefer distinct actions $a_1 \neq a_2$, any single scalar institutional surrogate action $s$ incurs strictly positive aggregate L1 trajectory discrepancy
+Institutions are nested hierarchies (holons: individuals inside teams, firms inside industries, regions inside nations). `Loom.non_unanimous_holon_surrogate_drift` proves that whenever two members prefer distinct integer actions $a_1 \neq a_2$, any single scalar institutional surrogate action $s$ incurs strictly positive aggregate L1 discrepancy $\lvert s - a_1 \rvert + \lvert s - a_2 \rvert \ge 1$, whereas unanimity ($a_1 = a_2$) yields zero error.
 
-$$\lvert s - a_1 \rvert + \lvert s - a_2 \rvert \ge 1.$$
+## 5. Additional Classical Mechanism-Design Walls
 
-Only when members are unanimous ($a_1 = a_2$) does compression achieve zero drift. This connects the societal framework directly to Loom's nested holon commuting-square engine (`code/compress/`): treating a nation or ministry as a single rational actor hides internal principal-agent conflict, local shirking, and hidden dissent.
+Even after pausing cleanly, every collective still faces three classical impossibility results documented across social choice and mechanism design:
+
+- **Social-Choice Cycling and Agenda Control (Arrow 1951, Condorcet, McKelvey-Schofield):** Across $\ge 3$ competing societal priorities, no voting rule satisfies unconstrained Pareto, non-dictatorship, and independence of irrelevant alternatives without permitting cycling or agenda-setter leverage.
+- **Strategic Misreporting (Gibbard-Satterthwaite, Hurwicz, Myerson-Satterthwaite):** Actors have private incentives to misreport subjective damages $E$, valuations, or whether a project is "reversible" vs. "irreversible" unless mechanisms are incentive-compatible and backed by independent physical telemetry.
+- **Fiscal and Real-Resource Funding Constraint:** Decoupled survival floors during pauses must be backed by real inventory reserves or ongoing essential production (`code/base/human-outcomes.ts`), never unbacked monetary transfers.

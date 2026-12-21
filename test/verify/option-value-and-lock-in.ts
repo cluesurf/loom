@@ -1,6 +1,6 @@
 /**
- * Verification Suite 3: Irreversible Path-Dependence Lock-In, Positive Real Option Value,
- * and Reversibility-Split Negative Control (proving reversible moves should NOT be gated).
+ * Verification Suite 3: Irreversible Path-Dependence Lock-In, Deterministic
+ * Pre-Commitment Survey Gain, and Simulator-Verified Reversibility-Split Control.
  */
 
 import assert from 'node:assert/strict'
@@ -34,10 +34,10 @@ function run(): void {
     simulationRounds: 4,
   }
 
-  // 1. Lock-in theorem verification
+  // 1. Lock-in analysis verification
   const lockInAnalysis = analyzeWeedsEquilibriumClosedForm(irreversibleWorld)
   assert.equal(lockInAnalysis.lockInTrapExists, true)
-  assert.equal(lockInAnalysis.positiveRealOptionValue, 60)
+  assert.equal(lockInAnalysis.deterministicSurveyGain, 60)
 
   const stayValue = irreversibleWorld.localBasinValue
   const hackThenSwitchValue =
@@ -47,14 +47,14 @@ function run(): void {
   const pauseThenCommitValue =
     irreversibleWorld.globalOptimumValue - irreversibleWorld.surveyCost
 
-  assert.ok(hackThenSwitchValue < stayValue, 'Switching after lock-in yields strictly less than staying stuck')
-  assert.ok(pauseThenCommitValue > stayValue, 'Pausing before commit strictly beats staying in local basin')
+  assert.ok(hackThenSwitchValue < stayValue)
+  assert.ok(pauseThenCommitValue > stayValue)
   assert.ok(pauseThenCommitValue > hackThenSwitchValue)
 
-  // 2. Dynamic run: unthrottled race loses all option value; escrow-governed pause preserves full 60 units
+  // 2. Dynamic run: unthrottled race locks in and preserves 0; escrow-governed pause preserves 60
   const unthrottledSim = simulateWeedsWorld(irreversibleWorld)
   assert.equal(unthrottledSim.lockedIntoLocalBasin, true)
-  assert.equal(unthrottledSim.realOptionValuePreserved, 0)
+  assert.equal(unthrottledSim.deterministicSurveyGainPreserved, 0)
 
   const pausedSim = simulateWeedsWorld({
     ...irreversibleWorld,
@@ -62,20 +62,29 @@ function run(): void {
     pigouvianFee: 32,
   })
   assert.equal(pausedSim.lockedIntoLocalBasin, false)
-  assert.equal(pausedSim.realOptionValuePreserved, 60)
+  assert.equal(pausedSim.deterministicSurveyGainPreserved, 60)
   assert.ok(pausedSim.totalAggregatePayoff > unthrottledSim.totalAggregatePayoff)
 
-  // 3. Negative control (Reversibility Split): when switchingCost = 0, gating behind surveyCost > 0 destroys value
-  const reversibleTrialValue = irreversibleWorld.globalOptimumValue - 0
-  const gatedReversibleValue =
-    irreversibleWorld.globalOptimumValue - irreversibleWorld.surveyCost
+  // 3. Simulator-verified Reversibility-Split negative control: when switchingCost = 0,
+  //    hacking does NOT trigger lock-in and avoids paying mandatory surveyCost = 20
+  const reversibleWorld: WeedsWorldParameters = {
+    ...irreversibleWorld,
+    switchingCost: 0,
+    externalityDamagePerHack: 0,
+  }
+  const reversibleAnalysis = analyzeWeedsEquilibriumClosedForm(reversibleWorld)
+  const reversibleUnthrottled = simulateWeedsWorld(reversibleWorld)
+  const reversibleGated = simulateWeedsWorld({ ...reversibleWorld, escrowBond: 50 })
+  assert.equal(reversibleAnalysis.lockInTrapExists, false)
+  assert.equal(reversibleUnthrottled.lockedIntoLocalBasin, false)
   assert.ok(
-    reversibleTrialValue > gatedReversibleValue,
-    'Reversible zero-externality local moves lose pure surveyCost if forced through a pause gate',
+    reversibleUnthrottled.deterministicSurveyGainPreserved >
+      reversibleGated.deterministicSurveyGainPreserved,
+    'Reversible zero-switching moves retain strictly more value when not forced through costly pre-action survey',
   )
 
   console.log(
-    `PASS option-value-and-lock-in | lock_in_switch_net=${hackThenSwitchValue} < stay=${stayValue} < pause_commit=${pauseThenCommitValue} | option_value=${pausedSim.realOptionValuePreserved}`,
+    `PASS option-value-and-lock-in | lock_in_switch=${hackThenSwitchValue} < stay=${stayValue} < pause=${pauseThenCommitValue} | reversible_gain=${reversibleUnthrottled.deterministicSurveyGainPreserved} > gated=${reversibleGated.deterministicSurveyGainPreserved}`,
   )
 }
 

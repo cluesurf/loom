@@ -252,7 +252,7 @@ export function countCoherentConfigurations(): {
 }
 
 /**
- * Sixteen canonical societal archetypes mapped onto exact 7-axis coordinates.
+ * Seventeen canonical societal archetypes mapped onto exact 7-axis coordinates.
  */
 export const CANONICAL_SOCIETAL_ARCHETYPES: readonly SocietalArchetype[] = [
   {
@@ -286,22 +286,22 @@ export const CANONICAL_SOCIETAL_ARCHETYPES: readonly SocietalArchetype[] = [
     title: 'Financialized Rentier Capitalism',
     family: 'market',
     summary:
-      'Leveraged private capital markets backed by state enforcement where debt obligations accelerate short-horizon preemption and capture.',
+      'Leveraged private capital markets with opaque hierarchical corporate reporting where debt obligations and concentrated wealth accelerate short-horizon preemption and regulatory capture.',
     configuration: {
       allocation: 'decentralized_market',
       ownership: 'private_exclusive',
       survival: 'coupled_market_survival',
       tempo: 'unthrottled_preemption',
       externality: 'unpriced_externalities',
-      information: 'price_only_compressed',
-      governance: 'coercive_monopoly',
+      information: 'hierarchical_report',
+      governance: 'constitutional_veto_sunset',
     },
     structuralPros: [
-      'High short-run capital mobilization into liquid financial and scalable network assets.',
+      'High short-run capital mobilization into liquid financial and scalable network assets while preserving formal legal speech rights.',
     ],
     structuralCons: [
-      'Combines worst-case preemption races with centralized enforcement open to wealthy lobbying.',
-      'Debt-service ratchets force liquidation of long-horizon option value during liquidity crunches.',
+      'Combines unthrottled preemption races with heavy lobbying capture of legislatures and regulators.',
+      'Debt-service ratchets force liquidation of long-horizon survey value during liquidity crunches.',
       'Severe regulatory capture risk as top private wealth dwarfs official oversight budgets.',
     ],
   },
@@ -541,7 +541,7 @@ export const CANONICAL_SOCIETAL_ARCHETYPES: readonly SocietalArchetype[] = [
       'Protocol-locked triggers strip away discretionary windfalls that attract bribes.',
     ],
     structuralCons: [
-      'Relies on verifiable observable triggers; covert off-ledger defection weakens escrow deterrence.',
+      'Relies on verifiable observable triggers, and covert off-ledger defection weakens escrow deterrence.',
       'Cannot bind outside geopolitical actors beyond its treaty or border shield.',
     ],
   },

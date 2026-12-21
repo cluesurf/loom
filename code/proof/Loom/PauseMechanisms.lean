@@ -1,26 +1,29 @@
 /-!
 # Loom.PauseMechanisms
 
-Formal proof of the four-pillar Pause-and-Steer Closure Theorem plus four
-paired negative-control ablation theorems proving that dropping any one pillar
-restores a specific institutional failure mode.
+Formal proof of the four-pillar Pause-and-Steer Closure Theorem plus three
+paired negative-control ablation theorems covering all four pillars and proving
+that dropping any single pillar restores a specific institutional failure mode.
 
 ## Scope
 Combines four discrete institutional mechanisms on top of the `n`-agent
 Weeds-vs-Survey game:
 1. Decoupled Survival Floor (`floorAmount`)
-2. Assurance / Escrow Bond against premature defection (`escrowBond`)
-3. Selective Externality Closure fee (`pigouvianFee`)
+2. Escrow Bond against premature defection (`escrowBond`)
+3. Symmetric Externality Closure fee (`pigouvianFee`)
 4. Bounded Deliberation Sunset (`deliberationRounds <= maxSunsetRounds`)
 
 Proves that jointly satisfying all four thresholds makes `all-pause` a viable,
-substrate-conserving, bounded-latency strict Nash equilibrium, and proves four
-ablation converses when any single pillar is removed.
+time-bounded strict Nash equilibrium with negative private externality return on
+harmful hacking, AND proves that when `escrowBond > racePayoff - displacedPausePayoff`
+as well, `pause` strictly dominates `hack` (eliminating the Stag-Hunt `all-hack`
+equilibrium). Also proves three ablation theorems across all four pillars.
 
 ## Does not prove
-Does not prove that real-world political actors will voluntarily adopt these
-four mechanisms without transition friction, nor that escrow verification is
-cost-free in environments with unobservable covert defection.
+Does not prove that these four mechanisms are uniquely necessary across every
+conceivable societal protocol, does not model voluntary opt-in participation
+defection before escrow enrollment, and does not prove that monitoring covert
+off-ledger defection is cost-free.
 -/
 
 set_option autoImplicit false
@@ -45,9 +48,9 @@ structure PauseProtocol where
   pigouvianFee : Int
   deriving DecidableEq, Repr
 
-/-- Payoff to a focal agent under an assurance-escrow gate:
-a premature defector (`hack` when `otherHackers = 0`) forfeits `escrowBond`
-and pays `pigouvianFee` (net private externality internalization). -/
+/-- Payoff to a focal agent in the preemption/escrow stage (cleanly decoupled from
+symmetric externality accounting `governedScaledExternalityGain`): a defector
+choosing `hack` forfeits `escrowBond`. -/
 def governedPayoff (p : PauseProtocol) (own : Bool) (otherHackers : Nat) : Int :=
   match own with
   | false => -- pause
@@ -78,7 +81,7 @@ def satisfiesFourPillars (p : PauseProtocol) : Prop :=
   p.externalityDamage > p.privateHackGain ∧
   -- Pillar 1: Decoupled survival floor
   p.initialBuffer + p.floorAmount ≥ p.deliberationRounds * p.fixedCostPerRound ∧
-  -- Pillar 2: Assurance / escrow bond exceeds preemption windfall
+  -- Pillar 2: Escrow bond exceeds preemption windfall
   p.escrowBond > p.firstMoverPrize - p.coordinatedMapValue ∧
   -- Pillar 3: Externality closure fee eliminates private profit of harmful hacking
   (p.agentCount : Int) * p.pigouvianFee ≥ ((p.agentCount : Int) - 1) * p.externalityDamage ∧
@@ -86,17 +89,22 @@ def satisfiesFourPillars (p : PauseProtocol) : Prop :=
   p.deliberationRounds ≤ p.maxSunsetRounds
 
 /-- **Headline Theorem 13 (Four-Pillar Pause-and-Steer Closure Theorem):**
-Under all four pillars, `all-pause` is viable, time-bounded, substrate-conserving
-(destructive hacking is strictly privately unprofitable), and a strict Nash
-equilibrium (`pause` strictly beats unilateral defection to `hack`). -/
+Under all four pillars, `all-pause` is viable, time-bounded, removes private
+externality profit from harmful hacking (`governedScaledExternalityGain < 0`),
+and is a strict Nash equilibrium (`pause` strictly beats unilateral defection to
+`hack`). Moreover, whenever `escrowBond > racePayoff - displacedPausePayoff` as
+well, `pause` strictly dominates `hack` for every rival count `otherHackers`,
+eliminating any coexisting Stag-Hunt `all-hack` equilibrium. -/
 theorem four_pillar_pause_protocol_makes_all_pause_strict_equilibrium
     (p : PauseProtocol) (h : satisfiesFourPillars p) :
     protocolPauseViable p ∧
     protocolSunsetBounded p ∧
     governedPayoff p false 0 > governedPayoff p true 0 ∧
-    governedScaledExternalityGain p < 0 := by
+    governedScaledExternalityGain p < 0 ∧
+    (p.escrowBond > p.racePayoff - p.displacedPausePayoff →
+      ∀ otherHackers : Nat, governedPayoff p false otherHackers > governedPayoff p true otherHackers) := by
   rcases h with ⟨hn, _, _, hHarm, hP1, hP2, hP3, hP4⟩
-  refine ⟨hP1, hP4, ?_, ?_⟩
+  refine ⟨hP1, hP4, ?_, ?_, ?_⟩
   · unfold governedPayoff
     simp only [↓reduceIte]
     omega
@@ -117,8 +125,15 @@ theorem four_pillar_pause_protocol_makes_all_pause_strict_equilibrium
       rw [Int.mul_sub] at hProd
       omega
     omega
+  · intro hDom otherHackers
+    unfold governedPayoff
+    by_cases hz : otherHackers = 0
+    · simp only [hz, ↓reduceIte]
+      omega
+    · simp only [hz, ↓reduceIte]
+      omega
 
-/-- **Headline Theorem 14 (Negative-Control Ablation 1 — Drop Escrow Gate):**
+/-- **Headline Theorem 14 (Negative-Control Ablation 1: Drop Escrow Gate):**
 Removing Pillar 2 (`escrowBond = 0`) immediately destroys the `all-pause`
 equilibrium: unilateral defection to `hack` strictly beats `pause`. -/
 theorem ablation_without_escrow_restores_preemption_defection
@@ -131,7 +146,7 @@ theorem ablation_without_escrow_restores_preemption_defection
   simp only [↓reduceIte]
   omega
 
-/-- **Headline Theorem 15 (Negative-Control Ablation 2 — Drop Survival Floor):**
+/-- **Headline Theorem 15 (Negative-Control Ablation 2: Drop Survival Floor):**
 Removing Pillar 1 (`floorAmount = 0`) breaks solvency viability for every
 cash-constrained agent (`initialBuffer < deliberationRounds * fixedCostPerRound`),
 even if the escrow gate, externality fee, and sunset remain intact. -/
@@ -145,9 +160,9 @@ theorem ablation_without_survival_floor_breaks_viability
   dsimp only
   omega
 
-/-- **Headline Theorem 16 (Negative-Control Ablation 3 & 4 — Drop Externality Closure or Sunset):**
+/-- **Headline Theorem 16 (Negative-Control Ablation 3 and 4: Drop Externality Closure or Sunset):**
 Removing Pillar 3 (`pigouvianFee = 0`) when `n * privateHackGain > externalityDamage`
-restores privately profitable commons destruction, and removing Pillar 4
+restores privately profitable commons destruction, and exceeding Pillar 4
 (`deliberationRounds > maxSunsetRounds`) violates bounded crisis responsiveness. -/
 theorem ablation_without_externality_closure_or_sunset_fails
     (p : PauseProtocol)

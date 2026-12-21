@@ -6,13 +6,14 @@
   A general formal model of societal systems
 </p>
 <p align='center'>
-  <b>A strictly discrete, 100% deterministic model of how societies coordinate, why competitive systems race blindly instead of pausing, why top-down control triggers bribery and blindness, and what institutional mechanisms support safe collective deliberation.</b>
+  <b>A strictly discrete, deterministic model of how societies coordinate, why competitive systems race blindly instead of pausing, why top-down control triggers bribery and blindness, how systems solve or neglect poverty and disease, and which institutional mechanisms support safe collective deliberation.</b>
 </p>
 <p align='center'>
   <a href='#the-idea-in-plain-terms'>How It Works</a> ·
   <a href='#five-stage-mental-ladder'>Mental Ladder</a> ·
   <a href='#why-societies-do-not-just-pause'>Why Pausing Fails</a> ·
-  <a href='#the-complete-societal-design-space'>All Societal Models</a> ·
+  <a href='#a-seven-axis-institutional-design-lattice'>Design Lattice</a> ·
+  <a href='#human-outcomes-and-regime-transitions'>Human Outcomes</a> ·
   <a href='#decentralized-topologies-vs-centralized-nodes'>Decentralized vs. States</a> ·
   <a href='#population-scale-and-neighboring-societies'>Scale and Neighbors</a> ·
   <a href='#models-that-support-coordinated-pausing'>Pause Mechanisms</a> ·
@@ -26,117 +27,139 @@
 
 ## The Idea in Plain Terms
 
-Look at how modern economies actually behave. In many high-stakes domains, competitive capitalism acts like a crowd hacking through thick weeds as fast as possible just to reach the other side first. Anyone watching from above can see it would be far better for everyone to pause, map the terrain, check for cliffs and dead ends, and carefully figure out where to go next.
+Look at how modern economies actually behave. In many high-stakes domains, competitive capitalism acts like a crowd hacking through thick weeds as fast as possible just to reach the other side first. Fast decentralized trial-and-error works well for **reversible, local choices** where mistakes are cheap and easily undone. The breakdown happens on **irreversible, shared-substrate bets** (climate, ecosystems, urban lock-in, financial stability, frontier technology), where pausing to map the terrain before committing prevents permanent lock-in or collapse.
 
-Yet societies almost never do that. And whenever someone proposes fixing it by putting a central committee or leader in charge to make everyone stop and plan carefully, a different set of failures appears immediately: who gets to be in charge, who bribes them, how they suppress dissent to force compliance, and how they go blind when local reality moves faster than reports travel upward.
+Yet societies almost never pause on those irreversible bets. And whenever someone proposes fixing it by putting a central committee or leader in charge to make everyone stop and plan carefully, a different set of failures appears immediately: who gets to be in charge, who bribes them, how they restrict personal freedom to enforce compliance, and how they go blind when local reality moves faster than reports travel upward.
 
-Meanwhile, decentralized market capitalism avoids having one single boss over daily trade, yet it brings its own structural failures: short-sighted preemption races, survival pressure on households and small firms, unpriced ecological damage, and wealth concentration large enough to bribe politicians and capture regulators anyway.
+Meanwhile, decentralized market capitalism avoids having one single boss over daily trade, yet it brings its own structural failures: short-sighted preemption races, solvency pressure on cash-constrained households and small firms, unpriced ecological damage, under-investment in public health and basic needs relative to elite luxury sinks, and wealth concentration large enough to bribe politicians and capture regulators anyway.
 
-Loom Theory turns this entire puzzle into a formal mathematical and computational system without picking a political ideology up front. Instead of debating vague slogans, Loom models **every possible societal system** as an exact point in a seven-axis discrete institutional lattice (`53,760` total configurations, `45,000` structurally coherent), maps `17` major historical and theoretical societal archetypes onto exact coordinates, proves why both unthrottled markets and central command hit concrete failure walls, and tests every design on **seven separate orthogonal outcome axes**:
+Loom Theory turns this puzzle into a formal mathematical and computational system without picking a political ideology up front. Instead of debating slogans, Loom represents discrete institutional configurations inside a **seven-axis orthogonal design lattice** (`53,760` rule combinations, `45,000` structurally coherent under four consistency checks), maps `17` canonical historical and theoretical societal archetypes onto exact coordinates, proves threshold walls inside Lean `4.35.0`, and evaluates parameterized `L1/L2` scenarios across **six primitive domestic axes** (plus derived composite welfare `Welf*`):
 
-1. **Long-Run Welfare** (realized option value, substrate survival, low capture drag, adaptability)
-2. **Pause Stability** (whether coordinated deliberation survives defection pressure)
-3. **Ecological Viability** (whether shared physical substrates stay above irreversible collapse thresholds)
-4. **Local Adaptability** (speed and signal fidelity when local conditions shift rapidly)
-5. **Anti-Capture Resilience** (exact resistance against both central-official bribery and wealthy-oligarch lobbying)
-6. **Survival Security** (whether cash-constrained households and firms survive a pause or shock without bankruptcy)
-7. **Individual Autonomy** (freedom of speech, dissent, and reversible personal choice without top-down permission)
+1. **Pause Stability (`Paus`):** whether coordinated deliberation survives defection pressure.
+2. **Ecological Viability (`Ecol`):** whether shared physical substrates stay above irreversible collapse thresholds.
+3. **Local Adaptability (`Adap`):** response speed and signal fidelity when reversible local conditions shift rapidly.
+4. **Anti-Capture Resilience (`Anti`):** integer safety margins against both central-official bribery and wealthy-oligarch regulatory capture.
+5. **Survival Security (`Surv`):** whether cash-constrained households and firms remain solvent across a standardized 3-round shock or pause horizon.
+6. **Individual Autonomy (`Auto`):** freedom of speech, dissent, and reversible personal choice without top-down permission.
 
-Every proof and simulation in `@cluesurf/loom` uses exact integers, zero randomness, zero floating-point rounding, and paired negative-control ablations so every claim can be audited and reproduced identically on any machine.
+Every formal proof and integer simulation in `@cluesurf/loom` uses exact integer arithmetic and zero randomness so every theorem and simulation output reproduces identically on any machine.
 
 ## Five-Stage Mental Ladder
 
-You can build the complete picture of Loom Theory in five stages, climbing from a simple two-move race up to a full multi-axis comparison of every societal architecture.
+You can build the complete picture of Loom Theory in five stages, climbing from a simple two-move race up to multi-scale societal transitions.
 
-1. **Preemption Races in the Weeds.** Start with agents facing unknown terrain where everyone can either `hack` blindly right now or `pause` to map the best route. Even when every single participant agrees that `all-pause` beats `all-hack`, any individual who pauses while a rival hacks loses the territory, market share, or standard. Blind speed strictly dominates patience.
-2. **Survival Ratchets and Unpriced Damage.** Now add fixed living costs, rent, debt service, and shared ecological stocks. Even deeply patient actors cannot pause if their cash runs out before deliberation finishes. At the same time, each fast move gives its private gain to one actor while spreading its damage across everyone else, draining the shared commons below recovery.
+1. **Preemption Races in the Weeds.** Start with agents facing unknown terrain where everyone can either `hack` blindly right now or `pause` to survey the best route. Even when every single participant agrees that `all-pause` beats `all-hack`, any individual who pauses while a rival hacks loses the territory, market share, or standard. Blind speed strictly dominates patience in one-shot irreversible races.
+2. **Survival Ratchets and Unpriced Damage.** Now add fixed living costs, rent, debt service, and shared ecological stocks. Even deeply patient actors cannot pause if their liquid buffer runs out before deliberation finishes. At the same time, each fast move gives its private gain to one actor while spreading its damage across everyone else, draining the shared commons below recovery.
 3. **Who Is in Charge and Dual Capture.** Now try the obvious fix: put an authority in charge to stop the race. Concentrating discretionary power into one gatekeeper immediately creates a high-value bribery target. Yet leaving everything to unthrottled markets fails by mirror symmetry: winners concentrate private wealth until they can profitably buy politicians and regulators to waive safety rules.
-4. **Coercion vs. Freedom and the Slow Center.** Now compare top-down developmental states (such as modern China) against liberal market democracies. Strong sovereign command can indeed freeze sectors and steer decades-long infrastructure or clean-energy buildouts faster than fragmented spot markets, yet it buys that coordination by restricting individual autonomy, compressing upward information reports, and concentrating leadership risk.
-5. **Two-Speed Pause-and-Steer Protocols.** Finally, separate **irreversible shared-substrate moves** from **reversible local experiments**. Keep reversible local trade fast and decentralized so society never hits the slow-center knowledge wall. Gate only high-externality irreversible commitments using four coupled mechanisms: an unconditional survival floor, protocol-locked assurance escrows (removing single human bosses to bribe), full externality pricing, and automatic time-bounded sunsets paired with wealth dispersion.
+4. **Coercion vs. Freedom and the Slow Center.** Now compare top-down developmental states (such as modern China) against liberal market democracies. Strong sovereign command can mobilize multi-decade infrastructure or clean-energy buildouts faster than fragmented spot markets, yet it buys that steering by restricting individual civic autonomy, distorting upward local reports, and concentrating leadership risk.
+5. **Two-Speed Pause-and-Steer Protocols.** Finally, separate **irreversible shared-substrate moves** from **reversible local experiments**. Keep reversible local trade fast and decentralized so society avoids slow-center blindness. Gate only high-externality irreversible commitments using four coupled mechanisms: an unconditional survival floor funded from real output, conditional escrow bonds (narrowing and splitting discretion onto open rotating juries), externality pricing, and automatic time-bounded sunsets paired with wealth dispersion.
 
 ## Why Societies Do Not Just Pause
 
-Loom Theory isolates **seven exact structural mechanisms** that explain why societies do not simply pause and do things right, formalized in [`note/math/01-preemption-and-pause-mechanisms.md`](note/math/01-preemption-and-pause-mechanisms.md) and [`note/math/02-societal-hard-walls.md`](note/math/02-societal-hard-walls.md):
+Loom Theory isolates **seven exact structural mechanisms** explaining why societies do not simply pause and do things right, formalized in [`note/math/01-preemption-and-pause-mechanisms.md`](note/math/01-preemption-and-pause-mechanisms.md) and [`note/math/02-societal-hard-walls.md`](note/math/02-societal-hard-walls.md):
 
-| Structural Trap | Exact Mechanism | Primary Proof / Module |
+| Structural Trap | Exact Mechanism | Primary Module |
 | --- | --- | --- |
-| **1. First-Mover Preemption** | When first-mover capture beats coordinated surveying ($R_{\text{first}} > V_{\text{map}}$) and crowded racing beats pausing alone ($R_{\text{race}} > V_{\text{sucker}}$), `hack` strictly dominates `pause` for every individual despite $V_{\text{map}} > R_{\text{race}}$. | `Loom.PreemptionDilemma` |
-| **2. Survival-Coupling Debt Ratchet** | Rent, debt service, and basic subsistence drain reserves every round. Whenever liquid buffer $w_0 < \tau \cdot C_{\text{fixed}}$, pausing hits bankruptcy before deliberation finishes regardless of how large the long-term payoff is. | `Loom.SurvivalAndExternalities` |
-| **3. Unpriced Externality Drift** | A move giving private gain $g$ while imposing shared damage $E$ across $n$ actors yields positive private return whenever $n \cdot g > E$ even while destroying aggregate welfare ($g < E$), driving finite stocks below viability. | `Loom.SurvivalAndExternalities` |
-| **4. Irreversible Path Lock-In** | Fast blind action commits society to a local basin $U_{\text{local}}$ with switching barrier $K_{\text{switch}} > U_{\text{global}} - U_{\text{local}}$. Once locked in, even discovering the better route later cannot justify switching. | `Loom.OptionValueAndLockIn` |
-| **5. Dual Capture and Bribery** | Putting one central boss in charge enables direct authority bribery ($W_{\text{disc}} > C_{\text{corrupt}}$). Leaving wealth unthrottled enables oligarchic regulatory capture ($W_{\text{top}} > k_{\text{reg}} \cdot C_{\text{corrupt}}$). Both extremes get bought. | `Loom.SocietalHardWalls` |
-| **6. Hayekian Latency and Compression** | Forcing every local choice through slow central deliberation ($\tau_{\text{delib}} > \tau_{\text{shift}}$) or narrow upward reports ($2^k < 2^m$) guarantees stale directives and blind central planning. | `Loom.SocietalHardWalls` |
+| **1. First-Mover Preemption** | When first-mover capture beats coordinated surveying ($R_{\text{first}} > V_{\text{map}}$) and crowded racing beats pausing alone ($R_{\text{race}} > V_{\text{sucker}}$), `hack` strictly dominates `pause` in one-shot irreversible races despite $V_{\text{map}} > R_{\text{race}}$. | `Loom.PreemptionDilemma` |
+| **2. Survival-Coupling Debt Ratchet** | Rent, debt service, and basic subsistence drain reserves every round. Whenever liquid buffer $w_0 < \tau \cdot C_{\text{fixed}}$, pausing hits insolvency before deliberation finishes regardless of how large the long-term payoff is. | `Loom.SurvivalAndExternalities` |
+| **3. Unpriced Externality Drift** | Under symmetric $1/n$ sharing, a move giving private gain $g$ while imposing shared damage $E$ yields positive private return whenever $n \cdot g > E$ even while destroying aggregate welfare ($g < E$), driving finite stocks below viability. | `Loom.SurvivalAndExternalities` |
+| **4. Irreversible Path Lock-In** | Fast blind action commits society to a local basin $U_{\text{local}}$ with switching barrier $K_{\text{switch}} > U_{\text{global}} - U_{\text{local}}$. Once locked in, switching afterward yields strictly less than staying trapped. | `Loom.OptionValueAndLockIn` |
+| **5. Dual Capture and Bribery** | Putting one central boss in charge enables direct authority bribery ($W_{\text{disc}} > C_{\text{corrupt}}$). Leaving wealth unthrottled gives top private wealth budget feasibility to buy regulatory boards ($W_{\text{top}} > k_{\text{reg}} \cdot C_{\text{corrupt}}$). | `Loom.SocietalHardWalls` |
+| **6. Information Latency and Compression** | Forcing every local choice through slow central deliberation ($\tau_{\text{delib}} > \tau_{\text{shift}}$) forces positive lag $\ge 1$ step, and narrow upward reports ($k < m$ bits) force $2^k < 2^m$ state collisions precluding lossless recovery. | `Loom.SocietalHardWalls` |
 | **7. Open-Border External Rivalry** | Even if one society solves all six traps domestically, an outside rival unbound by internal escrow gates re-introduces preemption whenever $R_{\text{ext}} - D_{\text{shield}} > V_{\text{peace}}$. | `Loom.SocietalHardWalls` |
 
-## The Complete Societal Design Space
+## A Seven-Axis Institutional Design Lattice
 
-Rather than treating political labels as black boxes, Loom builds all possible societal systems from **seven orthogonal discrete axes** ([`code/base/design-space.ts`](code/base/design-space.ts), [`code/proof/Loom/DesignSpace.lean`](code/proof/Loom/DesignSpace.lean)):
+Loom models discrete institutional configurations inside a seven-axis orthogonal design lattice ([`code/base/design-space.ts`](code/base/design-space.ts), [`code/proof/Loom/DesignSpace.lean`](code/proof/Loom/DesignSpace.lean)). This finite taxonomy covers a stylized structural slice of coordination incentives and does not exhaust monetary regimes, independent judiciaries, mixed multi-sector ownership, or cultural norms:
 
 $$\Sigma = (\mathcal{C}, \mathcal{O}, \mathcal{S}, \mathcal{T}, \mathcal{E}, \mathcal{I}, \mathcal{G}), \qquad \lvert \mathcal{L} \rvert = 7 \cdot 6 \cdot 4 \cdot 5 \cdot 4 \cdot 4 \cdot 4 = 53{,}760.$$
 
-- **Allocation ($\mathcal{C}$, 7):** `decentralized_market`, `central_command`, `commons_covenant`, `gift_reciprocity`, `quadratic_deliberative`, `sortition_federation`, `protocol_escrow`.
-- **Ownership ($\mathcal{O}$, 6):** `private_exclusive`, `common_stewardship`, `public_sovereign`, `cooperative_member`, `harberger_partial`, `usufruct_temporal`.
+- **Allocation ($\mathcal{C}$, 7):** `decentralized_market` (spot prices), `central_command` (hierarchical quotas), `commons_covenant` (local shared-pool rules), `gift_reciprocity` (non-priced solidarity), `quadratic_deliberative` (convex preference voting and funding), `sortition_federation` (randomly selected rotating citizen assemblies), `protocol_escrow` (verifiable conditional commitment contracts).
+- **Ownership ($\mathcal{O}$, 6):** `private_exclusive` (individual or shareholder residual control), `common_stewardship` (indivisible shared stewardship), `public_sovereign` (state title), `cooperative_member` (worker or user joint equity), `harberger_partial` (continuous self-assessed partial common ownership where holders pay a holding tax on their declared buyout price), `usufruct_temporal` (active-use rights reverting on disuse).
 - **Survival Coupling ($\mathcal{S}$, 4):** `coupled_market_survival`, `conditional_safety_net`, `unconditional_subsistence_floor`, `mutual_aid_pool`.
 - **Tempo and Commitment Gate ($\mathcal{T}$, 5):** `unthrottled_preemption`, `unilateral_delay_only`, `synchronized_deliberation_window`, `assurance_threshold_gate`, `option_value_escrow`.
-- **Externality Accounting ($\mathcal{E}$, 4):** `unpriced_externalities`, `pigouvian_internalization`, `hard_ecological_cap`, `shared_stock_equity`.
+- **Externality Accounting ($\mathcal{E}$, 4):** `unpriced_externalities`, `pigouvian_internalization` (per-unit externality fees equal to external harm), `hard_ecological_cap`, `shared_stock_equity`.
 - **Information Architecture ($\mathcal{I}$, 4):** `price_only_compressed`, `hierarchical_report`, `open_telemetry_audit`, `deliberative_exploration`.
-- **Governance and Enforcement ($\mathcal{G}$, 4):** `exit_competition`, `coercive_monopoly`, `polycentric_graduated`, `constitutional_veto_sunset`.
+- **Governance and Enforcement ($\mathcal{G}$, 4):** `exit_competition`, `coercive_monopoly`, `polycentric_graduated` (nested local and federated rules with graduated sanctions), `constitutional_veto_sunset`.
 
-Exhaustive enumeration partitions all `53,760` points into `45,000` structurally coherent designs and `8,760` contradictory combinations (such as central command without enforcement or hard ecological caps without monitoring).
+A TypeScript structural coherence filter (`assessConfigurationCoherence`) partitions all `53,760` points into `45,000` coherent designs and `8,760` contradictory combinations (such as central command without enforcement or hard ecological caps without monitoring).
 
-### Mechanistic Evaluation of Seventeen Canonical Societal Archetypes
+### Parameterized Scenario Comparison of Seventeen Canonical Archetypes (`L1/L2` Rubric)
 
-Every archetype below is evaluated through the exact same deterministic integer simulator (`code/base/societal-evaluator.ts`, live output from `pnpm demo:societies`) across seven stress environments: preemption race, standardized 3-round survival squeeze, commons depletion, irreversible lock-in, fast local shocks, dual bribery capture (Authority `A` and Regulatory `R`), and open-border rivalry.
+> **Model Grade and Column Legend.** Unlike the parameter-free Lean theorems below, this table is a **parameterized deterministic scenario rubric (`L1/L2`)** generated from explicit axis-to-parameter mappings (`deriveInstitutionalMechanics` in `code/base/societal-evaluator.ts`, live output from `pnpm demo:societies`) on a 6-agent stress world. Every `0..100` number is a comparative scenario index (higher is stronger), NOT an empirical national statistic. `Code` is the exact mixed-radix lattice index (`0..53759`). `Welf*` is a derived composite summary excluded from Pareto checks. `Capture (A/R)` reports whether Central Authority (`A`) or Regulatory Board (`R`) capture thresholds are breached. `Border` reports whether an outside rival breaks domestic pause (`OPEN`) or is deterred (`SHIELD`). `Pareto (6D)` marks models undominated within these `17` archetypes across the **six primitive domestic axes** (`Paus`, `Ecol`, `Adap`, `Anti`, `Surv`, `Auto`).
 
-| Societal Archetype | Code | Welf | Paus | Ecol | Adap | Anti | Surv | Auto | Capture (A/R) | Border | Pareto |
+| Societal Archetype | Code | Welf* | Paus | Ecol | Adap | Anti | Surv | Auto | Capture (A/R) | Border | Pareto (6D) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Spot Competitive Capitalism** | `0` | `22` | `10` | `5` | `95` | `16` | `67` | `78` | `YES/YES` | `OPEN` | dominated |
-| **Financialized Rentier Capitalism** | `1` | `21` | `10` | `5` | `95` | `11` | `67` | `18` | `YES/YES` | `SHIELD` | dominated |
-| **Regulated Welfare Capitalism** | `411` | `32` | `25` | `22` | `100` | `50` | `65` | `92` | `no/YES` | `OPEN` | dominated |
-| **State-Directed Developmental Hybrid** | `3045` | `39` | `74` | `82` | `57` | `18` | `59` | `18` | `YES/YES` | `SHIELD` | dominated |
-| **Cooperative Market Socialism** | `4602` | `35` | `25` | `22` | `100` | `66` | `100` | `100` | `no/no` | `OPEN` | **FRONTIER** |
+| **Spot Competitive Capitalism** | `0` | `25` | `10` | `5` | `95` | `29` | `67` | `78` | `no/YES` | `OPEN` | dominated |
+| **Financialized Rentier Capitalism** | `3` | `27` | `10` | `5` | `95` | `34` | `67` | `82` | `no/YES` | `OPEN` | dominated |
+| **Regulated Welfare Capitalism** | `411` | `32` | `25` | `36` | `100` | `50` | `89` | `92` | `no/YES` | `OPEN` | **FRONTIER** |
+| **State-Directed Developmental Hybrid** | `3045` | `15` | `72` | `10` | `57` | `18` | `65` | `18` | `YES/YES` | `SHIELD` | dominated |
+| **Cooperative Market Socialism** | `4602` | `32` | `25` | `36` | `86` | `66` | `100` | `100` | `no/no` | `OPEN` | **FRONTIER** |
 | **Georgist and Harberger Partial-Commons Market** | `6043` | `91` | `96` | `94` | `86` | `77` | `100` | `94` | `no/no` | `OPEN` | **FRONTIER** |
 | **Feudal Tributary Hierarchy** | `7749` | `5` | `25` | `5` | `8` | `5` | `67` | `5` | `YES/YES` | `SHIELD` | dominated |
-| **Central Command Planning** | `10725` | `29` | `74` | `82` | `8` | `18` | `59` | `5` | `YES/YES` | `SHIELD` | dominated |
+| **Central Command Planning** | `10725` | `5` | `72` | `10` | `8` | `18` | `65` | `5` | `YES/YES` | `SHIELD` | dominated |
 | **Cybernetic Open-Telemetry Planning** | `11051` | `73` | `96` | `100` | `8` | `69` | `100` | `70` | `no/no` | `OPEN` | dominated |
 | **Steady-State Ecological Stewardship** | `17454` | `78` | `96` | `100` | `24` | `79` | `100` | `84` | `no/no` | `OPEN` | **FRONTIER** |
-| **Ostrom Polycentric Commons** | `17770` | `46` | `62` | `100` | `24` | `75` | `88` | `74` | `no/no` | `OPEN` | dominated |
-| **Guild and Craft Federation** | `20474` | `87` | `96` | `88` | `72` | `71` | `100` | `86` | `no/no` | `OPEN` | dominated |
-| **Gift and Reciprocity Economy** | `30526` | `33` | `25` | `22` | `72` | `81` | `100` | `84` | `no/no` | `OPEN` | dominated |
-| **Quadratic Plurality Hybrid** | `36702` | `88` | `96` | `94` | `72` | `79` | `100` | `86` | `no/no` | `OPEN` | dominated |
+| **Ostrom Polycentric Commons** | `17770` | `46` | `62` | `100` | `24` | `75` | `76` | `74` | `no/no` | `OPEN` | dominated |
+| **Guild and Craft Federation** | `20474` | `82` | `96` | `88` | `48` | `71` | `100` | `86` | `no/no` | `OPEN` | dominated |
+| **Gift and Reciprocity Economy** | `30526` | `33` | `25` | `36` | `72` | `81` | `100` | `84` | `no/no` | `OPEN` | dominated |
+| **Quadratic Plurality Hybrid** | `36702` | `83` | `96` | `94` | `48` | `79` | `100` | `86` | `no/no` | `OPEN` | dominated |
 | **Sortition Deliberative Federation** | `40511` | `80` | `96` | `88` | `8` | `98` | `100` | `86` | `no/no` | `OPEN` | **FRONTIER** |
-| **Assurance-Contract Escrow Commonwealth** | `50779` | `90` | `96` | `94` | `72` | `85` | `100` | `98` | `no/no` | `OPEN` | **FRONTIER** |
-| **Paused-Exploration Deliberative Commonwealth** | `52127` | `91` | `96` | `94` | `72` | `90` | `100` | `88` | `no/no` | `OPEN` | **FRONTIER** |
+| **Assurance-Contract Escrow Commonwealth** | `50779` | `89` | `96` | `94` | `72` | `83` | `100` | `98` | `no/no` | `OPEN` | **FRONTIER** |
+| **Paused-Exploration Deliberative Commonwealth** | `52127` | `91` | `96` | `94` | `72` | `89` | `100` | `88` | `no/no` | `OPEN` | **FRONTIER** |
 
-Every major societal family shows sharp, unavoidable trade-offs:
+Every major societal family shows unavoidable trade-offs:
 
-- **Spot and Regulated Market Capitalism** achieve peak raw local adaptability (`95` to `100`) and high reversible autonomy (`78` to `92`), yet fail preemption stability (`10` to `25`), deplete unpriced ecological stocks, and leave regulatory boards vulnerable to oligarchic wealth capture (`RegCap = YES`).
-- **State-Directed Developmental Hybrids and Central Command** achieve strong unilateral macro pause capacity (`74`), hard ecological cap enforcement (`82`), and strong external border shields (`SHIELD`), yet pay a steep cost in individual civic autonomy (`5` to `18`), upward reporting distortion, and concentrated central-authority capture (`AuthCap = YES`).
-- **Six distinct models sit on the multi-objective Pareto frontier** (`Cooperative Market Socialism` peaks on local adaptability and autonomy `100/100`, `Sortition Deliberative Federation` peaks on anti-capture resilience `98`, `Steady-State Ecological Stewardship` peaks on ecological cap `100`, `Georgist/Harberger` and `Assurance-Contract Escrow` and `Paused-Exploration Commonwealth` balance high pause stability `96`, survival security `100`, and high autonomy `88` to `98` while trading raw local speed and external border unilateralism).
+- **Spot and Regulated Market Capitalism** achieve peak raw local adaptability (`95` to `100`) and high civic autonomy (`78` to `92`) without a central command boss (`authority capture = no`), yet fail pause stability (`10` to `25`), suffer shared-substrate depletion (unpriced in spot markets, and overridden by preemption races even with Pigouvian fees in regulated capitalism), and remain exposed to oligarchic regulatory capture (`regulator capture = YES`).
+- **State-Directed Developmental Hybrids and Central Command** achieve strong unilateral macro freeze capacity (`72`) and strong unilateral border defense (`SHIELD`), yet suffer low civic autonomy (`5` to `18`), central authority capture (`authority capture = YES`), and ecological leakage whenever censored hierarchical reports hide local compliance failures (`Ecol = 10`).
+- **Seven archetypes sit on the 6-axis domestic Pareto frontier** within this 17-model set, and crucially **all seven remain `Border = OPEN`**, underscoring that open domestic commonwealths must build reciprocal cross-border treaties or affordable defensive shields when bordering aggressive rivals. Note also that Harberger partial common ownership introduces asset-tenure friction and under-investment risk in asset-specific non-contractible improvements (Posner and Weyl 2018).
+
+## Human Outcomes and Regime Transitions
+
+Beyond abstract equilibrium scores, Loom simulates whether each societal system solves concrete human needs (**poverty**, **hunger**, **preventable disease**, and **cross-border spillover harm**) rather than funneling output into a narrow top-5% luxury sink, under an exact **real-output fiscal budget constraint** where every transfer and health program sums strictly to realized production (`code/base/human-outcomes.ts`, `pnpm demo:human`, `L1/L2` parameterized scenario):
+
+| Representative Archetype | Real Output | Poverty | Hunger | Disease | Top-5% Capture | Essentials + Health | Spillover Harm |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Spot Competitive Capitalism | `6960` | `72%` | `40%` | `95` | `41%` | `38%` | `98` |
+| Regulated Welfare Capitalism | `7100` | `57%` | `15%` | `71` | `23%` | `59%` | `66` |
+| Central Command Planning | `4524` | `86%` | `62%` | `95` | `25%` | `57%` | `98` |
+| State-Directed Developmental Hybrid | `5896` | `72%` | `30%` | `95` | `25%` | `58%` | `98` |
+| Cooperative Market Socialism | `6708` | `19%` | `0%` | `52` | `5%` | `75%` | `76` |
+| Georgist and Harberger Partial-Commons Market | `9008` | `0%` | `0%` | `33` | `5%` | `75%` | `5` |
+| Paused-Exploration Deliberative Commonwealth | `8616` | `0%` | `0%` | `23` | `5%` | `76%` | `5` |
+
+Full 17-archetype table and formal transition graph live in [`note/math/04-human-outcomes-and-transitions.md`](note/math/04-human-outcomes-and-transitions.md). Using `code/base/transitions.ts` (`pnpm demo:transitions`) and `Loom.Transitions`, Loom maps each regime's success points, failure thresholds, shock trajectories, and shortest non-coercive staged reform paths:
+
+- **Capture and Hardening Spiral:** `Spot Capitalism` + `wealth_concentration` -> `Financialized Rentier` + `debt_liquidity_crunch` -> `State-Directed Developmental Hybrid`.
+- **Command Shortage Escape:** `Central Command` + `hayekian_info_shortage` -> `State-Directed Developmental Hybrid` + `democratic_reform_wave` -> `Regulated Welfare Capitalism`.
+- **Staged Non-Coercive Reform Path (`3` hops, cost `55`):** `Spot Capitalism -> Regulated Welfare Capitalism -> Georgist/Harberger Market -> Paused-Exploration Commonwealth` (matching `Loom.reform_transition_requires_bridge_viability`).
+- **Honest Regression Transitions:** Even `Paused-Exploration Commonwealth` regresses to `Regulated Welfare Capitalism` if classification juries are captured (`capture_erosion`), or hardens toward `State-Directed Developmental Hybrid` under an unshielded aggressive rival (`external_rival_race`).
 
 ## Decentralized Topologies vs. Centralized Nodes
 
-People often speak of decentralization as a single alternative to nation-states. In practice, at least six distinct distributed and federated topologies exist, each with sharp strengths and structural failure modes compared directly against centralized sovereign states ([`code/base/scale-and-neighbors.ts`](code/base/scale-and-neighbors.ts), [`note/math/03-decentralized-scale-and-neighbors.md`](note/math/03-decentralized-scale-and-neighbors.md)):
+Decentralization is not a single alternative to nation-states. Loom models six distinct distributed and federated topologies directly against centralized sovereign states (`code/base/scale-and-neighbors.ts`, [`note/math/03-decentralized-scale-and-neighbors.md`](note/math/03-decentralized-scale-and-neighbors.md)):
 
-| Topology | Class | Crisis Trigger | Single-Node Blast Radius | Core Strengths | Core Failure Modes |
+| Topology | Class | Crisis Trigger | Single-Node Blast Radius | Primary Strengths | Primary Failure Modes |
 | --- | --- | --- | --- | --- | --- |
-| **Direct Horizontal Assembly** | decentralized | `5` steps | `10%` | Zero intermediaries, equal face-to-face voice | Pairwise channels scale as $N(N - 1)/2$ and collapse past Dunbar attention limits |
-| **Polycentric Ostrom Federation** | federated | `4` steps | `5%` | Matches nested physical resource basins, isolates local failures | Multi-tier ratification lags sudden continental crises |
+| **Direct Horizontal Assembly** | decentralized | `5` steps | `10%` | Zero intermediaries, equal face-to-face voice | Direct ties per person ($N - 1$) exceed human attention capacity $D$ once $N > D + 1$ |
+| **Polycentric Ostrom Federation** | federated | `4` steps | `5%` | Matches nested physical resource basins, tiny local blast radius | Multi-tier ratification lags sudden continental crises |
 | **Decentralized Price Market** | decentralized | `1` step | `15%` | Scales to hundreds of millions via $O(1)$ local price signals | Wealth silently re-centralizes into oligarchic hubs, cannot enforce pauses or defense alone |
-| **Cryptographic Protocol Mesh** | decentralized | `2` steps | `25%` | Zero discretionary officials inside settlement logic | Oracle and physical-enforcement wall, Sybil attacks, stake plutocracy, crisis rigidity |
-| **Federated Guild Cooperatives** | federated | `4` steps | `8%` | Dispersed productive ownership and solidarity buffers | Insider gatekeeping risk without open entry and sunsets |
-| **Sortition Rotating Federation** | federated | `4` steps | `10%` | Rotating random assemblies remove career-politician bribery targets | Slow operational cadence, expert agenda-setting risk |
-| **Centralized Sovereign State** | centralized | `1` step | `100%` | Fastest unified crisis mobilization, last-mile physical enforcement, legible treaty counterparty | `100%` leadership blast radius, severe Hayekian compression, single high-value bribery target |
+| **Cryptographic Protocol and Escrow Mesh** | decentralized | `2` steps | `25%` | Deterministic settlement removes executive gatekeepers | Oracle wall (who adjudicates off-chain disputes), physical enforcement wall, Sybil fake-identity splitting, stake plutocracy, crisis rigidity |
+| **Federated Guild and Cooperative Network** | federated | `4` steps | `8%` | Dispersed productive ownership and solidarity buffers | Insider gatekeeping risk without open entry and sunsets |
+| **Sortition and Rotating-Jury Federation** | federated | `4` steps | `10%` | Removes permanent career-politician offices at nation scale | Slow operational cadence, expert agenda-setting risk |
+| **Centralized Sovereign Nation-State** | centralized | `1` step | `100%` | Fastest unified mobilization, physical last-mile enforcement, legible treaty counterparty | `100%` leadership blast radius, severe central-to-local compression, single high-value bribery target |
 | **Two-Speed Federated Commonwealth** | hybrid | `2` steps | `12%` | Local polycentric autonomy plus pre-agreed protocol emergency compacts | Highest design complexity and continuous tier-boundary audit overhead |
 
-Two formal results explain why pure decentralization does not automatically beat sovereign states:
+Three formal results explain why pure decentralization does not automatically replace sovereign states:
 
-1. **Decentralized Capture Wall (`Loom.decentralized_sybil_and_plutocracy_capture_wall`):** Removing a central government leaves anonymous peer networks open to Sybil identity splitting ($S > M$) and stake-weighted networks open to whale takeover ($2 \cdot W_{\text{whale}} > W_{\text{total}}$), while software protocols still cannot physically stop kinetic or off-ledger defection without physical enforcement nodes.
-2. **Blast-Radius vs. Mobilization Trade-Off (`Loom.multi_scale_blast_radius_vs_mobilization_tradeoff`):** Splitting $N = m \cdot s$ people into $m \ge 2$ autonomous federated nodes shrinks a catastrophic single-node leadership failure from $m \cdot s$ victims down to $s$, while a centralized sovereign hub activates in `1` step versus $k \ge 2$ multi-tier consensus steps during a sudden continental emergency.
+1. **Decentralized Single-Actor Capture Wall (`Loom.decentralized_sybil_and_plutocracy_capture_wall`):** Removing a central government leaves anonymous peer networks open to Sybil fake-identity splitting ($2 S > S + M$) and stake-weighted networks open to whale takeover ($2 \cdot W_{\text{whale}} > W_{\text{total}}$). Separately, software protocols cannot physically stop kinetic or off-ledger defection without physical enforcement nodes (`scale-and-neighbors.ts`).
+2. **Blast-Radius vs. Mobilization Trade-Off (`Loom.multi_scale_blast_radius_vs_mobilization_tradeoff`):** Splitting $N = m \cdot s$ people into $m \ge 2$ isolated federated nodes shrinks a single-node leadership failure from $m \cdot s$ victims down to $s$, while a centralized sovereign hub activates in `1` step versus $k \ge 2$ multi-tier consensus steps during a sudden continental emergency.
 
 ## Population Scale and Neighboring Societies
 
-Institutional designs do not scale linearly. Once population $N$ crosses human attention capacity $2 D + 1$, flat all-to-all coordination exceeds total human bandwidth (`Loom.scale_communication_wall_and_federated_escape`), forcing societies to adopt nested tiers, price signals, or centralized hubs. Live deterministic evaluation across five population scales (`pnpm demo:scale`):
+By the Handshaking Lemma, every person in a flat all-to-all group of size $N$ maintains $N - 1$ direct ties ($N(N - 1)$ total tie endpoints). Once population $N$ exceeds human attention capacity $D + 1$ (`N >= 152` at Dunbar-style cap $D = 150$), flat assembly strictly exceeds total human bandwidth (`Loom.scale_communication_wall_and_federated_escape`), forcing societies into nested tiers, price compression, or central hubs.
+
+> **Rubric Note:** The `5..100` scores below (`pnpm demo:scale`) measure **local-information and coordination fidelity** under parameterized scaling penalties (a score of `5` for `Centralized Sovereign Nation-State` at `500,000,000` reflects severe central-to-local reporting compression, NOT inability for large nation-states to exist).
 
 | Topology | `50` | `500` | `50,000` | `5,000,000` | `500,000,000` |
 | --- | --- | --- | --- | --- | --- |
@@ -149,107 +172,119 @@ Institutional designs do not scale linearly. Once population $N$ crosses human a
 | Centralized Sovereign Nation-State | `85` | `85` | `43` | `15` | `5` |
 | Two-Speed Federated Commonwealth | `85` | `85` | `85` | `73` | `67` |
 
-Societies also interact with neighboring societies whose rules differ (`Loom.inter_society_asymmetric_interaction_equilibrium`):
+Societies also interact across borders (`Loom.inter_society_asymmetric_interaction_equilibrium`, with bounded drain neutralization and explicit shield maintenance cost):
 
-- **Unshielded Border Contact:** If a pausing society ($V_{\text{map}} = 100$) shares an unshielded border (`shield = 0`) with an aggressive racing neighbor (`raid = 35`, `spillover = 20`), cross-border extraction drags the pausing society down to `45` (strictly below defensive mobilization `70`) while giving the racing neighbor `+35` net gain. In the 8-society border ring (`4` pausing vs. `4` racing over `6` rounds), racing converts every unshielded pausing society (`final_pausing = 0/8`, `final_racing = 8/8`).
-- **Reciprocal Border Adjustment and Treaty Clubs:** Pairing domestic pause protocols with a shared border adjustment and defensive shield (`shield = 55`, or `15` per treaty member on the ring) makes raiding unprofitable (`-20`) and restores full pause welfare (`100`). Across `6` rounds on the same 8-society ring, the reciprocal treaty club survives intact and pulls neighboring societies into mutual pause (`final_pausing = 8/8`, `final_racing = 0/8`).
+- **Unshielded Contact (`shield = 0`, `cost = 0`):** An aggressive racing neighbor (`raid = 35`, `spillover = 20`) pulls a pausing society ($V_{\text{map}} = 100$) down to `45 < 70` (defensive mobilization) while capturing `+35` raid advantage.
+- **Affordable Reciprocal Shield (`shield = 55`, `cost = 10`):** Neutralizes drain, turns neighbor raid advantage negative (`-20`), and leaves the pausing society at `90 > 70` (paying the real `10`-unit defense cost). If defense becomes prohibitively expensive (`cost = 35`), pausing drops to `65 < 70` and fails.
+- **Stylized 8-Society Border Ring (`4` pausing vs. `4` racing, `6` rounds):** Under unshielded borders (`0/8`) or a weak club (`0/8`), racing converts every pausing society. Under a reciprocal treaty club (`shield = 15/member`, `cost = 8/member`, assuming no alliance free-riding or escalation spiral), the treaty stabilizes and expands (`8/8`).
 
 ## Models That Support Coordinated Pausing
 
-Loom proves constructively (`Loom.PauseMechanisms`) that making coordinated pausing stable without turning into a bribable or paralyzed dictatorship requires **four coupled mechanisms** plus **dual-speed selectivity**:
+Inside the discrete Weeds-vs-Survey game, `Loom.PauseMechanisms` proves constructively that four coupled mechanisms are jointly sufficient to make `all-pause` a viable, time-bounded strict Nash equilibrium with negative private externality return on harmful hacking (and strictly dominant when $B_{\text{escrow}} > R_{\text{race}} - V_{\text{sucker}}$, eliminating the Stag-Hunt `all-hack` equilibrium). Pairing those four pillars with selective reversibility (`Loom.OptionValueAndLockIn`) and dual-capture dispersion (`Loom.SocietalHardWalls`) defines a two-speed architecture:
 
-1. **Decoupled Survival Floor:** Guarantee baseline subsistence through the deliberation window ($w_0 + F_{\text{floor}} \ge \tau \cdot C_{\text{fixed}}$) so cash-constrained households and small firms are never forced into myopic moves by solvency panic.
-2. **Protocol-Locked Assurance and Escrow Gate:** Replace informal truces and single human gatekeepers with verifiable conditional commitment or risk bonds ($B_{\text{escrow}} > R_{\text{first}} - V_{\text{map}}$) that automatically forfeit on premature defection. Nobody has to pause unilaterally, and zero discretionary windfall sits in one official's hands to bribe.
-3. **Selective Reversibility Split and Externality Closure:** Apply pause gates and full externality fees ($n \cdot f \ge (n - 1) \cdot E$) strictly to **irreversible or high-externality commitments**, while keeping reversible zero-externality local trade fast and decentralized so society avoids the Hayekian latency wall (`Loom.reversibility_split_preserves_local_speed`).
-4. **Wealth Dispersion, Rotating Audits, and Automatic Sunsets:** Cap deliberation duration ($\tau \le \tau_{\max}$) so pauses cannot become permanent paralysis, disperse extreme wealth concentrations (via cooperative equity, commons dividends, or Harberger partial common ownership), and rotate independent audited oversight juries so bribery stays strictly unprofitable from both top-down and wealthy-lobbying directions.
+1. **Decoupled Survival Floor (Funded From Real Output):** Guarantee baseline subsistence through the deliberation window ($w_0 + F_{\text{floor}} \ge \tau \cdot C_{\text{fixed}}$) backed by real reserves or ongoing essential production.
+2. **Conditional Escrow Bonds (With Open Audited Classification Juries):** Enforce bond forfeiture ($B_{\text{escrow}} > R_{\text{first}} - V_{\text{map}}$) on premature defection within binding jurisdictions. Protocol triggers do not erase human judgment on physical-world disputes, but they narrow and split discretion away from one executive boss onto open rotating classification and telemetry juries (which remain a residual capture surface requiring continuous audit).
+3. **Selective Reversibility Split and Externality Pricing:** Apply pause gates and Pigouvian fees ($f^{\ast} = \frac{n - 1}{n} E$ under symmetric sharing, or $f^{\ast} = E$ for directional harm) selectively to **irreversible or high-externality moves**, while keeping reversible local experimentation fast (`Loom.reversibility_split_preserves_local_speed`).
+4. **Wealth Dispersion, Rotating Audits, and Hard Sunsets:** Cap pause duration ($\tau \le \tau_{\max}$) so deliberation cannot stall behind local shift cadences, and disperse extreme wealth and single-gatekeeper discretion so both capture branches close (`Loom.dual_capture_symmetry_authority_and_wealth`).
 
-Every single mechanism is load-bearing. Removing any one pillar causes a concrete failure caught by the paired negative-control ablation suite (`pnpm demo:pause-gate`):
+Every single pillar is isolated and tested in the paired negative-control ablation suite (`pnpm demo:pause-gate`, where Pillar 4 keeps solvency intact at `deliberationRounds = 3` while tightening `maximumSunsetRounds = localShiftInterval = 2`):
 
-| Protocol Variant | Pause Eq | Viable | Ext Closed | Sunset | OptVal | Auth Cap | Reg Cap | Border | Internal Gate |
+| Protocol Variant | Pause Eq | Viable | Ext Closed | Sunset | Gain | Auth Cap | Reg Cap | Border | Internal Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `full_four_pillar_protocol` | `YES` | `YES` | `YES` | `YES` | `60` | `ok` | `ok` | `ok` | `PASS` |
 | `ablation_drop_survival_floor` | `NO` | `NO` | `YES` | `YES` | `0` | `ok` | `ok` | `ok` | `BLOCK` |
 | `ablation_drop_escrow_gate` | `NO` | `YES` | `YES` | `YES` | `0` | `ok` | `ok` | `ok` | `BLOCK` |
 | `ablation_drop_externality_closure` | `YES` | `YES` | `NO` | `YES` | `60` | `ok` | `ok` | `ok` | `BLOCK` |
-| `ablation_drop_sunset_bound` | `NO` | `NO` | `YES` | `NO` | `0` | `ok` | `ok` | `ok` | `BLOCK` |
+| `ablation_breach_sunset_latency` | `YES` | `YES` | `YES` | `NO` | `60` | `ok` | `ok` | `ok` | `BLOCK` |
 | `ablation_concentrate_central_gatekeeper` | `YES` | `YES` | `YES` | `YES` | `60` | `FAIL` | `ok` | `ok` | `BLOCK` |
 | `ablation_concentrate_private_wealth` | `YES` | `YES` | `YES` | `YES` | `60` | `ok` | `FAIL` | `ok` | `BLOCK` |
 | `ablation_weak_external_border_shield` | `YES` | `YES` | `YES` | `YES` | `60` | `ok` | `ok` | `FAIL` | `PASS` (external wall exposed) |
 
 ## Foundation Theorems
 
-Twenty-four headline theorems across seven modules in [`code/proof/Loom/`](code/proof/Loom/) are machine-checked end-to-end in Lean `4.35.0` with zero `sorry`, zero `Classical.choice`, zero `native_decide`, and zero custom axioms (strictly within `{propext, Quot.sound}`, verified by [`code/proof/Axioms.lean`](code/proof/Axioms.lean)):
+Twenty-six headline theorems across eight modules in [`code/proof/Loom/`](code/proof/Loom/) are machine-checked end-to-end in Lean `4.35.0` with zero warnings, zero `sorry`, zero `Classical.choice`, zero `native_decide`, and zero custom axioms (strictly within `{propext, Quot.sound}`, verified by [`code/proof/Axioms.lean`](code/proof/Axioms.lean)):
 
 | Module and Theorem | What It Proves |
 | --- | --- |
 | `Loom.design_space_exact_cardinality` | Constructive bijection between the 7-axis institutional lattice and `Fin 53760` (`7 * 6 * 4 * 5 * 4 * 4 * 4`). |
 | `Loom.design_space_coordinate_injectivity` | Equal mixed-radix configuration codes force equality across all seven institutional axes. |
-| `Loom.institutional_profile_axis_independence` | Two societies with identical unweighted total scores can hold strictly opposite adaptability, autonomy, pause stability, ecological viability, and anti-capture profiles. |
-| `Loom.unthrottled_preemption_hack_strictly_dominates_pause` | In every preemption regime ($n \ge 2$), `hack` strictly dominates `pause` for every count of rival hackers. |
+| `Loom.institutional_profile_axis_independence` | Two abstract 7-axis outcome vectors with identical unweighted sums can hold strictly opposite adaptability, autonomy, pause stability, ecological viability, and anti-capture values. |
+| `Loom.unthrottled_preemption_hack_strictly_dominates_pause` | In one-shot preemption regimes ($n \ge 2$), `hack` strictly dominates `pause` for every count of rival hackers. |
 | `Loom.preemption_equilibrium_strictly_pareto_dominated` | `all-pause` strictly Pareto-dominates the unique `all-hack` equilibrium with exact aggregate welfare loss $n \cdot (V_{\text{map}} - R_{\text{race}}) > 0$. |
 | `Loom.unilateral_virtuous_pauser_penalized` | A lone virtuous pauser suffers strict displacement loss $R_{\text{race}} - V_{\text{sucker}} > 0$ while any lone defector gains $R_{\text{first}} - V_{\text{map}} > 0$. |
-| `Loom.survival_coupling_forces_hack_despite_long_horizon_preference` | Coupled survival with buffer $w_0 < \tau \cdot C_{\text{fixed}}$ renders pausing insolvent regardless of long-term value; a decoupled floor restores viability. |
-| `Loom.unpriced_externality_private_gain_destroys_aggregate_welfare` | Whenever $n \cdot g > E > g$ with zero fee, hacking is privately profitable (`scaledPrivateNet > 0`) while net societal welfare drops ($g - E < 0$). |
-| `Loom.cumulative_externality_breaches_viability_floor` | Positive net depletion drives any finite substrate stock below viability floor $V_{\min}$ within $S_0 + 1$ rounds; fee $n \cdot f \ge (n - 1) \cdot E$ closes private profit. |
-| `Loom.premature_hack_lock_in_blocks_global_optimum` | Switching barrier $K_{\text{switch}} > U_{\text{global}} - U_{\text{local}}$ makes switching after lock-in strictly worse than staying trapped. |
-| `Loom.coordinated_pause_positive_real_option_value` | Pausing before irreversible commitment strictly dominates both staying stuck and hacking-then-switching, preserving exact real option value $U_{\text{global}} - C_{\text{survey}} - U_{\text{local}}$. |
-| `Loom.reversibility_split_preserves_local_speed` | Fully reversible zero-switching moves lose pure survey delay cost $C_{\text{survey}} > 0$ if gated, proving pause gates must stay selective. |
-| `Loom.four_pillar_pause_protocol_makes_all_pause_strict_equilibrium` | Floor + escrow + externality closure + sunset jointly make `all-pause` viable, time-bounded, substrate-conserving, and a strict Nash equilibrium. |
+| `Loom.survival_coupling_forces_hack_despite_long_horizon_preference` | Coupled survival with buffer $w_0 < \tau \cdot C_{\text{fixed}}$ renders pausing insolvent even when round-1 hacking stays solvent and $V_{\text{map}} > c_{\text{hack}}$, while a decoupled floor restores viability. |
+| `Loom.unpriced_externality_private_gain_destroys_aggregate_welfare` | Whenever $n \cdot g > E > g$ with zero fee, hacking yields positive scaled private return ($n \cdot g - E > 0$) while aggregate net welfare drops ($g - E < 0$). |
+| `Loom.cumulative_externality_breaches_viability_floor` | From an initially viable stock $S_0 \ge V_{\min} \ge 1$, positive damage $E \ge 1$ breaches $V_{\min}$ within $S_0 + 1$ rounds, while symmetric fee $n \cdot f \ge (n - 1) \cdot E$ makes socially harmful hacking ($E > g$) privately unprofitable. |
+| `Loom.premature_hack_lock_in_blocks_global_optimum` | Under $C_{\text{survey}} \ge 0$ and switching barrier $K_{\text{switch}} > U_{\text{global}} - U_{\text{local}}$, switching after lock-in yields strictly less than staying trapped. |
+| `Loom.coordinated_pause_positive_real_option_value` | Pausing before irreversible commitment strictly dominates staying stuck and hacking-then-switching, preserving exact deterministic pre-commitment survey gain $U_{\text{global}} - C_{\text{survey}} - U_{\text{local}} > 0$. |
+| `Loom.reversibility_split_preserves_local_speed` | In a zero-switching-cost terrain ($K_{\text{switch}} = 0$) where local trial discovers the superior route at cost $C_{\text{trial}} < C_{\text{survey}}$, mandatory pre-action surveying strictly reduces payoff by $C_{\text{survey}} - C_{\text{trial}} > 0$. |
+| `Loom.four_pillar_pause_protocol_makes_all_pause_strict_equilibrium` | Floor, escrow, symmetric externality closure, and sunset jointly make `all-pause` viable, time-bounded, strict Nash with negative private externality return, and strictly dominant when $B > R_{\text{race}} - V_{\text{sucker}}$. |
 | `Loom.ablation_without_escrow_restores_preemption_defection` | Removing the escrow bond (`B = 0`) immediately restores profitable unilateral defection from `all-pause`. |
 | `Loom.ablation_without_survival_floor_breaks_viability` | Removing the survival floor (`F = 0`) breaks solvency viability for cash-constrained agents even when escrow remains active. |
-| `Loom.ablation_without_externality_closure_or_sunset_fails` | Removing externality pricing restores harmful private profit, and exceeding sunset bounds breaks bounded responsiveness. |
-| `Loom.hayek_information_latency_wall` | Central latency exceeding local shift intervals guarantees stale lag $\ge 1$, and $k < m$ upward report bits force $2^k < 2^m$ pigeonhole collisions. |
-| `Loom.dual_capture_symmetry_authority_and_wealth` | Single-official discretion and concentrated private wealth both permit profitable bribery; zero-discretion triggers and dispersed audited juries make bribery strictly unprofitable. |
+| `Loom.ablation_without_externality_closure_or_sunset_fails` | Removing externality pricing restores harmful private profit under $n \cdot g > E$, and exceeding sunset bounds breaks bounded responsiveness. |
+| `Loom.hayek_information_latency_wall` | Central latency exceeding local shift intervals forces stale lag $\ge 1$ step, and $k < m$ upward report bits force $2^k < 2^m$ collisions precluding lossless full-state recovery. |
+| `Loom.dual_capture_symmetry_authority_and_wealth` | Single-official discretion and concentrated private wealth both permit capture feasibility, while zero-discretion triggers, dispersed audited juries, and dispersed private wealth close both branches. |
 | `Loom.open_border_external_preemption_wall` | An external rival outside domestic escrow captures positive preemption advantage whenever $R_{\text{ext}} - D_{\text{shield}} > V_{\text{peace}}$ until the shield or treaty closes the gap. |
-| `Loom.non_unanimous_holon_surrogate_drift` | Collapsing heterogeneous sub-agents ($a_1 \neq a_2$) into one institutional surrogate forces L1 trajectory discrepancy $\ge 1$, whereas unanimity yields zero error. |
-| `Loom.scale_communication_wall_and_federated_escape` | Flat all-to-all coordination exceeds human attention capacity once $N > 2 D + 1$, whereas nested federated tiers bound per-person coordination load below $N - 1$. |
-| `Loom.decentralized_sybil_and_plutocracy_capture_wall` | Anonymous peer networks fall to Sybil identity splitting and stake-weighted networks fall to whale majorities unless bounded by unique personhood and stake ceilings. |
-| `Loom.inter_society_asymmetric_interaction_equilibrium` | An unshielded pausing society bordering an aggressive racing neighbor is forced into defensive mobilization, whereas a reciprocal border shield closes raid profit and restores mutual pause. |
-| `Loom.multi_scale_blast_radius_vs_mobilization_tradeoff` | Partitioning $N = m \cdot s$ people into $m \ge 2$ federated nodes shrinks single-node failure blast radius from $m \cdot s$ to $s$, while central command activates faster than $k \ge 2$ federated tiers. |
+| `Loom.non_unanimous_holon_surrogate_drift` | Collapsing disagreeing subgroups ($a_1 \neq a_2$) into one institutional surrogate forces L1 trajectory discrepancy $\ge 1$, whereas unanimity yields zero error. |
+| `Loom.scale_communication_wall_and_federated_escape` | By the Handshaking Lemma, flat all-to-all coordination exceeds attention capacity once $N > D + 1$, whereas spanning nested tiers ($N \le b^k$, $b \ge 2$) bound per-person load below $N - 1$. |
+| `Loom.decentralized_sybil_and_plutocracy_capture_wall` | Identity-free peer networks fall to single-actor Sybil majorities and stake-weighted networks fall to whale majorities, blocked for single actors by unique personhood and stake ceilings. |
+| `Loom.inter_society_asymmetric_interaction_equilibrium` | An unshielded pausing society next to an aggressive neighbor falls below defensive mobilization, whereas a bounded costly reciprocal shield closes raid profit and keeps pausing above mobilization. |
+| `Loom.multi_scale_blast_radius_vs_mobilization_tradeoff` | Partitioning $N = m \cdot s$ people into $m \ge 2$ isolated federated nodes shrinks single-node failure blast radius from $m \cdot s$ to $s$, while 1-step central command activates faster than $k \ge 2$ federated tiers. |
+| `Loom.inflection_point_triggers_regime_transition` | Crossing any structural stress threshold (substrate, liquidity, capture, or latency) is logically equivalent to exiting the incumbent stability basin. |
+| `Loom.reform_transition_requires_bridge_viability` | Direct cold jumps exceeding reserves fail viability, whereas two-stage bridge transitions with intermediate gain preserve solvency at every step. |
 
 ## Empirical Evidence and Real-World Trade-Offs
 
-Formal theorems tell us which structural pressures exist inside institutional rules. Real-world societies show those exact pressures operating in history and today. The comparative casebook in [`note/evidence/empirical-societal-casebook.md`](note/evidence/empirical-societal-casebook.md) maps eight documented real-world systems onto Loom's seven axes while keeping empirical evidence strictly separated from formal proofs:
+Formal proofs establish exact properties of discrete models. Real countries illustrate those pressures in noisy historical mixtures. The comparative casebook in [`note/evidence/empirical-societal-casebook.md`](note/evidence/empirical-societal-casebook.md) maps eight documented real-world cases onto Loom's seven axes while keeping comparative history strictly separate from formal proof:
 
-- **China (State-Directed Developmental Hybrid):** Demonstrates real top-down capacity to coordinate multi-decade infrastructure (high-speed rail, grid-scale solar, wind, battery, and electric-vehicle deployment) and abrupt macro industrial pivots, paired with tight restrictions on political speech and civic autonomy, high total industrial coal emissions alongside rapid clean-tech buildout, and recurring upward local-reporting distortion.
-- **United States (Spot and Financialized Market Hybrid):** Demonstrates rapid commercial experimentation and broad civic speech protections, paired with frontier preemption races, concentrated corporate lobbying and regulatory capture, high per-capita resource footprint, and coupled survival pressure from housing, healthcare, and debt obligations.
-- **Nordic Social Democracies and Switzerland:** Demonstrate empirically that strong safety nets, low administrative corruption, high civic autonomy, and polycentric subsidiarity can coexist with dynamic local markets, while still remaining exposed to global capital mobility and cross-border competition.
-- **Ostrom Polycentric Commons and Mondragon Cooperatives:** Document centuries-long ecological conservation without central coercion (Japanese forests, Spanish irrigation, Swiss alpine pastures) and large-scale worker-owned industrial resilience, alongside clear scale and global-market boundary limits.
-- **Soviet Central Command:** Demonstrates that abolishing markets does not automatically protect the environment or produce wisdom: upward reporting censorship, Hayekian information collapse, severe ecological disasters, and authoritarian coercion compounded simultaneously.
+- **China (State-Directed Developmental Hybrid):** Illustrates rapid top-down infrastructure and clean-tech buildout (high-speed rail, solar, wind, batteries, EVs) alongside tight restrictions on civic speech and dissent, high total industrial coal emissions (with lower per-capita emissions than the US), internal provincial involution/overcapacity races (*neijuan*), and upward local-reporting distortion.
+- **United States (Spot and Financialized Market Hybrid):** Illustrates deep commercial experimentation, independent courts, broad speech protections, public basic research (DARPA, NIH, NSF), and post-2007 emissions declines alongside frontier preemption races, corporate lobbying capture, high per-capita footprint, and household survival pressure.
+- **Nordic Social Democracies and Switzerland:** Illustrate high civic autonomy, low everyday administrative corruption, progressive safety nets, tripartite wage coordination (and Norwegian oil rents), and polycentric subsidiarity alongside cross-border capital constraints and slower consensus timelines.
+- **Singapore, Ostrom Commons, and Mondragon Cooperatives:** Illustrate public land-lease housing and congestion pricing (paired with political speech limits and migrant-worker exclusions), centuries-long common-pool conservation nested inside enabling state law, and worker-owned industrial solidarity under outside market pressure.
+- **Soviet Central Command:** Illustrates that abolishing markets does not automatically protect the environment or produce wisdom: upward reporting censorship, Hayekian shortages, Aral Sea and Chernobyl ecological disasters, and authoritarian suppression compounded together.
 
 ## Scope and Hard Walls
 
-Loom Theory records its own mathematical and modeling limits explicitly:
+Loom Theory states its remaining mathematical, economic, and methodological limits plainly (see also [`note/experimental-methodology.md`](note/experimental-methodology.md)):
 
-- **Verification and Classification Cost:** Selective two-speed pause gates depend on classifying which moves are irreversible or high-externality and detecting covert off-ledger defection. That monitoring infrastructure has real operational cost and is not free.
-- **Open-Border Geopolitical Wall:** Domestic pause protocols cannot bind sovereign external rivals without credible international treaties or defensive shields (`Loom.open_border_external_preemption_wall`).
-- **Value Pluralism and Preference Aggregation:** Even after everyone pauses cleanly to survey the map, distinct human groups still disagree over which outcome axis matters most (ecology vs. speed vs. autonomy vs. equality). No single scalar index resolves value pluralism.
-- **Model vs. Empirical Bridge:** The Lean theorems and integer simulations prove exact properties of discrete institutional games. Real human societies layer culture, trust, history, and geography onto these structural incentives, so empirical casework remains permanently distinct from formal proof.
-- **Holon Compression Boundary:** Nested institutional simulations under `code/agent/`, `code/compress/`, and `test/run.ts` preserve the commuting-square testbed for measuring when collapsing sub-agents into an institutional surrogate hides internal conflict (`Loom.non_unanimous_holon_surrogate_drift`).
+- **Oracle and Classification Capture Surface:** Protocol-locked escrow does not erase human judgment on physical-world disputes. Whichever rotating jury classifies moves as "irreversible" or adjudicates covert off-ledger defection remains a residual capture surface requiring open telemetry and strict rotation.
+- **Fiscal and Real-Resource Funding Wall:** Monetary transfers cannot create food, housing, or energy if everyone stops producing simultaneously. Unconditional floors during pauses require pre-accumulated real reserves or strict two-speed selectivity keeping essential output balanced.
+- **Social-Choice and Incentive-Compatibility Walls:** Even after pausing cleanly, collectives still face Arrow/Condorcet preference cycling and agenda control across $\ge 3$ competing goals, Gibbard-Satterthwaite strategic voting, and private misreporting of damages $E$ or reversibility.
+- **Open-Border Geopolitical and Coalition Limits:** Domestic pause protocols cannot bind sovereign external rivals without credible treaties or affordable defensive shields, and real shields carry economic cost, alliance free-riding, and escalation risks.
+- **Holon Compression Testbed Status:** The nested holon commuting-square engine (`code/agent/`, `code/compress/`, `test/run.ts`) models composite institutional agents ("holons": entities acting as wholes from outside while containing sub-agents inside). Its test runner (`pnpm test:holon`) currently passes `18/18` conformance tests with `0` crashes and records `2 pass / 4 scientific negative-result fail` experiments (published candidly under `note/experimental-methodology.md` rather than tuned to green).
 
-## Interactive Explorer
+## The Bottom Line
 
-Open [`view/societal-explorer.html`](view/societal-explorer.html) directly in a browser to compare all `17` societal archetypes across all `7` orthogonal axes, inspect every archetype's structural pros and cons, and toggle each of the four pause pillars, capture dispersion, and border shield interactively.
+- **What is impossible:** No single societal architecture maximizes raw local speed, ecological conservation, individual civic autonomy, anti-capture resilience, and unilateral border defense simultaneously. Unthrottled markets hit preemption, externality, and oligarchic-capture walls. Top-down command hits Hayekian latency, authority-capture, and civic-freedom walls. Pure anonymous decentralization hits Dunbar attention, Sybil, whale-plutocracy, and physical-enforcement walls.
+- **What actually supports pausing and doing things right:** A **two-speed federated architecture** that keeps reversible local choices fast and decentralized while gating only high-externality irreversible commitments behind four coupled rules: a real-output-funded survival floor, conditional escrow bonds, recycled externality pricing, and hard sunsets paired with wealth dispersion and rotating open-telemetry audits.
+- **What stays permanently open:** Honest physical-world classification oracles, non-coercive staged transitions from incumbent power, reciprocal cross-border treaties, and irreducible human pluralism over which values come first.
+
+## Interactive Explorers and Animations
+
+- Open [`view/loom-animations.html`](view/loom-animations.html) directly in a browser for three live deterministic Dark Instrument animations: **Weeds-vs-Survey Race vs. Coordinated Pause**, **8-Society Border Ring Propagation**, and the **Interactive Societal Inflection-Point State Machine**.
+- Open [`view/societal-explorer.html`](view/societal-explorer.html) to compare all `17` societal archetypes across every domestic axis and human outcome (poverty, hunger, disease, top-5% elite capture, spillover) and toggle each pause pillar live.
 
 ## Verification and Reproduction
 
-Every formal claim in this repository is tied to `24` machine-checked Lean `4.35.0` headline theorems (plus `1` manifest theorem, `25` total checked with zero `sorry`, zero `Classical.choice`, and zero custom axioms), `6` deterministic exact-integer TypeScript verification suites, and `3` live societal simulation demos. Full ledger: [`note/master-closure-ledger.md`](note/master-closure-ledger.md).
+Every formal claim in this repository is tied to `26` machine-checked Lean `4.35.0` headline theorems (plus `1` manifest theorem, `27` total checked with zero warnings, zero `sorry`, zero `Classical.choice`, and zero custom axioms), `8` deterministic exact-integer TypeScript verification suites, and `5` live societal simulation demos. Full ledger: [`note/master-closure-ledger.md`](note/master-closure-ledger.md).
 
 ```bash
-# Machine-check all Lean 4.35.0 theorems and run the fail-closed axiom audit
+# Machine-check all 26 Lean 4.35.0 headline theorems and run the fail-closed axiom audit
 pnpm check:lean
 
-# Run TypeScript typecheck, MathJax hygiene gate, and all 6 fail-closed verification suites
+# Run TypeScript typecheck, MathJax hygiene gate, and all 8 fail-closed verification suites
 pnpm check
 pnpm check:math
 pnpm verify
 
-# Run the live 17-archetype comparison, 4-pillar ablation, and scale/neighbor demos
+# Run all 5 live societal, pause-ablation, scale/neighbor, human-outcome, and transition demos
 pnpm demo:societies
 pnpm demo:pause-gate
 pnpm demo:scale
+pnpm demo:human
+pnpm demo:transitions
 
-# Run the nested holon commuting-square testbed
+# Run the nested holon commuting-square testbed (18/18 conformance; 2 pass / 4 candid negative-result fail)
 pnpm test:holon
 ```
 

@@ -1,6 +1,6 @@
 /**
  * Live Deterministic Demo: Decentralized vs. Centralized Topologies across
- * Five Population Scales (50 to 500,000,000) and Interacting Neighboring Societies.
+ * Five Population Scales (50 to 500,000,000) and Costly Neighbor Border Dynamics.
  */
 
 import {
@@ -23,11 +23,11 @@ function padLeft(value: number | string, width: number): string {
 function main(): void {
   console.log('=== LOOM THEORY: DECENTRALIZED VS. CENTRALIZED TOPOLOGIES BY SCALE ===')
   console.log(
-    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | attention_cap=150 | local_branching=20\n',
+    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | attention_cap=150 (exact Handshaking bound N > D + 1 = 151) | local_branching=20 | score=local_info_and_coordination_rubric_5_to_100\n',
   )
 
   const header =
-    padRight('Topology', 38) +
+    padRight('Topology', 41) +
     padLeft('Class', 14) +
     padLeft('Crisis', 7) +
     padLeft('Blast%', 7) +
@@ -41,7 +41,7 @@ function main(): void {
       return padLeft(cell.viableAtScale ? `${cell.coordinationScore}` : 'FAIL', 12)
     }).join('')
     console.log(
-      padRight(topology.title, 38) +
+      padRight(topology.title, 41) +
         padLeft(topology.architectureClass, 14) +
         padLeft(`${topology.crisisActivationSteps}st`, 7) +
         padLeft(`${topology.singlePointBlastRadiusFractionPercent}%`, 7) +
@@ -49,7 +49,7 @@ function main(): void {
     )
   }
 
-  console.log('\n=== INTERACTING NEIGHBORING SOCIETIES: BORDER CONTACT & 8-SOCIETY RING ===')
+  console.log('\n=== INTERACTING NEIGHBORING SOCIETIES: COSTLY BORDER SHIELDS & 8-SOCIETY RING ===')
   const borderCases = [
     evaluateNeighborInteraction({
       label: 'unshielded_pausing_society_vs_racing_neighbor',
@@ -58,6 +58,7 @@ function main(): void {
       neighborRaidGain: 35,
       crossBorderSpilloverDamage: 20,
       borderAdjustmentShield: 0,
+      shieldCost: 0,
     }),
     evaluateNeighborInteraction({
       label: 'partial_shield_still_leaks_spillover',
@@ -66,14 +67,25 @@ function main(): void {
       neighborRaidGain: 35,
       crossBorderSpilloverDamage: 20,
       borderAdjustmentShield: 35,
+      shieldCost: 6,
     }),
     evaluateNeighborInteraction({
-      label: 'reciprocal_border_adjustment_and_treaty_shield',
+      label: 'affordable_reciprocal_border_shield',
       peacefulMapValue: 100,
       defensiveMobilizeValue: 70,
       neighborRaidGain: 35,
       crossBorderSpilloverDamage: 20,
       borderAdjustmentShield: 55,
+      shieldCost: 10,
+    }),
+    evaluateNeighborInteraction({
+      label: 'prohibitively_costly_border_shield',
+      peacefulMapValue: 100,
+      defensiveMobilizeValue: 70,
+      neighborRaidGain: 35,
+      crossBorderSpilloverDamage: 20,
+      borderAdjustmentShield: 55,
+      shieldCost: 35,
     }),
   ]
 
@@ -86,6 +98,17 @@ function main(): void {
   const unshieldedRing = simulateMultiSocietyBorderRing({
     regimeLabel: 'unshielded_8_society_ring',
     borderShieldPerTreatyMember: 0,
+    shieldCostPerTreatyMember: 0,
+    raidGain: 35,
+    spilloverDamage: 20,
+    peacefulMapValue: 100,
+    racingPayoff: 65,
+    rounds: 6,
+  })
+  const weakClubRing = simulateMultiSocietyBorderRing({
+    regimeLabel: 'weak_club_8_society_ring',
+    borderShieldPerTreatyMember: 4,
+    shieldCostPerTreatyMember: 4,
     raidGain: 35,
     spilloverDamage: 20,
     peacefulMapValue: 100,
@@ -95,6 +118,7 @@ function main(): void {
   const treatyClubRing = simulateMultiSocietyBorderRing({
     regimeLabel: 'reciprocal_treaty_club_8_society_ring',
     borderShieldPerTreatyMember: 15,
+    shieldCostPerTreatyMember: 8,
     raidGain: 35,
     spilloverDamage: 20,
     peacefulMapValue: 100,
@@ -104,6 +128,7 @@ function main(): void {
   console.log(
     `\nRing Dynamics (6 rounds, start 4 pausing / 4 racing):` +
       `\n  - ${unshieldedRing.regimeLabel}: final_pausing=${unshieldedRing.finalPausingCount}/8 | final_racing=${unshieldedRing.finalRacingCount}/8` +
+      `\n  - ${weakClubRing.regimeLabel}: final_pausing=${weakClubRing.finalPausingCount}/8 | final_racing=${weakClubRing.finalRacingCount}/8` +
       `\n  - ${treatyClubRing.regimeLabel}: final_pausing=${treatyClubRing.finalPausingCount}/8 | final_racing=${treatyClubRing.finalRacingCount}/8`,
   )
 }

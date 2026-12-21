@@ -1,6 +1,7 @@
 /**
  * Verification Suite 2: Preemption Dilemma, Survival-Coupling Debt Ratchet,
- * Unpriced Externality Drift, and Dual-Method Analytical-vs-Dynamic Cross-Check.
+ * Unpriced Externality Drift, Stag-Hunt Multiple Equilibria, and True Independent
+ * Dual-Method Analytical-vs-Dynamic Cross-Check.
  */
 
 import assert from 'node:assert/strict'
@@ -52,24 +53,50 @@ function run(): void {
   const allHack = computeWeedsFocalPayoff(unthrottled, 'hack', unthrottled.agentCount - 1)
   assert.ok(allPause > allHack)
 
-  // 2. Dual-method cross-check: closed-form classifier vs dynamic best-response simulator
-  const closedForm = analyzeWeedsEquilibriumClosedForm(unthrottled)
-  const dynamic = simulateWeedsWorld(unthrottled)
+  // 2. True independent dual-method cross-check across THREE distinct regimes:
+  //    (a) Unthrottled preemption (all-hack unique dominant equilibrium)
+  const closedUnthrottled = analyzeWeedsEquilibriumClosedForm(unthrottled)
+  const dynamicUnthrottled = simulateWeedsWorld(unthrottled)
+  assert.equal(closedUnthrottled.hackStrictlyDominatesPause, true)
+  assert.equal(dynamicUnthrottled.hackStrictlyDominates, true)
+  assert.equal(dynamicUnthrottled.allPauseEquilibrium, false)
+  assert.equal(dynamicUnthrottled.allHackEquilibrium, true)
+  assert.equal(dynamicUnthrottled.rounds[0]!.hackerCount, unthrottled.agentCount)
+  assert.equal(dynamicUnthrottled.substrateBreached, true)
+  assert.equal(dynamicUnthrottled.lockedIntoLocalBasin, true)
+  assert.equal(dynamicUnthrottled.deterministicSurveyGainPreserved, 0)
 
-  assert.equal(closedForm.hackStrictlyDominatesPause, true)
-  assert.equal(closedForm.allPauseStrictEquilibrium, false)
-  assert.equal(closedForm.allHackStrictEquilibrium, true)
-  assert.equal(dynamic.allPauseEquilibrium, closedForm.allPauseStrictEquilibrium)
-  assert.equal(dynamic.allHackEquilibrium, closedForm.allHackStrictEquilibrium)
-  assert.equal(dynamic.hackStrictlyDominates, closedForm.hackStrictlyDominatesPause)
+  //    (b) Intermediate Stag-Hunt regime (`first - map = 40 < escrow = 45 < race - displaced = 50`):
+  //        BOTH `all-pause` AND `all-hack` are strict Nash equilibria!
+  const stagHuntWorld: WeedsWorldParameters = {
+    ...unthrottled,
+    displacedPausePayoff: 10,
+    subsistenceFloorTotal: 35,
+    escrowBond: 45,
+  }
+  const closedStag = analyzeWeedsEquilibriumClosedForm(stagHuntWorld)
+  const dynamicStag = simulateWeedsWorld(stagHuntWorld)
+  assert.equal(closedStag.stagHuntCoexistence, true)
+  assert.equal(dynamicStag.stagHuntCoexistence, true)
+  assert.equal(dynamicStag.allPauseEquilibrium, true)
+  assert.equal(dynamicStag.allHackEquilibrium, true)
+  assert.equal(dynamicStag.pauseStrictlyDominates, false)
 
-  // Dynamic simulator confirms 100% of agents hack, substrate breaches floor, local lock-in occurs
-  assert.equal(dynamic.rounds[0]!.hackerCount, unthrottled.agentCount)
-  assert.equal(dynamic.substrateBreached, true)
-  assert.equal(dynamic.lockedIntoLocalBasin, true)
-  assert.equal(dynamic.realOptionValuePreserved, 0)
+  //    (c) Strong escrow regime (`escrow = 55 > max(40, 50)`): `pause` strictly dominates `hack`!
+  const strongEscrowWorld: WeedsWorldParameters = {
+    ...stagHuntWorld,
+    escrowBond: 55,
+    pigouvianFee: 36,
+  }
+  const closedStrong = analyzeWeedsEquilibriumClosedForm(strongEscrowWorld)
+  const dynamicStrong = simulateWeedsWorld(strongEscrowWorld)
+  assert.equal(closedStrong.pauseStrictlyDominatesHack, true)
+  assert.equal(dynamicStrong.pauseStrictlyDominates, true)
+  assert.equal(dynamicStrong.stagHuntCoexistence, false)
+  assert.equal(dynamicStrong.rounds[0]!.hackerCount, 0)
+  assert.equal(dynamicStrong.substrateBreached, false)
 
-  // 3. Survival-coupling ratchet test: even WITH strong escrow bond, cash-constrained agents MUST hack when floor = 0
+  // 3. Survival-coupling ratchet: even WITH strong escrow bond, cash-constrained agents MUST hack when floor = 0
   const escrowOnlyNoFloor: WeedsWorldParameters = {
     ...unthrottled,
     escrowBond: 60,
@@ -78,24 +105,20 @@ function run(): void {
   const escrowOnlyAnalysis = analyzeWeedsEquilibriumClosedForm(escrowOnlyNoFloor)
   const escrowOnlySim = simulateWeedsWorld(escrowOnlyNoFloor)
   assert.equal(escrowOnlyAnalysis.allPauseViableForAll, false)
-  assert.equal(escrowOnlyAnalysis.allPauseStrictEquilibrium, false)
-  assert.ok(
-    escrowOnlySim.rounds[0]!.hackerCount >= 3,
-    'Cash-constrained agents (< 45 buffer) must be forced to hack without survival floor',
-  )
+  assert.equal(escrowOnlySim.allPauseEquilibrium, false)
+  assert.equal(escrowOnlyAnalysis.allHackStrictEquilibrium, false)
+  assert.equal(escrowOnlySim.allHackEquilibrium, false)
+  assert.ok(escrowOnlySim.rounds[0]!.hackerCount >= 3)
 
-  // 4. Unpriced externality drift vs Pigouvian closure
+  // 4. Unpriced externality drift vs Pigouvian closure (decoupled from escrow payoff!)
   const unpricedScaledNet = computeScaledExternalityNet(unthrottled)
-  assert.ok(unpricedScaledNet > 0, 'Unpriced hacking appears privately profitable (6*30 - 42 = 138 > 0)')
-  assert.ok(unthrottled.privateHackGain < unthrottled.externalityDamagePerHack, 'Yet socially destructive (30 < 42)')
+  assert.ok(unpricedScaledNet > 0)
+  const pricedOnlyWorld: WeedsWorldParameters = { ...unthrottled, pigouvianFee: 42, escrowBond: 0 }
+  assert.ok(computeScaledExternalityNet(pricedOnlyWorld) < 0)
+  // Crucially: zero escrow STILL breaks preemption even when pigouvianFee = 42!
+  assert.equal(simulateWeedsWorld(pricedOnlyWorld).allPauseEquilibrium, false)
 
-  const pricedScaledNet = computeScaledExternalityNet({
-    ...unthrottled,
-    pigouvianFee: 36,
-  })
-  assert.ok(pricedScaledNet < 0, 'Pigouvian fee >= 35 flips private externality net negative')
-
-  // 5. Out-of-domain negative control: rejects invalid agentCount or float values
+  // 5. Out-of-domain negative controls: rejects invalid agentCount, float values, negative costs
   assert.throws(
     () => simulateWeedsWorld({ ...unthrottled, agentCount: 1, initialBuffers: [10] }),
     /OUT_OF_DOMAIN/,
@@ -104,13 +127,16 @@ function run(): void {
     () => simulateWeedsWorld({ ...unthrottled, firstMoverPrize: 140.5 }),
     /OUT_OF_DOMAIN/,
   )
+  assert.throws(
+    () => simulateWeedsWorld({ ...unthrottled, escrowBond: -5 }),
+    /OUT_OF_DOMAIN/,
+  )
 
   // 6. Bit-identical determinism check across repeated invocations
-  const dynamicRepeat = simulateWeedsWorld(unthrottled)
-  assert.deepEqual(dynamicRepeat, dynamic)
+  assert.deepEqual(simulateWeedsWorld(unthrottled), dynamicUnthrottled)
 
   console.log(
-    `PASS preemption-and-survival | all_hack_round0=${dynamic.rounds[0]!.hackerCount}/${unthrottled.agentCount} | unpriced_scaled_net=${unpricedScaledNet} | priced_scaled_net=${pricedScaledNet} | substrate_breached=${dynamic.substrateBreached}`,
+    `PASS preemption-and-survival | unthrottled_hack=6/6 | stag_hunt_detected=true | strong_escrow_pause=6/6 | unpriced_net=${unpricedScaledNet}`,
   )
 }
 

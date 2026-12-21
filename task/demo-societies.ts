@@ -1,6 +1,7 @@
 /**
- * Live Deterministic Comparison of All 16 Canonical Societal Archetypes
- * across 6 Orthogonal Outcome Axes and 7 Canonical Stress Environments.
+ * Live Deterministic Comparison of All 17 Canonical Societal Archetypes
+ * across 6 Primitive Domestic Outcome Axes (plus Derived Composite Welfare)
+ * and 7 Canonical Stress Environments.
  */
 
 import { countCoherentConfigurations } from '../code/base/design-space'
@@ -19,25 +20,25 @@ function main(): void {
   const lattice = countCoherentConfigurations()
   const records = evaluateAllCanonicalArchetypes()
 
-  console.log('=== LOOM THEORY: 7-AXIS SOCIETAL DESIGN SPACE & 17-ARCHETYPE EVALUATION ===')
+  console.log('=== LOOM THEORY: 7-AXIS SOCIETAL DESIGN LATTICE & 17-ARCHETYPE SCENARIO RUBRIC ===')
   console.log(
-    `Design Space: total=${lattice.total} | coherent=${lattice.coherent} | contradictory=${lattice.contradictory}`,
+    `Design Lattice: total=${lattice.total} | coherent=${lattice.coherent} | contradictory=${lattice.contradictory}`,
   )
   console.log(
-    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | k_continuous=0 | k_discrete=7_axes | independent_observables=7_outcome_axes_x_7_stress_environments\n',
+    'Parameter Disclosure: arithmetic=exact_integer | randomness=none | model_grade=L1_L2_parameterized_rubric | primitive_domestic_axes=6 | derived_composite=Welf | pareto_scope=6_primitive_domestic_axes_within_17_archetypes\n',
   )
 
   const header =
-    padRight('Archetype', 44) +
+    padRight('Archetype', 47) +
     padLeft('Code', 7) +
-    padLeft('Welf', 6) +
+    padLeft('Welf*', 6) +
     padLeft('Paus', 6) +
     padLeft('Ecol', 6) +
     padLeft('Adap', 6) +
     padLeft('Anti', 6) +
     padLeft('Surv', 6) +
     padLeft('Auto', 6) +
-    '  Capture(A/R)  Border  Pareto'
+    '  Capture(A/R)  Border  Pareto(6D)'
   console.log(header)
   console.log('-'.repeat(header.length))
 
@@ -46,7 +47,7 @@ function main(): void {
     const borderTag = record.stress.openBorderVulnerable ? 'OPEN  ' : 'SHIELD'
     const paretoTag = record.paretoUndominated ? 'FRONTIER' : 'dominated'
     console.log(
-      padRight(record.title, 44) +
+      padRight(record.title, 47) +
         padLeft(record.configurationCode, 7) +
         padLeft(record.outcomes.longRunWelfare, 6) +
         padLeft(record.outcomes.pauseStability, 6) +
@@ -60,7 +61,7 @@ function main(): void {
   }
 
   const frontier = records.filter((record) => record.paretoUndominated)
-  console.log(`\nPareto-Undominated Frontier (${frontier.length}/17):`)
+  console.log(`\n6-Axis Primitive Domestic Pareto Frontier (${frontier.length}/17):`)
   for (const record of frontier) {
     console.log(`  - ${record.title} (${record.identifier})`)
   }

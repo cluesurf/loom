@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loom Theory — Societal Systems Explorer</title>
+  <title>Loom Theory: Societal Systems Explorer</title>
   <style>
     :root {
       --bg: #fafafa;
@@ -11,12 +11,10 @@
       --surface-alt: #f4f4f5;
       --ink: #18181b;
       --muted: #52525b;
-      --border: #e4e4e7;
       --emerald: #059669;
       --blue: #2563eb;
       --violet: #7c3aed;
       --rose: #e11d48;
-      --zinc: #71717a;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,108 +24,39 @@
       color: var(--ink);
       line-height: 1.5;
     }
-    header {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 32px 20px 16px;
-    }
+    header { max-width: 1240px; margin: 0 auto; padding: 32px 20px 16px; }
     h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
     .subtitle { margin: 0; color: var(--muted); font-size: 16px; }
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 16px 20px 48px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-    .panel {
-      background: var(--surface);
-      border-radius: 4px;
-      padding: 20px;
-    }
-    .panel h2 {
-      margin: 0 0 12px;
-      font-size: 18px;
-      font-weight: 600;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .toggle-card {
-      background: var(--surface-alt);
-      padding: 12px 14px;
-      border-radius: 4px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-    }
+    main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 48px; display: grid; gap: 24px; }
+    .panel { background: var(--surface); border-radius: 4px; padding: 20px; }
+    .panel h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+    .note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .toggle-card { background: var(--surface-alt); padding: 12px 14px; border-radius: 4px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
     .toggle-card input { margin-top: 3px; }
     .toggle-title { font-weight: 600; font-size: 14px; display: block; }
     .toggle-desc { font-size: 12px; color: var(--muted); display: block; }
-    .status-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-    .stat {
-      background: var(--surface-alt);
-      padding: 12px;
-      border-radius: 4px;
-    }
+    .status-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .stat { background: var(--surface-alt); padding: 12px; border-radius: 4px; }
     .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-value { font-size: 18px; font-weight: 600; margin-top: 2px; }
+    .stat-value { font-size: 17px; font-weight: 600; margin-top: 2px; }
     .ok { color: var(--emerald); }
     .fail { color: var(--rose); }
     .neutral { color: var(--blue); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      text-align: left;
-      padding: 8px 10px;
-    }
-    th {
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--surface-alt);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 8px; }
+    th { font-weight: 600; color: var(--muted); background: var(--surface-alt); }
     tbody tr:nth-child(odd) { background: var(--surface); }
     tbody tr:nth-child(even) { background: var(--surface-alt); }
     tbody tr.selected { outline: 2px solid var(--blue); }
     tbody tr { cursor: pointer; }
-    .bar-cell { width: 76px; }
-    .bar-track {
-      height: 8px;
-      background: #e4e4e7;
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 3px;
-    }
+    .bar-cell { width: 64px; }
+    .bar-track { height: 7px; background: #e4e4e7; border-radius: 2px; overflow: hidden; margin-top: 3px; }
     .bar-fill { height: 100%; }
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 4px;
-      background: #e4e4e7;
-      color: var(--ink);
-    }
+    .badge { display: inline-block; padding: 2px 6px; font-size: 11px; font-weight: 600; border-radius: 4px; background: #e4e4e7; color: var(--ink); }
     .badge-frontier { background: #d1fae5; color: #065f46; }
     .badge-warn { background: #ffe4e6; color: #9f1239; }
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-top: 12px;
-    }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 12px; }
     ul { margin: 6px 0 0; padding-left: 18px; }
     li { margin-bottom: 4px; font-size: 14px; }
   </style>
@@ -135,31 +64,36 @@
 <body>
   <header>
     <h1>Loom Theory Explorer</h1>
-    <p class="subtitle">Seven-axis societal design space, Weeds-vs-Survey pause gate simulator, and seventeen canonical societal archetypes</p>
+    <p class="subtitle">Parameterized L1/L2 scenario explorer synced verbatim to task/demo-societies.ts, task/demo-human-outcomes.ts, and task/demo-pause-gate.ts</p>
   </header>
 
   <main>
     <section class="panel">
       <h2>Interactive Four-Pillar Pause Gate and Dual-Capture Simulator</h2>
+      <p class="note">Exact integer mirror of code/base/pause-mechanisms.ts (escrow decoupled from externality fees, isolated Pillar 4 sunset/latency test, and costly border shield).</p>
       <div class="controls" id="pillar-controls"></div>
       <div class="status-strip" id="pillar-status"></div>
     </section>
 
     <section class="panel">
-      <h2>Seventeen Canonical Societal Archetypes (Click Any Row for Structural Pros and Cons)</h2>
+      <h2>Seventeen Canonical Societal Archetypes (Click Any Row for Structural Pros, Cons, and Human Outcomes)</h2>
+      <p class="note">6D Domestic Pareto frontier is computed strictly over the 6 primitive domestic axes (Paus, Ecol, Adap, Anti, Surv, Auto). Welf* is a derived composite summary. Pov%, Top5%, and Spill come from the real-output budget-closed human outcomes simulator.</p>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Archetype</th>
-              <th>Welfare</th>
-              <th>Pause</th>
-              <th>Ecology</th>
-              <th>Adapt</th>
-              <th>Anti-Cap</th>
-              <th>Survival</th>
-              <th>Autonomy</th>
-              <th>Capture</th>
+              <th>Welf*</th>
+              <th>Paus</th>
+              <th>Ecol</th>
+              <th>Adap</th>
+              <th>Anti</th>
+              <th>Surv</th>
+              <th>Auto</th>
+              <th>Pov%</th>
+              <th>Top5%</th>
+              <th>Spill</th>
+              <th>Cap(A/R)</th>
               <th>Border</th>
               <th>Pareto</th>
             </tr>
@@ -172,15 +106,14 @@
   </main>
 
   <script>
-    // Exact integer mirror of Loom.PauseMechanisms and task/demo-societies.ts verbatim table
     const PILLARS = [
       { key: 'floor', title: 'Pillar 1: Unconditional Survival Floor', desc: 'Decouples subsistence from race participation (F = 35 vs 0)', defaultOn: true },
       { key: 'escrow', title: 'Pillar 2: Protocol Escrow Gate', desc: 'Forfeits bond on premature defection (B = 50 vs 0)', defaultOn: true },
-      { key: 'fee', title: 'Pillar 3: Externality Closure', desc: 'Internalizes shared substrate damage (f = 36 vs 0)', defaultOn: true },
-      { key: 'sunset', title: 'Pillar 4: Bounded Sunset Window', desc: 'Caps pause length below shift cadence (tau = 3 vs 7)', defaultOn: true },
-      { key: 'antiAuth', title: 'Anti-Capture A: Zero-Discretion Triggers', desc: 'Protocol rules + 9 jurors vs 1 discretionary boss', defaultOn: true },
+      { key: 'fee', title: 'Pillar 3: Externality Closure', desc: 'Symmetric Pigouvian fee (f = 36 vs 0)', defaultOn: true },
+      { key: 'sunset', title: 'Pillar 4: Bounded Sunset Window', desc: 'Sunset cap and shift interval 4 vs 2 (deliberation = 3)', defaultOn: true },
+      { key: 'antiAuth', title: 'Anti-Capture A: Zero-Discretion Triggers', desc: 'Protocol triggers + 9 jurors vs 1 discretionary boss', defaultOn: true },
       { key: 'antiWealth', title: 'Anti-Capture B: Wealth Dispersion', desc: 'Top private faction wealth 180 vs 500 oligarchy', defaultOn: true },
-      { key: 'border', title: 'External Shield: Treaty / Border Defense', desc: 'Defensive shield 70 vs 20 against external rival', defaultOn: true }
+      { key: 'border', title: 'External Shield: Costly Treaty Defense', desc: 'Shield 70 (cost 10) vs unshielded 20 against external rival', defaultOn: true }
     ];
 
     const state = Object.fromEntries(PILLARS.map(p => [p.key, p.defaultOn]));
@@ -211,7 +144,9 @@
       const floor = state.floor ? 35 : 0;
       const escrow = state.escrow ? 50 : 0;
       const fee = state.fee ? 36 : 0;
-      const tau = state.sunset ? 3 : 7;
+      const tau = 3;
+      const maxSunset = state.sunset ? 4 : 2;
+      const shiftInterval = state.sunset ? 4 : 2;
       const discSurplus = state.antiAuth ? 0 : 200;
       const gatekeepers = state.antiAuth ? 9 : 1;
       const topWealth = state.antiWealth ? 180 : 500;
@@ -220,53 +155,54 @@
 
       const minBuffer = 15;
       const viable = (minBuffer + floor) >= tau * 15;
-      const pauseEq = viable && (100 > (140 - escrow - fee));
+      const pauseEq = viable && (100 > (140 - escrow));
       const extClosed = (6 * 30 - 42 - 6 * fee) < 0;
-      const sunsetOk = tau <= 4;
+      const sunsetOk = tau <= maxSunset;
+      const lag = Math.max(0, tau - shiftInterval);
       const authCap = (discSurplus - gatekeepers * 40) > 0;
       const regCap = (topWealth - regBoard * 40) > 0;
       const borderOpen = (160 - shield - 100) > 0;
-      const optVal = pauseEq ? 60 : 0;
+      const surveyGain = pauseEq ? 60 : 0;
+      const allInternal = pauseEq && viable && extClosed && sunsetOk && lag === 0 && !authCap && !regCap;
 
       const items = [
+        { label: 'Internal Gate', value: allInternal ? 'PASS' : 'BLOCK', cls: allInternal ? 'ok' : 'fail' },
         { label: 'All-Pause Equilibrium', value: pauseEq ? 'STABLE' : 'BROKEN (HACK)', cls: pauseEq ? 'ok' : 'fail' },
         { label: 'Household Viability', value: viable ? 'SOLVENT' : 'INSOLVENT', cls: viable ? 'ok' : 'fail' },
         { label: 'Externality Closure', value: extClosed ? 'CLOSED' : 'DEPLETING', cls: extClosed ? 'ok' : 'fail' },
-        { label: 'Sunset / Hayek Latency', value: sunsetOk ? 'BOUNDED (lag 0)' : 'STALLED (lag 3)', cls: sunsetOk ? 'ok' : 'fail' },
-        { label: 'Real Option Value', value: `${optVal} units`, cls: optVal > 0 ? 'neutral' : 'fail' },
+        { label: 'Sunset / Latency', value: sunsetOk ? `BOUNDED (lag ${lag})` : `BREACHED (lag ${lag})`, cls: sunsetOk ? 'ok' : 'fail' },
+        { label: 'Survey Gain', value: `${surveyGain} units`, cls: surveyGain > 0 ? 'neutral' : 'fail' },
         { label: 'Authority Bribery', value: authCap ? 'CAPTURED' : 'RESISTANT', cls: authCap ? 'fail' : 'ok' },
         { label: 'Oligarchic Capture', value: regCap ? 'CAPTURED' : 'RESISTANT', cls: regCap ? 'fail' : 'ok' },
         { label: 'External Border Wall', value: borderOpen ? 'VULNERABLE' : 'SHIELDED', cls: borderOpen ? 'fail' : 'ok' }
       ];
 
-      const strip = document.getElementById('pillar-status');
-      strip.innerHTML = items.map(it =>
+      document.getElementById('pillar-status').innerHTML = items.map(it =>
         `<div class="stat"><div class="stat-label">${it.label}</div><div class="stat-value ${it.cls}">${it.value}</div></div>`
       ).join('');
     }
 
     const ARCHETYPES = [
-      { title: 'Spot Competitive Capitalism', welf: 22, paus: 10, ecol: 5, adap: 95, anti: 16, surv: 67, auto: 78, cap: 'YES/YES', border: 'OPEN', frontier: false, pros: ['Fast local price discovery on reversible shifts', 'No single central planner commanding daily trade'], cons: ['Preemption races punish unilateral pausing', 'Unpriced externalities deplete shared substrates', 'Concentrated winners capture regulators'] },
-      { title: 'Financialized Rentier Capitalism', welf: 21, paus: 10, ecol: 5, adap: 95, anti: 11, surv: 67, auto: 18, cap: 'YES/YES', border: 'SHIELD', frontier: false, pros: ['Rapid capital mobilization into liquid assets'], cons: ['Combines preemption races with severe debt ratchets and regulatory capture'] },
-      { title: 'Regulated Welfare Capitalism', welf: 32, paus: 25, ecol: 22, adap: 100, anti: 50, surv: 65, auto: 92, cap: 'no/YES', border: 'OPEN', frontier: false, pros: ['Peak local market adaptability and strong civic freedom', 'Partial externality pricing and open telemetry'], cons: ['Lacks binding pause escrow for frontier races', 'Chronic oligarchic lobbying pressure erodes rules'] },
-      { title: 'State-Directed Developmental Hybrid', welf: 39, paus: 74, ecol: 82, adap: 57, anti: 18, surv: 59, auto: 18, cap: 'YES/YES', border: 'SHIELD', frontier: false, pros: ['Rapid multi-decade infrastructure and clean-tech buildout', 'Strong unilateral border shield and macro pause capacity'], cons: ['Restricts civic freedom and dissent', 'High central authority capture and upward reporting distortion'] },
-      { title: 'Cooperative Market Socialism', welf: 35, paus: 25, ecol: 22, adap: 100, anti: 66, surv: 100, auto: 100, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Peak autonomy, survival security, and local speed', 'Dispersed enterprise equity prevents oligarchy'], cons: ['Without cross-firm escrow gates, competing co-ops still face preemption races'] },
-      { title: 'Georgist and Harberger Partial-Commons Market', welf: 91, paus: 96, ecol: 94, adap: 86, anti: 77, surv: 100, auto: 94, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Breaks monopoly hoarding while funding unconditional floor', 'Balances fast trade with option-value escrow'], cons: ['Continuous self-assessment adds asset-tenure friction'] },
-      { title: 'Feudal Tributary Hierarchy', welf: 5, paus: 25, ecol: 5, adap: 8, anti: 5, surv: 67, auto: 5, cap: 'YES/YES', border: 'SHIELD', frontier: false, pros: ['Low coordination overhead in static agrarian settings'], cons: ['Fails simultaneously on autonomy, adaptability, ecology, and capture'] },
-      { title: 'Central Command Planning', welf: 29, paus: 74, ecol: 82, adap: 8, anti: 18, surv: 59, auto: 5, cap: 'YES/YES', border: 'SHIELD', frontier: false, pros: ['Can decree immediate macro freezes and physical ceilings'], cons: ['Severe Hayekian latency collapse, authority capture, and low civic freedom'] },
-      { title: 'Cybernetic Open-Telemetry Planning', welf: 73, paus: 96, ecol: 100, adap: 8, anti: 69, surv: 100, auto: 70, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Open telemetry closes reporting fraud and enforces hard ecological caps'], cons: ['Central optimization still lags tacit local preferences and rapid shifts'] },
-      { title: 'Steady-State Ecological Stewardship', welf: 78, paus: 96, ecol: 100, adap: 24, anti: 79, surv: 100, auto: 84, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Maximum ecological viability and zero overshoot'], cons: ['Strict caps slow rapid pivoting during unexpected crises'] },
-      { title: 'Ostrom Polycentric Commons', welf: 46, paus: 62, ecol: 100, adap: 24, anti: 75, surv: 88, auto: 74, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Centuries-tested local ecological stewardship and graduated peer sanctions'], cons: ['Coordination latency rises beyond bounded local basins'] },
-      { title: 'Guild and Craft Federation', welf: 87, paus: 96, ecol: 88, adap: 72, anti: 71, surv: 100, auto: 86, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Protects craft durability and anti-race quality floors'], cons: ['Risk of insider gatekeeping without sunset clauses'] },
-      { title: 'Gift and Reciprocity Economy', welf: 33, paus: 25, ecol: 22, adap: 72, anti: 81, surv: 100, auto: 84, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Strong solidarity and zero debt-ratchet panic'], cons: ['Reputation visibility breaks down at anonymous industrial scale'] },
-      { title: 'Quadratic Plurality Hybrid', welf: 88, paus: 96, ecol: 94, adap: 72, anti: 79, surv: 100, auto: 86, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Captures preference intensity across plural minorities'], cons: ['Requires strong Sybil-resistance and anti-collusion identity proofs'] },
-      { title: 'Sortition Deliberative Federation', welf: 80, paus: 96, ecol: 88, adap: 8, anti: 98, surv: 100, auto: 86, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Peak anti-capture resilience via rotating citizen assemblies'], cons: ['Slow response on high-frequency reversible local supply shifts'] },
-      { title: 'Assurance-Contract Escrow Commonwealth', welf: 90, paus: 96, ecol: 94, adap: 72, anti: 85, surv: 100, auto: 98, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Directly flips preemption into conditional cooperation with high autonomy'], cons: ['Requires observable verifiable triggers and external border treaties'] },
-      { title: 'Paused-Exploration Deliberative Commonwealth', welf: 91, paus: 96, ecol: 94, adap: 72, anti: 90, surv: 100, auto: 88, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Satisfies all four pause pillars and dual anti-capture with two-speed selectivity'], cons: ['Trades raw spot-market speed (72 vs 100) and requires external treaty shield'] }
+      { title: 'Spot Competitive Capitalism', welf: 25, paus: 10, ecol: 5, adap: 95, anti: 29, surv: 67, auto: 78, pov: 72, hung: 40, dis: 95, top5: 42, spill: 98, cap: 'no/YES', border: 'OPEN', frontier: false, pros: ['Fast local price discovery on reversible shifts', 'No central command boss over daily production'], cons: ['Preemption races punish unilateral pausing', 'Unpriced externalities and high cross-border spillover', 'Top-5% elite capture (42%) drives oligarchic regulatory capture'] },
+      { title: 'Financialized Rentier Capitalism', welf: 25, paus: 10, ecol: 5, adap: 85, anti: 34, surv: 67, auto: 82, pov: 73, hung: 40, dis: 95, top5: 42, spill: 98, cap: 'no/YES', border: 'OPEN', frontier: false, pros: ['Rapid capital mobilization inside formal legal speech rights'], cons: ['Opaque corporate hierarchy slows real local adaptability (85 vs 95)', 'High elite capture (42%) and debt-service liquidity pressure'] },
+      { title: 'Regulated Welfare Capitalism', welf: 32, paus: 25, ecol: 36, adap: 100, anti: 50, surv: 89, auto: 92, pov: 57, hung: 15, dis: 71, top5: 23, spill: 66, cap: 'no/YES', border: 'OPEN', frontier: true, pros: ['Peak local adaptability (100), strong civic autonomy (92), and progressive safety net'], cons: ['Lacks binding pause escrow for frontier races', 'Chronic oligarchic lobbying capture pressure remains'] },
+      { title: 'Central Command Planning', welf: 7, paus: 72, ecol: 10, adap: 8, anti: 28, surv: 65, auto: 5, pov: 79, hung: 52, dis: 95, top5: 17, spill: 98, cap: 'YES/no', border: 'SHIELD', frontier: false, pros: ['Can decree immediate macro freezes and strong unilateral border defense'], cons: ['Severe Hayekian output shrinkage, censored ecological leakage, central authority capture, and low autonomy'] },
+      { title: 'Feudal Tributary Hierarchy', welf: 5, paus: 25, ecol: 5, adap: 8, anti: 5, surv: 67, auto: 5, pov: 90, hung: 80, dis: 95, top5: 52, spill: 98, cap: 'YES/YES', border: 'SHIELD', frontier: false, pros: ['Low coordination overhead in static agrarian settings'], cons: ['Extreme rent extraction (52% top-5%) and failure across nearly every axis'] },
+      { title: 'Cooperative Market Socialism', welf: 32, paus: 25, ecol: 36, adap: 86, anti: 66, surv: 100, auto: 100, pov: 21, hung: 0, dis: 53, top5: 9, spill: 76, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Peak civic autonomy (100), universal survival security, and 0% hunger'], cons: ['Without cross-firm escrow gates, competing cooperatives still face preemption races'] },
+      { title: 'Ostrom Polycentric Commons', welf: 46, paus: 62, ecol: 100, adap: 24, anti: 75, surv: 76, auto: 74, pov: 58, hung: 11, dis: 72, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Maximum ecological conservation (100) and minimal external spillover (5)'], cons: ['Slower adaptability beyond bounded local basins'] },
+      { title: 'Georgist and Harberger Partial-Commons Market', welf: 91, paus: 96, ecol: 94, adap: 86, anti: 77, surv: 100, auto: 94, pov: 0, hung: 0, dis: 33, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Highest modeled output (9008), 0% poverty/hunger, fast adaptability (86), and escrow pause'], cons: ['Continuous self-assessment adds asset-tenure and specific-investment friction'] },
+      { title: 'Gift and Reciprocity Economy', welf: 33, paus: 25, ecol: 36, adap: 72, anti: 81, surv: 100, auto: 84, pov: 30, hung: 0, dis: 63, top5: 9, spill: 76, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['High local solidarity and zero debt-ratchet pressure'], cons: ['Reputation breaks down beyond face-to-face community scale'] },
+      { title: 'Cybernetic Open-Telemetry Planning', welf: 75, paus: 96, ecol: 100, adap: 8, anti: 76, surv: 100, auto: 70, pov: 36, hung: 0, dis: 56, top5: 11, spill: 5, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Open telemetry enforces hard ecological caps with minimal spillover'], cons: ['Central optimization still lags tacit local knowledge and rapid shocks'] },
+      { title: 'Sortition Deliberative Federation', welf: 80, paus: 96, ecol: 88, adap: 8, anti: 98, surv: 100, auto: 86, pov: 23, hung: 0, dis: 44, top5: 9, spill: 12, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Peak anti-capture resilience (98) via rotating random assemblies'], cons: ['Slow response on high-frequency reversible local supply shifts'] },
+      { title: 'Assurance-Contract Escrow Commonwealth', welf: 89, paus: 96, ecol: 94, adap: 72, anti: 83, surv: 100, auto: 98, pov: 0, hung: 0, dis: 23, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Peak autonomy (98) among pause-capable systems, 0% poverty/hunger, lowest disease burden (23)'], cons: ['Depends on verifiable classification/telemetry oracles and external border treaties'] },
+      { title: 'Steady-State Ecological Stewardship', welf: 78, paus: 96, ecol: 100, adap: 24, anti: 79, surv: 100, auto: 84, pov: 19, hung: 0, dis: 42, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Maximum ecological viability (100) and minimal spillover (5)'], cons: ['Strict throughput caps slow rapid crisis pivoting'] },
+      { title: 'Quadratic Plurality Hybrid', welf: 83, paus: 96, ecol: 94, adap: 48, anti: 79, surv: 100, auto: 86, pov: 0, hung: 0, dis: 28, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Captures minority preference intensity with 0% poverty/hunger'], cons: ['Requires strong Sybil-resistant identity and anti-collusion safeguards'] },
+      { title: 'Guild and Craft Federation', welf: 82, paus: 96, ecol: 88, adap: 48, anti: 71, surv: 100, auto: 86, pov: 19, hung: 0, dis: 37, top5: 9, spill: 12, cap: 'no/no', border: 'OPEN', frontier: false, pros: ['Protects craft quality, solidarity buffers, and 0% hunger'], cons: ['Risk of insider gatekeeping without sunset clauses'] },
+      { title: 'State-Directed Developmental Hybrid', welf: 15, paus: 72, ecol: 10, adap: 57, anti: 18, surv: 65, auto: 18, pov: 72, hung: 30, dis: 95, top5: 25, spill: 98, cap: 'YES/YES', border: 'SHIELD', frontier: false, pros: ['Strong unilateral macro steering, faster than Soviet command (57 vs 8), and strong border shield'], cons: ['Low civic autonomy (18), high central capture risk, and upward reporting leakage'] },
+      { title: 'Paused-Exploration Deliberative Commonwealth', welf: 91, paus: 96, ecol: 94, adap: 72, anti: 89, surv: 100, auto: 88, pov: 0, hung: 0, dis: 23, top5: 9, spill: 5, cap: 'no/no', border: 'OPEN', frontier: true, pros: ['Balances all four pause pillars, 0% poverty/hunger, lowest disease burden (23), low elite capture (9%)'], cons: ['Trades raw local market speed (72 vs 100), depends on oracle/classification juries, and requires reciprocal border treaties'] }
     ];
 
     let selectedIndex = ARCHETYPES.length - 1;
-
     function bar(val, color) {
       return `<div>${val}</div><div class="bar-track"><div class="bar-fill" style="width:${val}%;background:${color};"></div></div>`;
     }
@@ -277,10 +213,7 @@
       ARCHETYPES.forEach((a, idx) => {
         const tr = document.createElement('tr');
         if (idx === selectedIndex) tr.className = 'selected';
-        tr.addEventListener('click', () => {
-          selectedIndex = idx;
-          renderArchetypes();
-        });
+        tr.addEventListener('click', () => { selectedIndex = idx; renderArchetypes(); });
         tr.innerHTML = `
           <td><strong>${a.title}</strong></td>
           <td class="bar-cell">${bar(a.welf, '#2563eb')}</td>
@@ -290,6 +223,9 @@
           <td class="bar-cell">${bar(a.anti, '#059669')}</td>
           <td class="bar-cell">${bar(a.surv, '#7c3aed')}</td>
           <td class="bar-cell">${bar(a.auto, '#18181b')}</td>
+          <td>${a.pov}%</td>
+          <td>${a.top5}%</td>
+          <td>${a.spill}</td>
           <td><span class="badge ${a.cap.includes('YES') ? 'badge-warn' : ''}">${a.cap}</span></td>
           <td><span class="badge">${a.border}</span></td>
           <td><span class="badge ${a.frontier ? 'badge-frontier' : ''}">${a.frontier ? 'FRONTIER' : 'dominated'}</span></td>
@@ -297,19 +233,20 @@
         tbody.appendChild(tr);
       });
 
-      const current = ARCHETYPES[selectedIndex];
+      const cur = ARCHETYPES[selectedIndex];
       document.getElementById('archetype-detail').innerHTML = `
         <div class="stat">
           <div class="stat-label">Selected Societal Model</div>
-          <div class="stat-value">${current.title}</div>
+          <div class="stat-value">${cur.title}</div>
+          <div style="margin-top:6px;font-size:13px;color:#52525b;">Human Outcomes: Poverty ${cur.pov}% · Hunger ${cur.hung}% · Disease ${cur.dis} · Top-5% Share ${cur.top5}% · Spillover ${cur.spill}</div>
           <div style="margin-top:8px;font-size:13px;color:#52525b;">Structural Pros</div>
-          <ul>${current.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+          <ul>${cur.pros.map(x => `<li>${x}</li>`).join('')}</ul>
         </div>
         <div class="stat">
-          <div class="stat-label">Structural Trade-Offs and Failure Modes</div>
-          <div class="stat-value" style="font-size:15px;">Capture: ${current.cap} · Border: ${current.border}</div>
+          <div class="stat-label">Trade-Offs and Failure Modes</div>
+          <div class="stat-value" style="font-size:15px;">Capture: ${cur.cap} · Border: ${cur.border}</div>
           <div style="margin-top:8px;font-size:13px;color:#52525b;">Structural Cons</div>
-          <ul>${current.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+          <ul>${cur.cons.map(x => `<li>${x}</li>`).join('')}</ul>
         </div>
       `;
     }

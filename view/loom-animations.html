@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loom Theory: Deterministic Societal Animations</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-alt: #27272a;
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --emerald: #10b981;
+      --blue: #3b82f6;
+      --violet: #8b5cf6;
+      --rose: #f43f5e;
+      --zinc: #52525b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .plate {
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 20px;
+    }
+    .plate-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .plate h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: none;
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active { background: var(--blue); color: #ffffff; }
+    button.danger { background: var(--rose); color: #ffffff; }
+    button.good { background: var(--emerald); color: #09090b; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #09090b;
+      border-radius: 4px;
+    }
+    .caption {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Loom Theory Animations</h1>
+    <p class="subtitle">Deterministic Dark Instrument visualizations of Weeds-vs-Survey preemption, 8-society border rings, and societal inflection-point transitions</p>
+  </header>
+
+  <main>
+    <!-- Animation 1: Weeds-vs-Survey Race vs Coordinated Pause -->
+    <section class="plate">
+      <div class="plate-head">
+        <h2>1. Hacking Through the Weeds vs. Four-Pillar Coordinated Pause</h2>
+        <div class="btn-row">
+          <button id="btn-weeds-race" class="danger">Unthrottled Preemption (Hack)</button>
+          <button id="btn-weeds-pause" class="good">Four-Pillar Pause Gate (Survey)</button>
+          <button id="btn-weeds-reset">Reset</button>
+        </div>
+      </div>
+      <canvas id="canvas-weeds" width="1140" height="360"></canvas>
+      <p class="caption" id="caption-weeds">
+        Mode: Unthrottled Preemption. Every agent rushes blindly into the nearby suboptimal local basin (value 70) to avoid losing first-mover share, draining shared ecological stock below the viability floor.
+      </p>
+    </section>
+
+    <!-- Animation 2: 8-Society Border Ring Propagation -->
+    <section class="plate">
+      <div class="plate-head">
+        <h2>2. Neighboring Societies Border Ring (4 Pausing vs. 4 Racing)</h2>
+        <div class="btn-row">
+          <button id="btn-ring-open" class="danger">Unshielded Borders (0/8 Survival)</button>
+          <button id="btn-ring-club" class="good">Reciprocal Treaty Club (8/8 Mutual Pause)</button>
+          <button id="btn-ring-step">Step Round</button>
+        </div>
+      </div>
+      <canvas id="canvas-ring" width="1140" height="340"></canvas>
+      <p class="caption" id="caption-ring">
+        Unshielded borders allow aggressive racing neighbors to extract cross-border spillover, converting every pausing society into defensive racing within 3 rounds.
+      </p>
+    </section>
+
+    <!-- Animation 3: Societal Inflection-Point State Machine -->
+    <section class="plate">
+      <div class="plate-head">
+        <h2>3. Societal Inflection Points and Regime Transitions</h2>
+        <div class="btn-row">
+          <button data-shock="wealth_concentration">Wealth Concentration</button>
+          <button data-shock="debt_liquidity_crunch">Debt Crunch</button>
+          <button data-shock="hayekian_info_shortage">Hayekian Shortage</button>
+          <button data-shock="capture_erosion" class="danger">Capture Erosion</button>
+          <button data-shock="democratic_reform_wave" class="good">Democratic Reform</button>
+          <button data-shock="external_rival_race" class="danger">External Rival</button>
+          <button id="btn-trans-reset">Reset to Spot Capitalism</button>
+        </div>
+      </div>
+      <canvas id="canvas-trans" width="1140" height="360"></canvas>
+      <p class="caption" id="caption-trans">
+        Current Regime: Spot Competitive Capitalism. Trigger shocks above to watch deterministic inflection transitions across the formal societal state graph.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ANIMATION 1: WEEDS-VS-SURVEY RACE VS COORDINATED PAUSE (Deterministic)
+    // =========================================================================
+    const weedsCanvas = document.getElementById('canvas-weeds');
+    const wCtx = weedsCanvas.getContext('2d');
+    let weedsMode = 'race';
+    let weedsTick = 0;
+
+    function resetWeeds(mode) {
+      weedsMode = mode;
+      weedsTick = 0;
+      document.getElementById('caption-weeds').textContent =
+        mode === 'race'
+          ? 'Mode: Unthrottled Preemption. Every agent rushes blindly into the nearby suboptimal local basin (value 70), draining shared ecological stock below viability and locking out the superior global basin (150).'
+          : 'Mode: Four-Pillar Pause Gate (Floor + Escrow + Externality Closure + Sunset). All agents pause safely during survey steps 0..94, map the hidden global basin (value 150), and reach it cleanly with intact substrate.';
+    }
+
+    document.getElementById('btn-weeds-race').onclick = () => resetWeeds('race');
+    document.getElementById('btn-weeds-pause').onclick = () => resetWeeds('pause');
+    document.getElementById('btn-weeds-reset').onclick = () => resetWeeds(weedsMode);
+
+    function drawWeeds() {
+      const W = weedsCanvas.width;
+      const H = weedsCanvas.height;
+      wCtx.fillStyle = '#09090b';
+      wCtx.fillRect(0, 0, W, H);
+
+      // Draw deterministic weed grid in middle terrain
+      wCtx.fillStyle = '#18181b';
+      wCtx.fillRect(210, 44, 560, 272);
+      wCtx.strokeStyle = '#27272a';
+      wCtx.lineWidth = 1;
+      for (let x = 230; x <= 750; x += 28) {
+        for (let y = 64; y <= 296; y += 28) {
+          wCtx.beginPath();
+          wCtx.moveTo(x - 5, y + 6);
+          wCtx.lineTo(x + 5, y - 6);
+          wCtx.stroke();
+        }
+      }
+
+      // Start region
+      wCtx.fillStyle = '#1e293b';
+      wCtx.fillRect(36, 90, 140, 180);
+      wCtx.fillStyle = '#93c5fd';
+      wCtx.font = '600 13px sans-serif';
+      wCtx.fillText('START', 84, 114);
+
+      // Suboptimal Local Basin (top-right, close trap)
+      wCtx.fillStyle = '#3f1d2b';
+      wCtx.fillRect(820, 44, 280, 116);
+      wCtx.fillStyle = '#fda4af';
+      wCtx.fillText('LOCAL BASIN TRAP (Value 70)', 844, 72);
+      wCtx.fillStyle = '#a1a1aa';
+      wCtx.font = '12px sans-serif';
+      wCtx.fillText('Switching barrier K = 110 locks society here', 844, 96);
+
+      // Superior Global Basin (bottom-right, discovered via survey)
+      wCtx.fillStyle = '#064e3b';
+      wCtx.fillRect(820, 200, 280, 116);
+      wCtx.fillStyle = '#6ee7b7';
+      wCtx.font = '600 13px sans-serif';
+      wCtx.fillText('GLOBAL BASIN (Value 150)', 844, 228);
+      wCtx.fillStyle = '#a1a1aa';
+      wCtx.font = '12px sans-serif';
+      wCtx.fillText('Survey cost 20 -> Net gain +60 vs local', 844, 252);
+
+      // Survey radar sweep in pause mode
+      const cycle = weedsTick % 260;
+      if (weedsMode === 'pause' && cycle < 95) {
+        const sweepX = 210 + (cycle / 95) * 560;
+        wCtx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+        wCtx.fillRect(210, 44, sweepX - 210, 272);
+        wCtx.strokeStyle = '#3b82f6';
+        wCtx.lineWidth = 2;
+        wCtx.beginPath();
+        wCtx.moveTo(sweepX, 44);
+        wCtx.lineTo(sweepX, 316);
+        wCtx.stroke();
+        wCtx.fillStyle = '#93c5fd';
+        wCtx.font = '600 12px sans-serif';
+        wCtx.fillText('DELIBERATIVE SURVEY WINDOW (Escrow Active, Floor Solvent)', 226, 36);
+      }
+
+      // Draw 18 deterministic agents
+      let substrate = 240;
+      for (let i = 0; i < 18; i++) {
+        const row = i % 6;
+        const col = Math.floor(i / 6);
+        const startX = 62 + col * 34;
+        const startY = 128 + row * 24;
+        let x = startX;
+        let y = startY;
+        let color = '#3b82f6';
+
+        if (weedsMode === 'race') {
+          const progress = Math.min(1, cycle / 120);
+          x = startX + (860 + col * 24 - startX) * progress;
+          y = startY + (110 + row * 7 - startY) * progress;
+          color = '#f43f5e';
+          substrate = Math.max(20, Math.floor(240 - progress * 210));
+        } else {
+          if (cycle < 95) {
+            color = '#8b5cf6'; // paused & surveying
+          } else {
+            const progress = Math.min(1, (cycle - 95) / 115);
+            x = startX + (860 + col * 24 - startX) * progress;
+            y = startY + (262 + row * 7 - startY) * progress;
+            color = '#10b981';
+          }
+        }
+
+        wCtx.fillStyle = color;
+        wCtx.beginPath();
+        wCtx.arc(x, y, 6, 0, Math.PI * 2);
+        wCtx.fill();
+      }
+
+      // Shared Ecological Substrate Stock Bar
+      wCtx.fillStyle = '#27272a';
+      wCtx.fillRect(36, 330, 734, 16);
+      const stockW = Math.floor((substrate / 240) * 734);
+      wCtx.fillStyle = substrate < 100 ? '#f43f5e' : '#10b981';
+      wCtx.fillRect(36, 330, stockW, 16);
+      // Viability floor marker at 100/240
+      const floorX = 36 + Math.floor((100 / 240) * 734);
+      wCtx.strokeStyle = '#fafafa';
+      wCtx.lineWidth = 2;
+      wCtx.beginPath();
+      wCtx.moveTo(floorX, 326);
+      wCtx.lineTo(floorX, 350);
+      wCtx.stroke();
+      wCtx.fillStyle = '#fafafa';
+      wCtx.font = '12px sans-serif';
+      wCtx.fillText(`Substrate Stock: ${substrate} / 240 (Viability Floor = 100)`, 790, 343);
+
+      weedsTick += 1;
+    }
+
+    // =========================================================================
+    // ANIMATION 2: 8-SOCIETY BORDER RING PROPAGATION (Exact Discrete Mirror)
+    // =========================================================================
+    const ringCanvas = document.getElementById('canvas-ring');
+    const rCtx = ringCanvas.getContext('2d');
+    let ringMode = 'open';
+    let ringState = ['P', 'P', 'P', 'P', 'R', 'R', 'R', 'R'];
+    let ringRound = 0;
+    let ringFrame = 0;
+
+    function resetRing(mode) {
+      ringMode = mode;
+      ringState = ['P', 'P', 'P', 'P', 'R', 'R', 'R', 'R'];
+      ringRound = 0;
+      document.getElementById('caption-ring').textContent =
+        mode === 'open'
+          ? 'Unshielded borders (shield = 0): racing neighbors extract spillover across the border, converting all 4 pausing societies into racing (0/8 pausing).'
+          : 'Reciprocal Treaty Club (shield = 15/member, cost = 8/member): raiding becomes unprofitable and superior map payoff draws neighbors into mutual pause (8/8 pausing).';
+    }
+
+    function stepRing() {
+      const shieldPerMember = ringMode === 'open' ? 0 : 15;
+      const costPerMember = ringMode === 'open' ? 0 : 8;
+      const raid = 35, spill = 20, mapVal = 100, raceVal = 65;
+      const treatyMembers = ringState.filter(s => s === 'P').length;
+      const effShield = treatyMembers * shieldPerMember;
+      const next = [...ringState];
+      for (let i = 0; i < 8; i++) {
+        const left = ringState[(i + 7) % 8];
+        const right = ringState[(i + 1) % 8];
+        const adjR = (left === 'R' ? 1 : 0) + (right === 'R' ? 1 : 0);
+        const adjP = 2 - adjR;
+        if (ringState[i] === 'P') {
+          const drain = Math.max(0, adjR * (raid + spill) - effShield);
+          if (mapVal - drain - costPerMember < raceVal) next[i] = 'R';
+        } else {
+          const projShield = (treatyMembers + 1) * shieldPerMember;
+          const projDrain = Math.max(0, adjR * (raid + spill) - projShield);
+          if (adjP >= 1 && raid <= effShield && mapVal - projDrain - costPerMember > raceVal) {
+            next[i] = 'P';
+          }
+        }
+      }
+      ringState = next;
+      ringRound += 1;
+    }
+
+    document.getElementById('btn-ring-open').onclick = () => resetRing('open');
+    document.getElementById('btn-ring-club').onclick = () => resetRing('club');
+    document.getElementById('btn-ring-step').onclick = () => stepRing();
+
+    function drawRing() {
+      const W = ringCanvas.width;
+      const H = ringCanvas.height;
+      rCtx.fillStyle = '#09090b';
+      rCtx.fillRect(0, 0, W, H);
+
+      if (ringFrame > 0 && ringFrame % 90 === 0) {
+        if (ringRound >= 6) resetRing(ringMode);
+        else stepRing();
+      }
+      ringFrame += 1;
+
+      const cx = 360, cy = 170, R = 118;
+      const coords = [];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI * 2) / 8 - Math.PI / 2;
+        coords.push({ x: cx + Math.cos(ang) * R, y: cy + Math.sin(ang) * R });
+      }
+
+      // Draw border links
+      for (let i = 0; i < 8; i++) {
+        const a = coords[i];
+        const b = coords[(i + 1) % 8];
+        const boundary = ringState[i] !== ringState[(i + 1) % 8];
+        rCtx.strokeStyle = boundary ? (ringMode === 'open' ? '#f43f5e' : '#3b82f6') : '#27272a';
+        rCtx.lineWidth = boundary ? 3 : 2;
+        rCtx.beginPath();
+        rCtx.moveTo(a.x, a.y);
+        rCtx.lineTo(b.x, b.y);
+        rCtx.stroke();
+      }
+
+      // Draw 8 society nodes
+      for (let i = 0; i < 8; i++) {
+        const { x, y } = coords[i];
+        const isP = ringState[i] === 'P';
+        rCtx.fillStyle = isP ? '#10b981' : '#f43f5e';
+        rCtx.beginPath();
+        rCtx.arc(x, y, 22, 0, Math.PI * 2);
+        rCtx.fill();
+        rCtx.fillStyle = '#09090b';
+        rCtx.font = '700 13px sans-serif';
+        rCtx.textAlign = 'center';
+        rCtx.fillText(isP ? 'P' : 'R', x, y + 5);
+      }
+      rCtx.textAlign = 'left';
+
+      // Right-hand exact telemetry panel
+      const pCount = ringState.filter(s => s === 'P').length;
+      const rCount = 8 - pCount;
+      rCtx.fillStyle = '#18181b';
+      rCtx.fillRect(600, 44, 500, 250);
+      rCtx.fillStyle = '#fafafa';
+      rCtx.font = '600 16px sans-serif';
+      rCtx.fillText(`Round ${ringRound} of 6`, 630, 82);
+      rCtx.fillStyle = '#10b981';
+      rCtx.font = '600 22px sans-serif';
+      rCtx.fillText(`Pausing Societies: ${pCount} / 8`, 630, 128);
+      rCtx.fillStyle = '#f43f5e';
+      rCtx.fillText(`Racing Societies:  ${rCount} / 8`, 630, 166);
+      rCtx.fillStyle = '#a1a1aa';
+      rCtx.font = '13px sans-serif';
+      rCtx.fillText(
+        ringMode === 'open'
+          ? 'Border Shield: 0 (Unshielded spillover drains pausing neighbors)'
+          : `Treaty Club Shield: ${pCount * 15} (Cost: 8/member; blocks raid gain 35)`,
+        630,
+        214
+      );
+      rCtx.fillText('Auto-advances every 1.5s or click Step Round', 630, 246);
+    }
+
+    // =========================================================================
+    // ANIMATION 3: SOCIETAL INFLECTION-POINT TRANSITION GRAPH
+    // =========================================================================
+    const transCanvas = document.getElementById('canvas-trans');
+    const tCtx = transCanvas.getContext('2d');
+    const NODES = {
+      'spot-competitive-capitalism': { label: 'Spot Capitalism', x: 140, y: 90, color: '#f43f5e' },
+      'financialized-rentier-capitalism': { label: 'Financialized Rentier', x: 140, y: 270, color: '#f43f5e' },
+      'regulated-social-democracy': { label: 'Regulated Welfare', x: 430, y: 120, color: '#3b82f6' },
+      'central-command-planning': { label: 'Central Command', x: 430, y: 290, color: '#8b5cf6' },
+      'state-directed-developmental-hybrid': { label: 'Developmental Hybrid', x: 690, y: 270, color: '#8b5cf6' },
+      'georgist-harberger-market': { label: 'Georgist / Harberger', x: 690, y: 110, color: '#10b981' },
+      'paused-exploration-commonwealth': { label: 'Paused Commonwealth', x: 970, y: 175, color: '#10b981' }
+    };
+    const EDGES = [
+      ['spot-competitive-capitalism', 'financialized-rentier-capitalism', 'wealth_concentration'],
+      ['spot-competitive-capitalism', 'regulated-social-democracy', 'democratic_reform_wave'],
+      ['spot-competitive-capitalism', 'state-directed-developmental-hybrid', 'external_rival_race'],
+      ['financialized-rentier-capitalism', 'regulated-social-democracy', 'democratic_reform_wave'],
+      ['financialized-rentier-capitalism', 'state-directed-developmental-hybrid', 'debt_liquidity_crunch'],
+      ['regulated-social-democracy', 'financialized-rentier-capitalism', 'capture_erosion'],
+      ['regulated-social-democracy', 'georgist-harberger-market', 'democratic_reform_wave'],
+      ['georgist-harberger-market', 'paused-exploration-commonwealth', 'democratic_reform_wave'],
+      ['central-command-planning', 'state-directed-developmental-hybrid', 'hayekian_info_shortage'],
+      ['central-command-planning', 'financialized-rentier-capitalism', 'debt_liquidity_crunch'],
+      ['state-directed-developmental-hybrid', 'regulated-social-democracy', 'democratic_reform_wave'],
+      ['state-directed-developmental-hybrid', 'central-command-planning', 'external_rival_race'],
+      ['paused-exploration-commonwealth', 'regulated-social-democracy', 'capture_erosion'],
+      ['paused-exploration-commonwealth', 'state-directed-developmental-hybrid', 'external_rival_race']
+    ];
+
+    let currentNode = 'spot-competitive-capitalism';
+    let lastEdge = null;
+    let pulseTick = 0;
+
+    function fireShock(shock) {
+      const match = EDGES.find(e => e[0] === currentNode && e[2] === shock);
+      if (match) {
+        lastEdge = match;
+        currentNode = match[1];
+        document.getElementById('caption-trans').textContent =
+          `Shock "${shock}" crossed inflection threshold: ${NODES[match[0]].label} -> ${NODES[match[1]].label}.`;
+      } else {
+        document.getElementById('caption-trans').textContent =
+          `Regime "${NODES[currentNode].label}" absorbed shock "${shock}" inside its modeled basin (no transition triggered).`;
+      }
+    }
+
+    document.querySelectorAll('button[data-shock]').forEach(btn => {
+      btn.onclick = () => fireShock(btn.getAttribute('data-shock'));
+    });
+    document.getElementById('btn-trans-reset').onclick = () => {
+      currentNode = 'spot-competitive-capitalism';
+      lastEdge = null;
+      document.getElementById('caption-trans').textContent =
+        'Reset to Spot Competitive Capitalism. Trigger shocks above to inspect deterministic regime transitions.';
+    };
+
+    function drawTrans() {
+      const W = transCanvas.width;
+      const H = transCanvas.height;
+      tCtx.fillStyle = '#09090b';
+      tCtx.fillRect(0, 0, W, H);
+
+      for (const [from, to] of EDGES) {
+        const a = NODES[from], b = NODES[to];
+        const active = lastEdge && lastEdge[0] === from && lastEdge[1] === to;
+        tCtx.strokeStyle = active ? '#3b82f6' : '#27272a';
+        tCtx.lineWidth = active ? 3 : 1.5;
+        tCtx.beginPath();
+        tCtx.moveTo(a.x, a.y);
+        tCtx.lineTo(b.x, b.y);
+        tCtx.stroke();
+      }
+
+      for (const [id, n] of Object.entries(NODES)) {
+        const isCurrent = id === currentNode;
+        if (isCurrent) {
+          const r = 34 + Math.sin(pulseTick / 10) * 4;
+          tCtx.strokeStyle = n.color;
+          tCtx.lineWidth = 2;
+          tCtx.beginPath();
+          tCtx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          tCtx.stroke();
+        }
+        tCtx.fillStyle = isCurrent ? n.color : '#18181b';
+        tCtx.strokeStyle = n.color;
+        tCtx.lineWidth = 2;
+        tCtx.beginPath();
+        tCtx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+        tCtx.fill();
+        tCtx.stroke();
+
+        tCtx.fillStyle = '#fafafa';
+        tCtx.font = isCurrent ? '700 13px sans-serif' : '500 12px sans-serif';
+        tCtx.textAlign = 'center';
+        tCtx.fillText(n.label, n.x, n.y + 42);
+      }
+      tCtx.textAlign = 'left';
+      pulseTick += 1;
+    }
+
+    function loop() {
+      drawWeeds();
+      drawRing();
+      drawTrans();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

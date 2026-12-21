@@ -10,7 +10,7 @@ A physics testbed asks whether a fixed rule produces a phenomenon. Nobody gets
 to choose the answer.
 
 This package is different and the difference is dangerous. The incentives are an
-INPUT. Almost any institutional behaviour can be produced by choosing the
+INPUT. Almost any institutional behavior can be produced by choosing the
 preference weights that produce it, and then reported as a finding. That is
 circular, it is easy, and it is the failure mode to guard against above all
 others.
@@ -20,7 +20,7 @@ So the standing question for every experiment here is:
 > **Could this have come out otherwise, given what I put in?**
 
 If setting a weight makes an agent stall and the result is that the agent
-stalls, nothing was learned. The experiment is L0 and is relabelled or deleted.
+stalls, nothing was learned. The experiment is L0 and is relabeled or deleted.
 
 ## The depth rubric
 
@@ -31,12 +31,18 @@ stalls, nothing was learned. The experiment is L0 and is relabelled or deleted.
 | `L2` | mechanism. A documented institutional mechanism follows from the kernel plus stated preferences, without being scripted. |
 | `L3` | emergent and novel. A measured consequence that could have come out otherwise, with a control that could have failed. |
 
-Most results here are L1 or L2, and that is fine as long as they are labelled.
+Most comparative societal tables here (`societal-evaluator.ts`, `human-outcomes.ts`,
+`scale-and-neighbors.ts`) are parameterized comparative scenario rubrics (`L1/L2`
+stylized models driven by explicit axis-to-parameter assumptions, distinct from
+emergent `L3` derivations or empirical measurements), while the Lean `4.35.0` suite
+under `code/proof/Loom/` provides exact-integer specification checks and boundary
+inequalities inside the discrete formal models. Always read the grade and parameter
+disclosure first.
 
-L3 is mostly reachable on **compression** questions. Whether collapsing a level
+L3 is mostly reachable on **compression** questions (`test/run.ts`). Whether collapsing a level
 reproduces expanding it is a property of the kernel, not of whoever chose the
 weights, so it can come out either way and the answer is not up to us. That is
-why the compression arena carries the weight of the programme.
+why the compression arena carries the weight of the holon testbed program.
 
 ## The rules
 
@@ -83,7 +89,7 @@ why the compression arena carries the weight of the programme.
 
 One file under `test/experiment/<category>/` that calls `experiment` and returns
 a `Verdict`. Add its side-effect import to `test/experiment/all.ts`, add its row
-to `test/registry.csv`, and regenerate with `npx tsx test/catalog.ts`.
+to `test/registry.csv`, and regenerate with `pnpm catalog`.
 
 Arena codes are in `test/codes.csv`. A code is `E-<arena>-<4 digits>` and the
 next number in an arena is that arena's own maximum plus one.

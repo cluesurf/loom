@@ -5,7 +5,7 @@ import Statements
 /-!
 # Loom: Committed Kernel Axiom Audit (`Axioms.lean`)
 
-Prints `#print axioms` for every single one of the 20 public headline theorems
+Prints `#print axioms` for every single one of the 26 public headline theorems
 in `Loom.*` plus `manifest_total_count`, and executes a fail-closed `MetaM`
 kernel check asserting that every headline theorem depends strictly on a subset
 of `{propext, Quot.sound}` (zero `Classical.choice`, zero `sorryAx`,
@@ -52,6 +52,10 @@ set_option autoImplicit false
 #print axioms Loom.inter_society_asymmetric_interaction_equilibrium
 #print axioms Loom.multi_scale_blast_radius_vs_mobilization_tradeoff
 
+-- Loom.Transitions (2)
+#print axioms Loom.inflection_point_triggers_regime_transition
+#print axioms Loom.reform_transition_requires_bridge_viability
+
 -- Manifest (1)
 #print axioms manifest_total_count
 
@@ -83,6 +87,8 @@ open Lean in
     `Loom.decentralized_sybil_and_plutocracy_capture_wall,
     `Loom.inter_society_asymmetric_interaction_equilibrium,
     `Loom.multi_scale_blast_radius_vs_mobilization_tradeoff,
+    `Loom.inflection_point_triggers_regime_transition,
+    `Loom.reform_transition_requires_bridge_viability,
     `manifest_total_count
   ]
   for decl in targets do

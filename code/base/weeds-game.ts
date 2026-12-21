@@ -1,9 +1,13 @@
 /**
  * Exact-Integer Multi-Agent Weeds-vs-Survey Dynamic Simulator.
  *
- * Strictly discrete, zero floating-point rounding, zero Math.random(), zero silent clamps.
- * Directly mirrors `Loom.PreemptionDilemma`, `Loom.SurvivalAndExternalities`, and
- * `Loom.OptionValueAndLockIn`.
+ * Strictly discrete, zero Math.random(), explicit domain validation.
+ * Directly mirrors `Loom.PreemptionDilemma`, `Loom.SurvivalAndExternalities`,
+ * `Loom.OptionValueAndLockIn`, and `Loom.PauseMechanisms`.
+ *
+ * Note: `computeWeedsFocalPayoff` matches `Loom.PauseMechanisms.governedPayoff`
+ * identically (escrow forfeiture only, while symmetric externality accounting stays
+ * cleanly decoupled in `computeScaledExternalityNet`).
  */
 
 export type WeedsAction = 'pause' | 'hack'
@@ -45,6 +49,7 @@ export interface WeedsRoundSnapshot {
   readonly hackerCount: number
   readonly pauserCount: number
   readonly insolventCount: number
+  readonly converged: boolean
   readonly substrateStock: number
   readonly substrateViable: boolean
   readonly lockedIntoLocalBasin: boolean
@@ -54,21 +59,35 @@ export interface WeedsRoundSnapshot {
 }
 
 export interface WeedsSimulationResult {
+  /** Independent dynamic trace starting from cooperative `all-pause` fixed point. */
   readonly allPauseEquilibrium: boolean
+  /** Independent dynamic trace starting from incumbent `all-hack` fixed point. */
   readonly allHackEquilibrium: boolean
+  /** True when both `all-pause` and `all-hack` are fixed points (Stag Hunt coordination trap). */
+  readonly stagHuntCoexistence: boolean
+  /** True when `all-hack` holds from both initializations (strict dominance of `hack`). */
   readonly hackStrictlyDominates: boolean
+  /** True when `all-pause` holds from both initializations (strict dominance of `pause`). */
+  readonly pauseStrictlyDominates: boolean
   readonly totalAggregatePayoff: number
   readonly finalSubstrateStock: number
   readonly substrateBreached: boolean
   readonly lockedIntoLocalBasin: boolean
   readonly bankruptAgentCount: number
-  readonly realOptionValuePreserved: number
+  readonly deterministicSurveyGainPreserved: number
   readonly rounds: readonly WeedsRoundSnapshot[]
 }
 
 function assertSafeInteger(value: number, label: string): void {
   if (!Number.isSafeInteger(value)) {
     throw new Error(`OUT_OF_DOMAIN: ${label} must be a safe integer (received ${value})`)
+  }
+}
+
+function assertNonNegativeSafeInteger(value: number, label: string): void {
+  assertSafeInteger(value, label)
+  if (value < 0) {
+    throw new Error(`OUT_OF_DOMAIN: ${label} must be >= 0 (received ${value})`)
   }
 }
 
@@ -89,19 +108,19 @@ export function validateWeedsParameters(parameters: WeedsWorldParameters): void 
   assertSafeInteger(parameters.coordinatedMapValue, 'coordinatedMapValue')
   assertSafeInteger(parameters.racePayoff, 'racePayoff')
   assertSafeInteger(parameters.displacedPausePayoff, 'displacedPausePayoff')
-  assertSafeInteger(parameters.fixedCostPerRound, 'fixedCostPerRound')
-  assertSafeInteger(parameters.deliberationRounds, 'deliberationRounds')
-  assertSafeInteger(parameters.subsistenceFloorTotal, 'subsistenceFloorTotal')
-  assertSafeInteger(parameters.escrowBond, 'escrowBond')
+  assertNonNegativeSafeInteger(parameters.fixedCostPerRound, 'fixedCostPerRound')
+  assertNonNegativeSafeInteger(parameters.deliberationRounds, 'deliberationRounds')
+  assertNonNegativeSafeInteger(parameters.subsistenceFloorTotal, 'subsistenceFloorTotal')
+  assertNonNegativeSafeInteger(parameters.escrowBond, 'escrowBond')
   assertSafeInteger(parameters.privateHackGain, 'privateHackGain')
-  assertSafeInteger(parameters.externalityDamagePerHack, 'externalityDamagePerHack')
-  assertSafeInteger(parameters.pigouvianFee, 'pigouvianFee')
-  assertSafeInteger(parameters.initialSubstrateStock, 'initialSubstrateStock')
-  assertSafeInteger(parameters.minimumViableStock, 'minimumViableStock')
+  assertNonNegativeSafeInteger(parameters.externalityDamagePerHack, 'externalityDamagePerHack')
+  assertNonNegativeSafeInteger(parameters.pigouvianFee, 'pigouvianFee')
+  assertNonNegativeSafeInteger(parameters.initialSubstrateStock, 'initialSubstrateStock')
+  assertNonNegativeSafeInteger(parameters.minimumViableStock, 'minimumViableStock')
   assertSafeInteger(parameters.localBasinValue, 'localBasinValue')
   assertSafeInteger(parameters.globalOptimumValue, 'globalOptimumValue')
-  assertSafeInteger(parameters.surveyCost, 'surveyCost')
-  assertSafeInteger(parameters.switchingCost, 'switchingCost')
+  assertNonNegativeSafeInteger(parameters.surveyCost, 'surveyCost')
+  assertNonNegativeSafeInteger(parameters.switchingCost, 'switchingCost')
   assertSafeInteger(parameters.simulationRounds, 'simulationRounds')
   if (parameters.simulationRounds < 1) {
     throw new Error('OUT_OF_DOMAIN: simulationRounds must be >= 1')
@@ -110,7 +129,7 @@ export function validateWeedsParameters(parameters: WeedsWorldParameters): void 
 
 /**
  * Exact integer focal payoff matching `Loom.PreemptionDilemma.weedsPayoff` and
- * `Loom.PauseMechanisms.governedPayoff`.
+ * `Loom.PauseMechanisms.governedPayoff` identically (escrow bond forfeiture only).
  */
 export function computeWeedsFocalPayoff(
   parameters: WeedsWorldParameters,
@@ -124,7 +143,7 @@ export function computeWeedsFocalPayoff(
   }
   const basePayoff =
     otherHackers === 0 ? parameters.firstMoverPrize : parameters.racePayoff
-  return basePayoff - parameters.escrowBond - parameters.pigouvianFee
+  return basePayoff - parameters.escrowBond
 }
 
 /**
@@ -140,22 +159,27 @@ export function computeScaledExternalityNet(parameters: WeedsWorldParameters): n
 }
 
 /**
- * Analytical closed-form equilibrium classifier (Method 1 for dual-method cross-check).
+ * Analytical closed-form equilibrium classifier (Method 1 for independent dual-method cross-check).
  */
 export function analyzeWeedsEquilibriumClosedForm(parameters: WeedsWorldParameters): {
   readonly allPauseViableForAll: boolean
   readonly allPauseStrictEquilibrium: boolean
   readonly allHackStrictEquilibrium: boolean
+  readonly stagHuntCoexistence: boolean
   readonly hackStrictlyDominatesPause: boolean
+  readonly pauseStrictlyDominatesHack: boolean
   readonly externalityInternallyClosed: boolean
   readonly lockInTrapExists: boolean
-  readonly positiveRealOptionValue: number
+  readonly deterministicSurveyGain: number
 } {
   validateWeedsParameters(parameters)
 
   const requiredBuffer = parameters.deliberationRounds * parameters.fixedCostPerRound
   const allPauseViableForAll = parameters.initialBuffers.every(
     (buffer) => buffer + parameters.subsistenceFloorTotal >= requiredBuffer,
+  )
+  const allAgentsInsolvent = parameters.initialBuffers.every(
+    (buffer) => buffer + parameters.subsistenceFloorTotal < requiredBuffer,
   )
 
   const pauseAgainstZeroHackers = computeWeedsFocalPayoff(parameters, 'pause', 0)
@@ -173,115 +197,178 @@ export function analyzeWeedsEquilibriumClosedForm(parameters: WeedsWorldParamete
 
   const allPauseStrictEquilibrium =
     allPauseViableForAll && pauseAgainstZeroHackers > hackAgainstZeroHackers
-  const allHackStrictEquilibrium = hackAgainstRivals > pauseAgainstRivals
+  const allHackStrictEquilibrium =
+    allAgentsInsolvent || hackAgainstRivals > pauseAgainstRivals
+  const stagHuntCoexistence = allPauseStrictEquilibrium && allHackStrictEquilibrium
   const hackStrictlyDominatesPause =
-    hackAgainstZeroHackers > pauseAgainstZeroHackers &&
-    hackAgainstRivals > pauseAgainstRivals
+    allAgentsInsolvent ||
+    (hackAgainstZeroHackers > pauseAgainstZeroHackers &&
+      hackAgainstRivals > pauseAgainstRivals)
+  const pauseStrictlyDominatesHack =
+    allPauseViableForAll &&
+    pauseAgainstZeroHackers > hackAgainstZeroHackers &&
+    pauseAgainstRivals > hackAgainstRivals
 
   const externalityInternallyClosed = computeScaledExternalityNet(parameters) < 0
   const lockInTrapExists =
     parameters.switchingCost > parameters.globalOptimumValue - parameters.localBasinValue
-  const positiveRealOptionValue =
+  const deterministicSurveyGain =
     parameters.globalOptimumValue - parameters.surveyCost - parameters.localBasinValue
 
   return {
     allPauseViableForAll,
     allPauseStrictEquilibrium,
     allHackStrictEquilibrium,
+    stagHuntCoexistence,
     hackStrictlyDominatesPause,
+    pauseStrictlyDominatesHack,
     externalityInternallyClosed,
     lockInTrapExists,
-    positiveRealOptionValue,
+    deterministicSurveyGain,
   }
 }
 
 /**
- * Dynamic multi-round best-response simulator (Method 2 for dual-method cross-check).
- * Agents start with full visibility of institutional rules and play their exact
- * deterministic best response given liquidity solvency and anticipated rival actions
- * (starting from the cooperative probe profile `otherHackers = 0`, iterating best
- * responses synchronously until a deterministic fixed point is reached each round).
+ * Runs deterministic best-response dynamics from a chosen initial action profile
+ * (`'pause'` or `'hack'`) without calling `analyzeWeedsEquilibriumClosedForm`.
+ */
+function convergeBestResponse(
+  parameters: WeedsWorldParameters,
+  buffers: readonly number[],
+  initialAction: WeedsAction,
+): { readonly actions: WeedsAction[]; readonly converged: boolean } {
+  const requiredDeliberationLiquidity =
+    parameters.deliberationRounds * parameters.fixedCostPerRound
+  let currentActions: WeedsAction[] = new Array<WeedsAction>(parameters.agentCount).fill(
+    initialAction,
+  )
+  let converged = false
+
+  for (let iteration = 0; iteration < parameters.agentCount + 2; iteration += 1) {
+    const totalHackers = currentActions.filter((action) => action === 'hack').length
+    const nextActions: WeedsAction[] = new Array<WeedsAction>(parameters.agentCount)
+    let changed = false
+
+    for (let agentIdentifier = 0; agentIdentifier < parameters.agentCount; agentIdentifier += 1) {
+      const buffer = buffers[agentIdentifier]!
+      const pauseSolvent =
+        buffer + parameters.subsistenceFloorTotal >= requiredDeliberationLiquidity
+      const otherHackers =
+        totalHackers - (currentActions[agentIdentifier] === 'hack' ? 1 : 0)
+
+      let chosen: WeedsAction
+      if (!pauseSolvent) {
+        chosen = 'hack'
+      } else {
+        const pausePayoff = computeWeedsFocalPayoff(parameters, 'pause', otherHackers)
+        const hackPayoff = computeWeedsFocalPayoff(parameters, 'hack', otherHackers)
+        // Strict-improvement best response: ties stay with incumbent action so indifferent
+        // boundaries are never falsely upgraded to strict dominance.
+        if (hackPayoff > pausePayoff) chosen = 'hack'
+        else if (pausePayoff > hackPayoff) chosen = 'pause'
+        else chosen = currentActions[agentIdentifier]!
+      }
+
+      nextActions[agentIdentifier] = chosen
+      if (chosen !== currentActions[agentIdentifier]) {
+        changed = true
+      }
+    }
+
+    currentActions = nextActions
+    if (!changed) {
+      converged = true
+      break
+    }
+  }
+
+  return { actions: currentActions, converged }
+}
+
+/**
+ * Independent multi-round dynamic best-response simulator (Method 2 for dual-method cross-check).
+ * Probes BOTH `all-pause` and `all-hack` starting states independently to detect
+ * Stag-Hunt multiple equilibria without borrowing booleans from closed-form analysis.
  */
 export function simulateWeedsWorld(parameters: WeedsWorldParameters): WeedsSimulationResult {
   validateWeedsParameters(parameters)
 
-  const analysis = analyzeWeedsEquilibriumClosedForm(parameters)
+  // Independent probe from both initial profiles at round 0
+  const pauseProbe = convergeBestResponse(parameters, parameters.initialBuffers, 'pause')
+  const hackProbe = convergeBestResponse(parameters, parameters.initialBuffers, 'hack')
+
+  const allPauseEquilibrium =
+    pauseProbe.converged && pauseProbe.actions.every((action) => action === 'pause')
+  const allHackEquilibrium =
+    hackProbe.converged && hackProbe.actions.every((action) => action === 'hack')
+  const stagHuntCoexistence = allPauseEquilibrium && allHackEquilibrium
+  const hackStrictlyDominates =
+    !allPauseEquilibrium &&
+    allHackEquilibrium &&
+    pauseProbe.actions.every((action) => action === 'hack')
+  const pauseStrictlyDominates =
+    allPauseEquilibrium &&
+    !allHackEquilibrium &&
+    hackProbe.actions.every((action) => action === 'pause')
+
   const buffers = [...parameters.initialBuffers]
   let substrateStock = parameters.initialSubstrateStock
   let substrateBreached = substrateStock < parameters.minimumViableStock
   let lockedIntoLocalBasin = false
   let totalAggregatePayoff = 0
-  let realOptionValuePreserved = 0
+  let deterministicSurveyGainPreserved = 0
   const rounds: WeedsRoundSnapshot[] = []
   const requiredDeliberationLiquidity =
     parameters.deliberationRounds * parameters.fixedCostPerRound
+  // Distribute multi-round floor evenly per round so per-round accounting does not double-count.
+  const floorPerRound = Math.floor(
+    parameters.subsistenceFloorTotal / Math.max(1, parameters.deliberationRounds),
+  )
+  const lockInBarrierActive =
+    parameters.switchingCost > parameters.globalOptimumValue - parameters.localBasinValue
 
   for (let roundIndex = 0; roundIndex < parameters.simulationRounds; roundIndex += 1) {
-    // Determine each agent's synchronous best-response profile via deterministic iteration
-    // from cooperative probe (`all pause`) up to at most `agentCount + 2` steps.
-    let currentActions: WeedsAction[] = new Array<WeedsAction>(parameters.agentCount).fill('pause')
-
-    for (let iteration = 0; iteration < parameters.agentCount + 2; iteration += 1) {
-      const totalHackers = currentActions.filter((action) => action === 'hack').length
-      const nextActions: WeedsAction[] = new Array<WeedsAction>(parameters.agentCount)
-      let changed = false
-
-      for (let agentIdentifier = 0; agentIdentifier < parameters.agentCount; agentIdentifier += 1) {
-        const buffer = buffers[agentIdentifier]!
-        const pauseSolvent =
-          buffer + parameters.subsistenceFloorTotal >= requiredDeliberationLiquidity
-        const otherHackers =
-          totalHackers - (currentActions[agentIdentifier] === 'hack' ? 1 : 0)
-
-        let chosen: WeedsAction
-        if (!pauseSolvent) {
-          chosen = 'hack'
-        } else {
-          const pausePayoff = computeWeedsFocalPayoff(parameters, 'pause', otherHackers)
-          const hackPayoff = computeWeedsFocalPayoff(parameters, 'hack', otherHackers)
-          // Deterministic tie-break prefers pause only when strictly >= hack.
-          chosen = hackPayoff > pausePayoff ? 'hack' : 'pause'
-        }
-
-        nextActions[agentIdentifier] = chosen
-        if (chosen !== currentActions[agentIdentifier]) {
-          changed = true
-        }
-      }
-
-      currentActions = nextActions
-      if (!changed) {
-        break
-      }
-    }
-
+    const stepResult = convergeBestResponse(parameters, buffers, 'pause')
+    const currentActions = stepResult.actions
     const hackerCount = currentActions.filter((action) => action === 'hack').length
     const pauserCount = parameters.agentCount - hackerCount
 
-    // Terrain commitment: first round determines whether society locks into local basin
-    // or pauses cleanly to survey the global optimum.
+    // Terrain commitment: irreversible lock-in only occurs when switchingCost exceeds gain
     if (roundIndex === 0) {
-      if (hackerCount > 0) {
+      if (hackerCount > 0 && lockInBarrierActive) {
         lockedIntoLocalBasin = true
-        realOptionValuePreserved = 0
-      } else {
+        deterministicSurveyGainPreserved = 0
+      } else if (hackerCount === 0) {
         lockedIntoLocalBasin = false
-        realOptionValuePreserved = Math.max(
+        deterministicSurveyGainPreserved = Math.max(
           0,
           parameters.globalOptimumValue - parameters.surveyCost - parameters.localBasinValue,
+        )
+      } else {
+        // Reversible regime (`switchingCost <= global - local`): no permanent lock-in
+        lockedIntoLocalBasin = false
+        deterministicSurveyGainPreserved = Math.max(
+          0,
+          parameters.globalOptimumValue - parameters.localBasinValue - parameters.switchingCost,
         )
       }
     }
 
     const realizedTerrainValue = lockedIntoLocalBasin
       ? parameters.localBasinValue
-      : parameters.globalOptimumValue - parameters.surveyCost
+      : hackerCount === 0
+        ? parameters.globalOptimumValue - parameters.surveyCost
+        : parameters.globalOptimumValue - parameters.switchingCost
 
     const damageThisRound = hackerCount * parameters.externalityDamagePerHack
     substrateStock = Math.max(0, substrateStock - damageThisRound)
     if (substrateStock < parameters.minimumViableStock) {
       substrateBreached = true
     }
+
+    // Pigouvian fee collected from hackers is rebated equally across agents (revenue-neutral dividend)
+    const totalFeeCollected = hackerCount * parameters.pigouvianFee
+    const feeDividendPerAgent = Math.floor(totalFeeCollected / parameters.agentCount)
 
     const agentOutcomes: AgentRoundOutcome[] = []
     let aggregatePayoff = 0
@@ -294,12 +381,14 @@ export function simulateWeedsWorld(parameters: WeedsWorldParameters): WeedsSimul
         buffers[agentIdentifier]! + parameters.subsistenceFloorTotal >=
         requiredDeliberationLiquidity
       const rawPayoff = computeWeedsFocalPayoff(parameters, action, otherHackers)
-      const netPayoff = rawPayoff + (substrateBreached ? -parameters.externalityDamagePerHack : 0)
+      const netFeeTransfer =
+        (action === 'hack' ? -parameters.pigouvianFee : 0) + feeDividendPerAgent
+      const netPayoff =
+        rawPayoff +
+        netFeeTransfer +
+        (substrateBreached ? -parameters.externalityDamagePerHack : 0)
       const endingBuffer =
-        buffers[agentIdentifier]! +
-        parameters.subsistenceFloorTotal +
-        netPayoff -
-        parameters.fixedCostPerRound
+        buffers[agentIdentifier]! + floorPerRound + netPayoff - parameters.fixedCostPerRound
       buffers[agentIdentifier] = endingBuffer
       const solvent = endingBuffer >= 0
       if (!solvent) {
@@ -322,6 +411,7 @@ export function simulateWeedsWorld(parameters: WeedsWorldParameters): WeedsSimul
       hackerCount,
       pauserCount,
       insolventCount,
+      converged: stepResult.converged,
       substrateStock,
       substrateViable: !substrateBreached,
       lockedIntoLocalBasin,
@@ -334,15 +424,17 @@ export function simulateWeedsWorld(parameters: WeedsWorldParameters): WeedsSimul
   const bankruptAgentCount = buffers.filter((buffer) => buffer < 0).length
 
   return {
-    allPauseEquilibrium: analysis.allPauseStrictEquilibrium,
-    allHackEquilibrium: analysis.allHackStrictEquilibrium,
-    hackStrictlyDominates: analysis.hackStrictlyDominatesPause,
+    allPauseEquilibrium,
+    allHackEquilibrium,
+    stagHuntCoexistence,
+    hackStrictlyDominates,
+    pauseStrictlyDominates,
     totalAggregatePayoff,
     finalSubstrateStock: substrateStock,
     substrateBreached,
     lockedIntoLocalBasin,
     bankruptAgentCount,
-    realOptionValuePreserved,
+    deterministicSurveyGainPreserved,
     rounds,
   }
 }

@@ -40,6 +40,14 @@
     "./scale-and-neighbors": {
       "types": "./host/code/base/scale-and-neighbors.d.ts",
       "import": "./host/code/base/scale-and-neighbors.js"
+    },
+    "./human-outcomes": {
+      "types": "./host/code/base/human-outcomes.d.ts",
+      "import": "./host/code/base/human-outcomes.js"
+    },
+    "./transitions": {
+      "types": "./host/code/base/transitions.d.ts",
+      "import": "./host/code/base/transitions.js"
     }
   },
   "files": [
@@ -58,6 +66,8 @@
     "demo:societies": "tsx --no-warnings=ExperimentalWarning task/demo-societies.ts",
     "demo:pause-gate": "tsx --no-warnings=ExperimentalWarning task/demo-pause-gate.ts",
     "demo:scale": "tsx --no-warnings=ExperimentalWarning task/demo-scale-and-neighbors.ts",
+    "demo:human": "tsx --no-warnings=ExperimentalWarning task/demo-human-outcomes.ts",
+    "demo:transitions": "tsx --no-warnings=ExperimentalWarning task/demo-transitions.ts",
     "check:math": "tsx --no-warnings=ExperimentalWarning task/check-markdown-math.ts",
     "check:lean": "cd code/proof && lake build && lake env lean Axioms.lean",
     "test:holon": "tsx --no-warnings=ExperimentalWarning test/run.ts",

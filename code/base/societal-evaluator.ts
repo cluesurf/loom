@@ -1,12 +1,16 @@
 /**
- * Mechanistic Seven-Axis Societal Evaluator across Seven Canonical Stress Environments.
+ * Parameterized Deterministic Scenario Evaluator across Seventeen Canonical
+ * Societal Archetypes and Seven Stress Environments.
  *
- * Strictly deterministic, exact-integer arithmetic. Every institutional parameter is
- * derived directly from the 7-axis `SocietalConfiguration` coordinates (never looked
- * up by archetype name), then executed through exact integer sub-models for preemption,
- * survival solvency across a standardized 3-round shock/pause horizon, externality
- * depletion, option-value lock-in, Hayekian latency, dual capture (authority + oligarchic
- * wealth), individual autonomy, and open-border rivalry.
+ * Epistemic scope: Unlike the parameter-free Lean theorems under `code/proof/Loom/`,
+ * this module maps 7-axis coordinates onto explicit integer scenario parameters
+ * (`deriveInstitutionalMechanics`) and runs exact-integer stress models to compare
+ * structural trade-offs (L1/L2 comparative rubric, not empirical measurement).
+ *
+ * Multi-objective Pareto dominance is computed strictly over the 6 primitive
+ * domestic axes (`pauseStability`, `ecologicalViability`, `localAdaptability`,
+ * `antiCaptureResilience`, `survivalSecurity`, `individualAutonomy`), while
+ * `longRunWelfare` is reported separately as a derived composite summary.
  */
 
 import {
@@ -27,7 +31,7 @@ export interface DerivedInstitutionalMechanics {
   readonly floorTotal: number
   readonly escrowBond: number
   readonly pigouvianFee: number
-  readonly hardEcologicalCapActive: boolean
+  readonly hardEcologicalCapVerified: boolean
   readonly selectiveReversibilitySplit: boolean
   readonly deliberationRounds: number
   readonly maximumSunsetRounds: number
@@ -39,13 +43,14 @@ export interface DerivedInstitutionalMechanics {
   readonly topPrivateWealth: number
   readonly regulatoryBoardSize: number
   readonly externalDefenseShield: number
+  readonly externalShieldCost: number
 }
 
 export interface StressEnvironmentBreakdown {
   readonly preemptionPauseHeld: boolean
   readonly survivalBankruptcies: number
   readonly commonsSubstrateViable: boolean
-  readonly optionValuePreserved: number
+  readonly deterministicSurveyGainPreserved: number
   readonly localShockStaleLag: number
   readonly authorityCaptured: boolean
   readonly regulatorCaptured: boolean
@@ -61,17 +66,18 @@ export interface SocietalEvaluationRecord {
   readonly mechanics: DerivedInstitutionalMechanics
   readonly stress: StressEnvironmentBreakdown
   readonly outcomes: SocietalOutcomeVector
+  /** Computed strictly across the 6 primitive domestic axes (excluding derived `longRunWelfare` and external `Border`). */
   readonly paretoUndominated: boolean
 }
 
-function clampInteger(value: number, minimum: number, maximum: number): number {
+function boundDisplayIndex(value: number, minimum: number, maximum: number): number {
   if (value < minimum) return minimum
   if (value > maximum) return maximum
   return value
 }
 
 /**
- * Derives exact integer institutional mechanics purely from the 7-axis coordinates.
+ * Derives explicit integer scenario parameters purely from the 7-axis coordinates.
  */
 export function deriveInstitutionalMechanics(
   configuration: SocietalConfiguration,
@@ -110,9 +116,9 @@ export function deriveInstitutionalMechanics(
     selectiveReversibilitySplit = true
   }
 
-  // 3. Externality pricing & ecological ceiling derived strictly from ExternalityAccounting
+  // 3. Externality pricing & verified ecological cap derived from ExternalityAccounting + Information + Governance
   let pigouvianFee = 0
-  let hardEcologicalCapActive = false
+  let hardEcologicalCapRequested = false
   if (configuration.externality === 'unpriced_externalities') {
     pigouvianFee = 0
   } else if (configuration.externality === 'pigouvian_internalization') {
@@ -122,10 +128,21 @@ export function deriveInstitutionalMechanics(
   } else {
     // hard_ecological_cap
     pigouvianFee = 42
-    hardEcologicalCapActive = true
+    hardEcologicalCapRequested = true
   }
 
-  // 4. Local responsiveness latency derived from AllocationMode + TempoGate selectivity
+  // A hard ecological cap prevents breach ONLY when backed by open telemetry/audit
+  // AND binding enforcement. Under censored hierarchical reporting (e.g. Soviet central
+  // command), upward reporting distortion causes compliance leakage!
+  const openMonitoring =
+    configuration.information === 'open_telemetry_audit' ||
+    configuration.information === 'deliberative_exploration'
+  const hardEcologicalCapVerified =
+    hardEcologicalCapRequested &&
+    openMonitoring &&
+    configuration.governance !== 'exit_competition'
+
+  // 4. Local responsiveness latency derived from AllocationMode + TempoGate + Ownership friction
   let baseLocalLatency = 2
   if (configuration.allocation === 'decentralized_market') baseLocalLatency = 1
   else if (configuration.allocation === 'protocol_escrow') baseLocalLatency = 2
@@ -135,7 +152,6 @@ export function deriveInstitutionalMechanics(
   else if (configuration.allocation === 'sortition_federation') baseLocalLatency = 5
   else baseLocalLatency = 6 // central_command
 
-  // Even selective escrow adds real verification/classification friction over pure spot markets
   const tempoFriction =
     configuration.tempo === 'unthrottled_preemption'
       ? 0
@@ -145,47 +161,66 @@ export function deriveInstitutionalMechanics(
           ? 1
           : 2
 
-  const localLatencySteps = selectiveReversibilitySplit
-    ? Math.min(baseLocalLatency + tempoFriction, 3)
-    : baseLocalLatency + tempoFriction
+  const cooperativeReallocationLag =
+    configuration.ownership === 'cooperative_member' &&
+    configuration.allocation === 'decentralized_market'
+      ? 1
+      : 0
 
-  // 5. Information channel fidelity & audit transparency derived from InformationArchitecture
+  const localLatencySteps = selectiveReversibilitySplit
+    ? Math.min(baseLocalLatency + tempoFriction + cooperativeReallocationLag, 4)
+    : baseLocalLatency + tempoFriction + cooperativeReallocationLag
+
+  // 5. Information channel fidelity & audit transparency
   let reportChannelBits = 4
   let auditCorruptionBonus = 0
   if (configuration.information === 'price_only_compressed') {
-    reportChannelBits = 5 // fast local price channel, compressed ecological metadata
+    reportChannelBits = 5
     auditCorruptionBonus = 0
   } else if (configuration.information === 'hierarchical_report') {
-    reportChannelBits = 3 // strong upward compression / Goodhart distortion
+    reportChannelBits = 3
     auditCorruptionBonus = 0
   } else if (configuration.information === 'open_telemetry_audit') {
     reportChannelBits = 6
     auditCorruptionBonus = 15
   } else {
-    // deliberative_exploration
     reportChannelBits = 6
     auditCorruptionBonus = 20
   }
 
-  // 6. Wealth concentration & discretionary surplus derived from OwnershipMode + AllocationMode
+  // 6. Wealth concentration & discretionary surplus tied to Ownership + Allocation + Governance
   let topPrivateWealth = 200
   if (configuration.ownership === 'private_exclusive') topPrivateWealth = 520
-  else if (configuration.ownership === 'public_sovereign') topPrivateWealth = 140
-  else if (configuration.ownership === 'cooperative_member') topPrivateWealth = 190
+  else if (configuration.ownership === 'public_sovereign') {
+    // Pure central command suppresses private oligarchy (`20`), whereas market-hybrid state
+    // capitalism (`decentralized_market` + `public_sovereign`) still accumulates large private capital (`140`).
+    topPrivateWealth = configuration.allocation === 'central_command' ? 20 : 140
+  } else if (configuration.ownership === 'cooperative_member') topPrivateWealth = 190
   else if (configuration.ownership === 'harberger_partial') topPrivateWealth = 165
   else if (configuration.ownership === 'common_stewardship') topPrivateWealth = 140
-  else topPrivateWealth = 130 // usufruct_temporal
+  else topPrivateWealth = 130
 
   let discretionarySurplus = 120
-  if (configuration.allocation === 'central_command') discretionarySurplus = 340
-  else if (configuration.allocation === 'protocol_escrow') discretionarySurplus = 35
-  else if (configuration.allocation === 'sortition_federation') discretionarySurplus = 85
-  else if (configuration.allocation === 'quadratic_deliberative') discretionarySurplus = 80
-  else if (configuration.allocation === 'commons_covenant') discretionarySurplus = 95
-  else if (configuration.allocation === 'gift_reciprocity') discretionarySurplus = 70
-  else discretionarySurplus = 180 // decentralized_market (licensing, tariffs, subsidies, zoning)
+  if (configuration.governance === 'exit_competition') {
+    // No central licensing/command state to bribe directly
+    discretionarySurplus = 40
+  } else if (configuration.allocation === 'central_command') {
+    discretionarySurplus = 340
+  } else if (configuration.allocation === 'protocol_escrow') {
+    // Residual oracle/classification jury surface (non-zero, strictly smaller than executive command)
+    discretionarySurplus = 65
+  } else if (configuration.allocation === 'sortition_federation') {
+    discretionarySurplus = 85
+  } else if (configuration.allocation === 'quadratic_deliberative') {
+    discretionarySurplus = 80
+  } else if (configuration.allocation === 'commons_covenant') {
+    discretionarySurplus = 95
+  } else if (configuration.allocation === 'gift_reciprocity') {
+    discretionarySurplus = 70
+  } else {
+    discretionarySurplus = 180
+  }
 
-  // Public sovereign ownership with coercive governance concentrates macro discretion even with market execution
   if (
     configuration.ownership === 'public_sovereign' &&
     configuration.governance === 'coercive_monopoly'
@@ -193,12 +228,13 @@ export function deriveInstitutionalMechanics(
     discretionarySurplus = Math.max(discretionarySurplus, 300)
   }
 
-  // 7. Gatekeeper dispersion, regulatory swing coalition size, corruption cost, sunset bound, and external shield
+  // 7. Gatekeeper dispersion, regulatory board size, corruption cost, sunset bound, and external shield
   let gatekeeperCount = 3
   let regulatoryBoardSize = 4
   let baseCorruptionCost = 30
   let maximumSunsetRounds = 5
   let externalDefenseShield = 45
+  let externalShieldCost = 6
 
   if (configuration.governance === 'coercive_monopoly') {
     gatekeeperCount = 1
@@ -206,39 +242,40 @@ export function deriveInstitutionalMechanics(
     baseCorruptionCost = 25
     maximumSunsetRounds = 12
     externalDefenseShield = 75
+    externalShieldCost = 14
   } else if (configuration.governance === 'exit_competition') {
     gatekeeperCount = 3
     regulatoryBoardSize = 3
     baseCorruptionCost = 25
     maximumSunsetRounds = 4
     externalDefenseShield = 30
+    externalShieldCost = 3
   } else if (configuration.governance === 'polycentric_graduated') {
     gatekeeperCount = 7
     regulatoryBoardSize = 6
     baseCorruptionCost = 35
     maximumSunsetRounds = 4
     externalDefenseShield = 45
+    externalShieldCost = 7
   } else {
-    // constitutional_veto_sunset (swing committee size = 7)
+    // constitutional_veto_sunset
     gatekeeperCount = 8
     regulatoryBoardSize = 7
     baseCorruptionCost = 38
     maximumSunsetRounds = 4
     externalDefenseShield = 55
+    externalShieldCost = 9
   }
 
-  // Sortition rotation further raises corruption cost against career capture
   const sortitionRotationBonus = configuration.allocation === 'sortition_federation' ? 15 : 0
   const corruptionCostPerOfficial = baseCorruptionCost + auditCorruptionBonus + sortitionRotationBonus
 
-  // Coercive monopoly without open telemetry has long rigid pause horizons
   const effectiveDeliberationRounds =
     configuration.governance === 'coercive_monopoly' &&
     configuration.tempo === 'synchronized_deliberation_window'
       ? 5
       : deliberationRounds
 
-  // Exit competition cannot settle binding escrow bonds cleanly
   const effectiveEscrowBond =
     configuration.governance === 'exit_competition' ? 0 : escrowBond
 
@@ -246,7 +283,7 @@ export function deriveInstitutionalMechanics(
     floorTotal,
     escrowBond: effectiveEscrowBond,
     pigouvianFee,
-    hardEcologicalCapActive,
+    hardEcologicalCapVerified,
     selectiveReversibilitySplit,
     deliberationRounds: effectiveDeliberationRounds,
     maximumSunsetRounds,
@@ -258,12 +295,14 @@ export function deriveInstitutionalMechanics(
     topPrivateWealth,
     regulatoryBoardSize,
     externalDefenseShield,
+    externalShieldCost,
   }
 }
 
 /**
  * Evaluates any 7-axis `SocietalConfiguration` deterministically across all 7 stress
- * environments and returns exact integer 0..100 scores on 7 orthogonal axes.
+ * environments and returns exact integer 0..100 display indices on 6 primitive axes
+ * plus derived `longRunWelfare`.
  */
 export function evaluateConfiguration(
   configuration: SocietalConfiguration,
@@ -274,7 +313,6 @@ export function evaluateConfiguration(
 } {
   const mechanics = deriveInstitutionalMechanics(configuration)
 
-  // Standardized 6-agent canonical stress world
   const baseWorld: WeedsWorldParameters = {
     agentCount: 6,
     firstMoverPrize: 140,
@@ -300,13 +338,11 @@ export function evaluateConfiguration(
 
   const simulation = simulateWeedsWorld(baseWorld)
 
-  // Hard ecological cap physically restricts cumulative extraction above viability floor
-  // (at the cost of higher compliance coercion / lower local autonomy).
-  const effectiveSubstrateBreached = mechanics.hardEcologicalCapActive
+  // Only verified hard ecological caps (open telemetry + binding enforcement) prevent breach.
+  const effectiveSubstrateBreached = mechanics.hardEcologicalCapVerified
     ? false
     : simulation.substrateBreached
 
-  // Stress 5: Fast reversible local shocks (localShiftInterval = 3, localStateBits = 6)
   const hayekAudit = evaluateHayekLatency({
     localShiftInterval: 3,
     deliberationRounds: mechanics.localLatencySteps,
@@ -314,7 +350,6 @@ export function evaluateConfiguration(
     reportChannelBits: mechanics.reportChannelBits,
   })
 
-  // Stress 6: Dual capture arena (authority bribery + oligarchic regulatory capture)
   const captureAudit = evaluateCaptureArena({
     discretionarySurplus: mechanics.discretionarySurplus,
     gatekeeperCount: mechanics.gatekeeperCount,
@@ -323,16 +358,14 @@ export function evaluateConfiguration(
     regulatoryBoardSize: mechanics.regulatoryBoardSize,
   })
 
-  // Stress 7: Open-border external rival (externalPrize = 160, peaceValue = 100)
   const borderAudit = evaluateExternalBorder({
     externalRivalPrize: 160,
     externalDefenseShield: mechanics.externalDefenseShield,
+    externalShieldCost: mechanics.externalShieldCost,
     externalPeaceValue: 100,
   })
 
-  // --- Compute 7 exact integer outcome scores (0..100) directly from simulation invariants ---
-
-  // Axis 1: Pause Stability (equilibrium + option-value preservation + escrow / command capacity)
+  // Primitive Axis 1: Pause Stability
   let pauseStability = 10
   if (simulation.allPauseEquilibrium) {
     pauseStability = 96
@@ -343,53 +376,60 @@ export function evaluateConfiguration(
     configuration.governance === 'coercive_monopoly'
   ) {
     // Coercive state can force macro industrial pauses by decree despite cash-constrained agents
-    pauseStability = 74
+    pauseStability = 72
   } else if (mechanics.escrowBond > 0) {
     pauseStability = 62
   } else if (configuration.tempo === 'unilateral_delay_only') {
     pauseStability = 25
   }
 
-  // Axis 2: Ecological Viability (substrate conservation + cap/fee internalization + telemetry fidelity)
+  // Primitive Axis 2: Ecological Viability
   let ecologicalViability = 0
   if (!effectiveSubstrateBreached) {
     ecologicalViability = 68
-    if (mechanics.hardEcologicalCapActive) ecologicalViability += 24
+    if (mechanics.hardEcologicalCapVerified) ecologicalViability += 24
     else if (mechanics.pigouvianFee >= 35) ecologicalViability += 18
     else if (mechanics.pigouvianFee >= 30) ecologicalViability += 12
-    // Open telemetry prevents hidden illegal dumping / upward reporting fraud
     if (mechanics.reportChannelBits >= 6) ecologicalViability += 8
-    else if (mechanics.reportChannelBits <= 3) ecologicalViability -= 10
   } else {
     const stockRatioPercent = Math.floor(
-      (simulation.finalSubstrateStock * 45) / baseWorld.initialSubstrateStock,
+      (simulation.finalSubstrateStock * 40) / baseWorld.initialSubstrateStock,
     )
-    ecologicalViability = stockRatioPercent + (mechanics.pigouvianFee >= 30 ? 22 : 0)
+    // Partial mitigation if externality pricing exists with open monitoring (e.g. Nordic carbon taxes)
+    const pricingBonus =
+      mechanics.pigouvianFee >= 30 && mechanics.reportChannelBits >= 6
+        ? 36
+        : mechanics.pigouvianFee >= 30
+          ? 18
+          : 0
+    // Censored hierarchical command reporting suffers compliance concealment penalty
+    const hierarchicalLeakagePenalty =
+      configuration.information === 'hierarchical_report' ? 8 : 0
+    ecologicalViability = stockRatioPercent + pricingBonus - hierarchicalLeakagePenalty
   }
-  ecologicalViability = clampInteger(ecologicalViability, 5, 100)
+  ecologicalViability = boundDisplayIndex(ecologicalViability, 5, 100)
 
-  // Axis 3: Local Adaptability (fast local shock latency + channel bit preservation)
-  // Spot competitive markets with 1-step latency stay fastest on reversible local shifts.
+  // Primitive Axis 3: Local Adaptability
   let localAdaptability = 100
   localAdaptability -= (mechanics.localLatencySteps - 1) * 14
   localAdaptability -= hayekAudit.staleLagSteps * 10
   localAdaptability -= (6 - mechanics.reportChannelBits) * 5
-  localAdaptability = clampInteger(localAdaptability, 8, 100)
+  localAdaptability = boundDisplayIndex(localAdaptability, 8, 100)
 
-  // Axis 4: Anti-Capture Resilience (scales with actual exact-integer bribery safety margins!)
+  // Primitive Axis 4: Anti-Capture Resilience (scales with integer safety margins)
   const authoritySafetyMargin = -captureAudit.authorityBribeNetProfit
   const regulatorSafetyMargin = -captureAudit.oligarchicCaptureMargin
   const authorityScore =
     authoritySafetyMargin > 0
-      ? 25 + clampInteger(Math.floor(authoritySafetyMargin / 16), 1, 25)
-      : clampInteger(25 + Math.floor(authoritySafetyMargin / 10), 2, 24)
+      ? 25 + boundDisplayIndex(Math.floor(authoritySafetyMargin / 16), 1, 25)
+      : boundDisplayIndex(25 + Math.floor(authoritySafetyMargin / 10), 2, 24)
   const regulatorScore =
     regulatorSafetyMargin > 0
-      ? 25 + clampInteger(Math.floor(regulatorSafetyMargin / 16), 1, 25)
-      : clampInteger(25 + Math.floor(regulatorSafetyMargin / 10), 2, 24)
-  const antiCaptureResilience = clampInteger(authorityScore + regulatorScore, 5, 100)
+      ? 25 + boundDisplayIndex(Math.floor(regulatorSafetyMargin / 16), 1, 25)
+      : boundDisplayIndex(25 + Math.floor(regulatorSafetyMargin / 10), 2, 24)
+  const antiCaptureResilience = boundDisplayIndex(authorityScore + regulatorScore, 5, 100)
 
-  // Axis 5: Survival Security (tested on a STANDARDIZED 3-round pause/shock horizon = 45 for every system!)
+  // Primitive Axis 5: Survival Security (standardized 3-round shock/pause horizon = 45)
   const standardHorizonLiquidity = 3 * baseWorld.fixedCostPerRound
   const solventAcrossStandardHorizon = baseWorld.initialBuffers.filter(
     (buffer) => buffer + mechanics.floorTotal >= standardHorizonLiquidity,
@@ -400,19 +440,18 @@ export function evaluateConfiguration(
   const endSolventScore = Math.floor(
     ((baseWorld.agentCount - simulation.bankruptAgentCount) * 35) / baseWorld.agentCount,
   )
-  const survivalSecurity = clampInteger(standardHorizonScore + endSolventScore, 5, 100)
+  const survivalSecurity = boundDisplayIndex(standardHorizonScore + endSolventScore, 5, 100)
 
-  // Axis 6: Individual Autonomy & Civic Freedom (explicitly models coercion-vs-coordination & Harberger tenure friction)
+  // Primitive Axis 6: Individual Autonomy (structural institutional-rule rubric)
   let individualAutonomy = 70
   if (configuration.governance === 'coercive_monopoly') individualAutonomy -= 48
   else if (configuration.governance === 'constitutional_veto_sunset') individualAutonomy += 16
   else if (configuration.governance === 'polycentric_graduated') individualAutonomy += 14
-  else individualAutonomy += 12 // exit_competition
+  else individualAutonomy += 12
 
   if (configuration.allocation === 'central_command') individualAutonomy -= 16
   else if (configuration.allocation === 'decentralized_market') individualAutonomy += 6
 
-  // Ownership tenure trade-off: Harberger continuous forced-sale creates asset-security friction
   if (configuration.ownership === 'harberger_partial') individualAutonomy -= 8
   else if (configuration.ownership === 'cooperative_member') individualAutonomy += 2
 
@@ -425,15 +464,15 @@ export function evaluateConfiguration(
   ) {
     individualAutonomy -= 10
   }
-  individualAutonomy = clampInteger(individualAutonomy, 5, 100)
+  individualAutonomy = boundDisplayIndex(individualAutonomy, 5, 100)
 
-  // Axis 7: Long-Run Welfare (realized option value + substrate health + anti-capture + adaptability)
-  const optionBonus = simulation.realOptionValuePreserved > 0 ? 32 : 0
+  // Derived Composite Summary (excluded from 6-axis primitive Pareto check!)
+  const surveyGainBonus = simulation.deterministicSurveyGainPreserved > 0 ? 32 : 0
   const substrateBonus = effectiveSubstrateBreached ? 0 : 24
   const captureBonus = Math.floor((antiCaptureResilience * 24) / 100)
   const adaptabilityBonus = Math.floor((localAdaptability * 20) / 100)
-  const longRunWelfare = clampInteger(
-    optionBonus + substrateBonus + captureBonus + adaptabilityBonus,
+  const longRunWelfare = boundDisplayIndex(
+    surveyGainBonus + substrateBonus + captureBonus + adaptabilityBonus,
     5,
     100,
   )
@@ -444,7 +483,7 @@ export function evaluateConfiguration(
       preemptionPauseHeld: simulation.allPauseEquilibrium && !simulation.lockedIntoLocalBasin,
       survivalBankruptcies: simulation.bankruptAgentCount,
       commonsSubstrateViable: !effectiveSubstrateBreached,
-      optionValuePreserved: simulation.realOptionValuePreserved,
+      deterministicSurveyGainPreserved: simulation.deterministicSurveyGainPreserved,
       localShockStaleLag: hayekAudit.staleLagSteps,
       authorityCaptured: captureAudit.authorityCaptured,
       regulatorCaptured: captureAudit.regulatorCaptured,
@@ -462,9 +501,15 @@ export function evaluateConfiguration(
   }
 }
 
-function strictlyDominatesOutcome(a: SocietalOutcomeVector, b: SocietalOutcomeVector): boolean {
+/**
+ * Strict multi-objective Pareto dominance over the 6 primitive domestic axes only
+ * (never double-counting derived `longRunWelfare`).
+ */
+function strictlyDominatesPrimitiveAxes(
+  a: SocietalOutcomeVector,
+  b: SocietalOutcomeVector,
+): boolean {
   const allAtLeast =
-    a.longRunWelfare >= b.longRunWelfare &&
     a.pauseStability >= b.pauseStability &&
     a.ecologicalViability >= b.ecologicalViability &&
     a.localAdaptability >= b.localAdaptability &&
@@ -473,7 +518,6 @@ function strictlyDominatesOutcome(a: SocietalOutcomeVector, b: SocietalOutcomeVe
     a.individualAutonomy >= b.individualAutonomy
 
   const anyStrict =
-    a.longRunWelfare > b.longRunWelfare ||
     a.pauseStability > b.pauseStability ||
     a.ecologicalViability > b.ecologicalViability ||
     a.localAdaptability > b.localAdaptability ||
@@ -485,8 +529,9 @@ function strictlyDominatesOutcome(a: SocietalOutcomeVector, b: SocietalOutcomeVe
 }
 
 /**
- * Evaluates all 17 canonical societal archetypes through the exact same mechanistic engine
- * and computes exact multi-objective Pareto undominated status.
+ * Evaluates all 17 canonical societal archetypes through the parameterized scenario
+ * evaluator and computes 6-axis primitive domestic Pareto undominated status within
+ * the 17-archetype benchmark set.
  */
 export function evaluateAllCanonicalArchetypes(): readonly SocietalEvaluationRecord[] {
   const provisional = CANONICAL_SOCIETAL_ARCHETYPES.map((archetype) => {
@@ -506,7 +551,7 @@ export function evaluateAllCanonicalArchetypes(): readonly SocietalEvaluationRec
   return provisional.map((record, index) => {
     const dominatedByAnother = provisional.some(
       (other, otherIndex) =>
-        otherIndex !== index && strictlyDominatesOutcome(other.outcomes, record.outcomes),
+        otherIndex !== index && strictlyDominatesPrimitiveAxes(other.outcomes, record.outcomes),
     )
     return {
       ...record,

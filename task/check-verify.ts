@@ -19,6 +19,8 @@ type SuiteGroup =
   | 'pause-mechanisms'
   | 'societal-archetypes'
   | 'scale-and-neighbors'
+  | 'human-outcomes'
+  | 'transitions'
 
 interface SuiteSpecification {
   readonly group: SuiteGroup
@@ -41,6 +43,8 @@ export const SUITE_REGISTRY: readonly SuiteSpecification[] = [
   { group: 'pause-mechanisms', relativePath: 'test/verify/pause-mechanisms-and-ablations.ts' },
   { group: 'societal-archetypes', relativePath: 'test/verify/societal-archetypes-and-walls.ts' },
   { group: 'scale-and-neighbors', relativePath: 'test/verify/scale-and-neighbors.ts' },
+  { group: 'human-outcomes', relativePath: 'test/verify/human-outcomes.ts' },
+  { group: 'transitions', relativePath: 'test/verify/transitions.ts' },
 ]
 
 function findTsxBinary(packageRoot: string): string {

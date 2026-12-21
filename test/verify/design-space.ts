@@ -62,8 +62,8 @@ function run(): void {
   // 6. Exact full-lattice coherence count (deterministic invariant)
   const counts = countCoherentConfigurations()
   assert.equal(counts.total, 53760)
-  assert.equal(counts.coherent + counts.contradictory, 53760)
-  assert.ok(counts.coherent > 0 && counts.contradictory > 0)
+  assert.equal(counts.coherent, 45000)
+  assert.equal(counts.contradictory, 8760)
 
   console.log(
     `PASS design-space | cardinality=${counts.total} | coherent=${counts.coherent} | contradictory=${counts.contradictory} | archetypes=${CANONICAL_SOCIETAL_ARCHETYPES.length}`,

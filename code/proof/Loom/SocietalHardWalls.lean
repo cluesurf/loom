@@ -1,25 +1,23 @@
 /-!
 # Loom.SocietalHardWalls
 
-Formal impossibility and boundary theorems governing EVERY societal system:
-1. Hayekian Information-Latency and Channel-Compression Wall (why rigid central
-   planning fails on fast shifting local environments).
-2. Dual Capture Symmetry (why BOTH concentrated central authority AND
-   concentrated private wealth enable profitable bribery, plus the exact
-   anti-capture dispersion bound).
-3. Open-Border External Preemption Wall (why an unaligned external rival outside
-   the enforcement boundary re-introduces preemption pressure).
-4. Non-Unanimous Holon Surrogate Drift (why collapsing heterogeneous sub-agents
-   into a single institutional surrogate introduces non-zero error whenever
-   incentives diverge).
+Boundary inequalities for discrete institutional latency, capture, border,
+and aggregation models:
+1. Discrete Latency and Channel-Compression Wall (inspired by Hayek's local
+   knowledge critique).
+2. Dual Capture Symmetry (concentrated central discretionary authority AND
+   concentrated private wealth budget feasibility, plus dispersion closure of both).
+3. Open-Border External Preemption Wall.
+4. Non-Unanimous Holon Surrogate Drift.
 
 ## Scope
 Exact integer and finite-combinatorial theorems over discrete shift intervals,
 bribery thresholds, border defense shields, and 2-member composite institutions.
 
 ## Does not prove
-Does not claim that real geopolitical alliances cannot build treaties to raise
-`defenseShield`, nor that bribery costs are constant across cultures.
+Does not claim that these bounds exhaust real-world political economy (e.g.
+majority-vote vs veto-capture thresholds, Olson industry-coalition pooling, or
+continuous geopolitical treaty dynamics).
 -/
 
 set_option autoImplicit false
@@ -46,13 +44,14 @@ private theorem pow_two_lt_of_lt {a b : Nat} (h : a < b) : 2 ^ a < 2 ^ b := by
         have hrec := ih hlt
         omega
 
-/-- **Headline Theorem 17 (Hayekian Information-Latency and Compression Wall):**
+/-- **Headline Theorem 17 (Discrete Information-Latency and Channel-Compression Wall):**
 (a) If local environment regime shifts occur every `shiftInterval` steps while a
 rigid central deliberation cycle takes `deliberationLatency > shiftInterval` steps,
-every central directive arrives at least one regime stale (`staleLag >= 1`).
+every central directive arrives at least `deliberationLatency - shiftInterval >= 1`
+steps late.
 (b) By discrete pigeonhole counting, any upward report channel carrying `k` bits
-cannot injectively represent `m > k` local state bits (`2^k < 2^m`), forcing
-distinct local states to collide onto identical central reports. -/
+cannot injectively encode `m > k` local state bits (`2^k < 2^m`), precluding
+lossless full-state recovery at the center. -/
 theorem hayek_information_latency_wall
     (shiftInterval deliberationLatency kBits mBits : Nat)
     (hSlow : deliberationLatency > shiftInterval)
@@ -64,7 +63,7 @@ theorem hayek_information_latency_wall
   · exact pow_two_lt_of_lt hCompress
 
 /-- Exact integer bribery and capture model spanning BOTH concentrated authority
-and concentrated private wealth. -/
+and concentrated private wealth budget feasibility. -/
 structure CaptureArena where
   discretionarySurplus : Int
   gatekeeperCount : Nat
@@ -77,8 +76,8 @@ structure CaptureArena where
 def authorityBribeNetProfit (c : CaptureArena) : Int :=
   c.discretionarySurplus - (c.gatekeeperCount : Int) * c.corruptionCostPerOfficial
 
-/-- Net surplus margin of a dominant private faction attempting to buy a
-`regulatoryBoardSize` political/regulatory committee. -/
+/-- Budget-feasibility margin of a dominant private faction attempting to buy a
+`regulatoryBoardSize` regulatory committee (`topPrivateWealth - boardSize * corruptionCost`). -/
 def oligarchicCaptureMargin (c : CaptureArena) : Int :=
   c.topPrivateWealth - (c.regulatoryBoardSize : Int) * c.corruptionCostPerOfficial
 
@@ -86,38 +85,41 @@ def oligarchicCaptureMargin (c : CaptureArena) : Int :=
 1. *Central Authority Capture:* Concentrating discretion into `1` official
    (`gatekeeperCount = 1`) with `corruptionCostPerOfficial < discretionarySurplus`
    makes direct bribery strictly profitable (`authorityBribeNetProfit > 0`).
-2. *Oligarchic Regulatory Capture:* Under unthrottled wealth concentration,
-   whenever `topPrivateWealth > regulatoryBoardSize * corruptionCostPerOfficial`,
-   a dominant private faction can profitably buy the political referee
-   (`oligarchicCaptureMargin > 0`).
-3. *Anti-Capture Dispersion Bound:* Removing discretionary windfalls
-   (`discretionarySurplus = 0` via protocol-locked triggers) OR scaling
-   independent auditable jurors `jurySize` so `jurySize * corruptionCost > maxSurplus`
-   makes bribery strictly unprofitable (`< 0`). -/
+2. *Oligarchic Regulatory Capture Feasibility:* Allowing private wealth concentration
+   `topPrivateWealth > regulatoryBoardSize * corruptionCostPerOfficial` leaves a
+   strictly positive budget margin to buy the regulatory board (`oligarchicCaptureMargin > 0`).
+3. *Anti-Capture Dispersion Bound (Closing Both Branches):* Removing discretionary
+   windfalls (`discretionarySurplus = 0`) OR dispersing authority across `jurySize`
+   officials with `jurySize * corruptionCost > discretionarySurplus` makes central
+   authority bribery strictly unprofitable (`< 0`), AND dispersing top private wealth
+   below `regulatoryBoardSize * corruptionCost` makes unilateral oligarchic board
+   capture strictly budget-infeasible (`oligarchicCaptureMargin < 0`). -/
 theorem dual_capture_symmetry_authority_and_wealth
     (c : CaptureArena)
     (hSingleGate : c.gatekeeperCount = 1)
     (hAuthTarget : c.discretionarySurplus > c.corruptionCostPerOfficial)
     (hWealthCapture : c.topPrivateWealth > (c.regulatoryBoardSize : Int) * c.corruptionCostPerOfficial)
     (jurySize : Nat)
+    (dispersedWealth : Int)
     (hJuryCostPos : c.corruptionCostPerOfficial > 0)
-    (hDispersed : (jurySize : Int) * c.corruptionCostPerOfficial > c.discretionarySurplus) :
+    (hDispersedAuth : (jurySize : Int) * c.corruptionCostPerOfficial > c.discretionarySurplus)
+    (hDispersedWealth : dispersedWealth < (c.regulatoryBoardSize : Int) * c.corruptionCostPerOfficial) :
     authorityBribeNetProfit c > 0 ∧
     oligarchicCaptureMargin c > 0 ∧
     authorityBribeNetProfit { c with gatekeeperCount := jurySize } < 0 ∧
-    authorityBribeNetProfit { c with discretionarySurplus := 0, gatekeeperCount := 1 } < 0 := by
+    authorityBribeNetProfit { c with discretionarySurplus := 0, gatekeeperCount := 1 } < 0 ∧
+    oligarchicCaptureMargin { c with topPrivateWealth := dispersedWealth } < 0 := by
   unfold authorityBribeNetProfit oligarchicCaptureMargin
   rw [hSingleGate]
   dsimp only
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
 /-- **Headline Theorem 19 (Open-Border External Preemption Wall):**
 Even when all internal members abide by an escrow-enforced pause protocol, an
-external rival unbound by the internal escrow (`externalEscrow = 0`) achieves
-strictly positive preemption capture whenever cross-border prize `externalPrize`
-exceeds the commonwealth's defensive shield `defenseShield` plus its own
-coordinated-peace payoff `peaceValue`. Raising `defenseShield >= externalPrize - peaceValue`
-closes the external preemption incentive. -/
+external rival unbound by the internal escrow achieves strictly positive
+preemption advantage whenever `externalPrize - defenseShield > peaceValue`.
+Raising `defenseShield >= externalPrize - peaceValue` closes the external
+preemption incentive. -/
 theorem open_border_external_preemption_wall
     (externalPrize defenseShield peaceValue : Int)
     (hVulnerable : externalPrize - defenseShield > peaceValue) :
@@ -136,8 +138,7 @@ member 1 prefers `a1` and member 2 prefers `a2` (`a1 ≠ a2`), any single scalar
 surrogate action `s` chosen to represent the whole composite incurs strictly
 positive aggregate L1 discrepancy `|s - a1| + |s - a2| >= 1` relative to the
 expanded member trajectory. Conversely, when members are unanimous (`a1 = a2`),
-setting `s = a1` achieves zero error (explaining why unanimous test scenarios
-have zero discriminating power). -/
+setting `s = a1` achieves zero error. -/
 theorem non_unanimous_holon_surrogate_drift
     (a1 a2 s : Int) :
     (a1 ≠ a2 → Int.natAbs (s - a1) + Int.natAbs (s - a2) ≥ 1) ∧

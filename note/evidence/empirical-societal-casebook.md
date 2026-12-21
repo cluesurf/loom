@@ -1,71 +1,70 @@
 # Empirical Societal Casebook
 
-Comparative real-world evidence mapping documented societal systems onto Loom Theory's 7-axis institutional lattice and 7 orthogonal outcome axes.
+Comparative real-world observations mapping documented societal systems onto Loom Theory's 7-axis institutional lattice and primitive outcome axes.
 
-> **Epistemic Boundary.** The Lean `4.35.0` theorems and TypeScript simulations in this repository prove mathematical properties of formal institutional models. This casebook summarizes widely documented comparative empirical patterns from public institutional economics, governance, and energy-environment research (including World Bank, International Energy Agency, Our World in Data, V-Dem Institute, Transparency International, Elinor Ostrom's *Governing the Commons*, Friedrich Hayek, and Daron Acemoglu and James Robinson). Real-world societies are noisy, mixed hybrids and never match a pure theoretical archetype one-to-one.
+> **Epistemic Boundary.** The Lean `4.35.0` theorems prove exact algebraic properties of discrete formal models, and the TypeScript simulators evaluate parameterized `L1/L2` scenarios. This casebook summarizes widely documented comparative patterns from public institutional economics, governance, and energy-environment research (including World Bank, International Energy Agency, Our World in Data, V-Dem Institute, Transparency International, Elinor Ostrom's *Governing the Commons*, Friedrich Hayek, and Daron Acemoglu and James Robinson). Qualitative historical cases illustrate modeled trade-offs and never serve as formal proof of untested institutional syntheses.
 
 ## 1. Why Real-World Evidence Matters for the "Pause and Do It Right" Question
 
-A purely abstract model can make pausing look easy, or make markets look frictionless. Real countries show the exact structural trade-offs proved in `Loom.SocietalHardWalls` playing out in physical infrastructure, ecological footprint, corruption patterns, and daily human freedom.
+A purely abstract model can make pausing look effortless or markets look frictionless. Real countries illustrate the structural trade-offs modeled in `Loom.SocietalHardWalls` and `Loom.ScaleAndNeighbors` operating inside physical infrastructure, ecological footprint, corruption channels, and daily civic freedom.
 
 ## 2. Eight Comparative Societal Cases
 
 ### Case A: China (State-Directed Developmental Hybrid)
 
 - **Closest Loom Archetype:** `state-directed-developmental-hybrid` (Code `3045`), combining competitive market production inside top-down sovereign industrial directives, state-owned strategic infrastructure, hierarchical reporting, and single-party coercive enforcement.
-- **Documented Strengths (Macro Pause and Long-Horizon Steering):**
-  - Rapidly executes multi-decade physical coordination that fragmented veto-heavy democracies struggle to build: the world's largest high-speed rail network and the largest annual global additions of solar, wind, battery, and electric-vehicle manufacturing capacity (IEA renewable energy and transport reports).
-  - Can impose abrupt macro pauses or industrial pivots (such as sudden sector-wide regulatory freezes, strict regional air-quality shutdowns, or industrial reallocation) without waiting for market consensus.
+- **Documented Strengths (Macro Steering and Long-Horizon Infrastructure):**
+  - Rapidly executes multi-decade physical coordination that fragmented veto-heavy democracies often struggle to build: the world's largest high-speed rail network and the largest annual global additions of solar, wind, battery, and electric-vehicle manufacturing capacity (IEA reports).
+  - Can impose abrupt macro pauses or industrial pivots (sudden sector-wide regulatory freezes, strict regional air-quality shutdowns, or industrial reallocation) without waiting for market consensus.
 - **Documented Costs and Structural Failure Modes:**
   - **Civic Autonomy Trade-off:** Achieving top-down compliance relies on tight restrictions on political speech, independent unions, press, and civic organization (consistently low electoral and liberal democracy scores in V-Dem).
-  - **Environmental Complexity (Nuance Required):** While leading global clean-tech deployment and achieving steep reductions in urban PM2.5 particulate pollution in major coastal cities after 2013, China also remains the world's largest total annual emitter of carbon dioxide due to its massive coal-backed industrial base (Our World in Data / Global Carbon Project). Top-down capacity can both accelerate green buildout and accelerate heavy industrial buildout depending on leadership priorities.
-  - **Upward Information Distortion and Centralization Risk:** Local officials evaluated on GDP or compliance targets face recurring Goodhart incentives to over-report output, under-report local pollution or debt, or delay escalating bad news (matching `Loom.hayek_information_latency_wall` and `Loom.dual_capture_symmetry_authority_and_wealth`).
+  - **Environmental and Internal-Race Nuance:** While leading global clean-tech deployment and achieving steep drops in urban PM2.5 particulate pollution in major coastal cities after 2013, China remains the world's largest total annual CO2 emitter due to its coal-backed industrial base (even as per-capita emissions sit below the US and a substantial share reflects exported manufactured goods, per Our World in Data / Global Carbon Project). Moreover, China's solar, EV, battery, and real-estate sectors also exhibit intense decentralized provincial and firm-level preemption races (*neijuan* / involution, local subsidy duplication, excess capacity, and local-government financing vehicle debt overhangs).
+  - **Upward Information Distortion and Centralization Risk:** Local officials evaluated on GDP or compliance targets face recurring Goodhart incentives to over-report output, hide local debt, or delay escalating bad news.
 
 ### Case B: United States (Spot and Financialized Market Democracy Hybrid)
 
-- **Closest Loom Archetype:** Hybrid between `spot-competitive-capitalism` (Code `0`), `financialized-rentier-capitalism` (Code `1`), and `regulated-social-democracy` (Code `411`).
+- **Closest Loom Archetype:** Hybrid spanning `spot-competitive-capitalism` (Code `0`), `financialized-rentier-capitalism` (Code `3`, inside a constitutional legal frame), and `regulated-social-democracy` (Code `411`).
 - **Documented Strengths:**
-  - High decentralized commercial experimentation, deep venture capital mobilization, strong legal protections for speech and reversible personal autonomy, and rapid local price discovery.
+  - High decentralized commercial experimentation, deep venture capital mobilization, an independent judiciary, strong legal protections for speech and reversible personal autonomy, and long-horizon public basic research ecosystems (DARPA, NIH, NSF, public universities). US aggregate CO2 emissions have also declined substantially since their 2007 peak through energy transitions and state-level policies.
 - **Documented Costs and Structural Failure Modes:**
-  - **Preemption Races:** Competitive frontier sectors (social media attention capture, financial leverage cycles, frontier AI deployment) exhibit classic Weeds-vs-Survey preemption dynamics where no firm can pause unilaterally without losing market share or capital access.
-  - **Oligarchic Regulatory Capture:** Concentrated corporate and private wealth funds large lobbying, campaign-finance, and revolving-door influence over tax, zoning, healthcare, and environmental rules (matching the oligarchic branch of `Loom.dual_capture_symmetry_authority_and_wealth`).
-  - **Coupled Survival Pressure:** Employer-tied healthcare, high housing costs, and household debt create tight solvency pressure that penalizes individuals and small firms who try to pause, retrain, or reject short-term extraction.
-  - **High Per-Capita Ecological Footprint:** Weak carbon pricing and unpriced externalities leave US per-capita emissions and resource throughput among the highest of large economies (Our World in Data / World Bank).
+  - **Preemption Races:** Competitive frontier sectors (attention-capture platforms, financial leverage cycles, frontier AI deployment) exhibit classic preemption dynamics where no firm can pause unilaterally without losing market share or capital access.
+  - **Oligarchic Regulatory Capture:** Concentrated corporate and private wealth funds large lobbying, campaign-finance, and revolving-door influence over tax, zoning, healthcare, and environmental rules.
+  - **Coupled Survival Pressure:** Employer-tied healthcare, high housing costs, and household debt create tight solvency pressure that penalizes households and small firms who try to pause or retrain.
+  - **High Per-Capita Ecological Footprint:** Weak federal carbon pricing leaves US per-capita emissions and resource throughput among the highest of large economies (Our World in Data / World Bank).
 
 ### Case C: Nordic Social Democracies (Denmark, Norway, Sweden, Finland)
 
-- **Closest Loom Archetype:** `regulated-social-democracy` (Code `411`) with partial sovereign-wealth commons (`Norway Government Pension Fund Global`).
+- **Closest Loom Archetype:** `regulated-social-democracy` (Code `411`) paired with tripartite corporatist labor-employer-state wage bargaining and, in Norway, a sovereign wealth fund financed heavily by North Sea oil and gas export rents.
 - **Documented Strengths:**
-  - Strong safety nets, universal healthcare/education, high social trust, low everyday administrative corruption (top decile on Transparency International Corruption Perceptions Index), strong civic freedoms (top tier V-Dem), and early adoption of carbon taxes and grid decarbonization.
-  - Demonstrates empirically that decoupling basic survival from single-job loss does not destroy market adaptability or innovation.
+  - Universal healthcare and education, high social trust, low everyday administrative corruption (top decile on Transparency International Corruption Perceptions Index), strong civic freedoms (top tier V-Dem), and early carbon taxation and grid decarbonization.
+  - Illustrates empirically that decoupling basic survival from single-job loss can coexist with dynamic market innovation.
 - **Documented Costs and Structural Failure Modes:**
-  - Still embedded inside global competitive markets without binding international pause escrows, so globally mobile capital and cross-border competition constrain unilateral pauses (matching `Loom.open_border_external_preemption_wall`).
-  - High fiscal taxation and smaller, high-trust populations make direct transfer to larger heterogeneous federations non-trivial.
+  - Embedded inside global competitive markets without binding international pause escrows, so globally mobile capital and cross-border competition constrain unilateral pauses.
+  - High fiscal taxation, resource rents (in Norway), and smaller high-trust populations complicate direct scaling to much larger heterogeneous federations.
 
 ### Case D: Singapore (Developmental City-State Hybrid)
 
-- **Closest Loom Archetype:** Compact high-telemetry variant of `state-directed-developmental-hybrid` + Georgist public land-lease capture.
+- **Closest Loom Archetype:** Compact high-telemetry variant of `state-directed-developmental-hybrid` paired with sovereign compulsory land acquisition, 99-year public housing leases (HDB), and congestion pricing.
 - **Documented Strengths:**
-  - Public land stewardship (Housing and Development Board long-term leases capturing land value for public housing), congestion pricing (Pigouvian externality internalization), long-horizon urban/water planning, and very low petty corruption backed by high civil-service pay and strict audits.
+  - Public land-lease capture funding broad citizen housing, Pigouvian congestion pricing, long-horizon urban and water planning, and very low petty corruption backed by high civil-service pay and strict audits.
 - **Documented Costs and Structural Failure Modes:**
-  - Tight constraints on political opposition, press, and public assembly. City-state scale (a single metropolitan basin) avoids multi-province hierarchical reporting distortion.
+  - Tight constraints on political opposition, press, and public assembly. City-state scale avoids multi-province reporting distortion, while high per-capita petrochemical and shipping emissions and the exclusion of non-citizen migrant workers from full HDB and CPF safety nets mark real boundaries.
 
 ### Case E: Switzerland (Polycentric Direct-Democracy Federation)
 
 - **Closest Loom Archetype:** Partial bridge between `regulated-social-democracy` and `ostrom-polycentric-commons` / `constitutional_veto_sunset`.
 - **Documented Strengths:**
-  - Strong municipal and cantonal subsidiarity, binding citizen referendums, multi-party executive consensus (no single-winner president), and centuries-old alpine grazing commons documented by Elinor Ostrom.
-  - High civic autonomy, low corruption, and strong long-horizon infrastructure maintenance (rail, flood control, alpine watersheds).
+  - Strong municipal and cantonal subsidiarity, binding citizen referendums, multi-party executive consensus (no single-winner president), high civic autonomy, low corruption, and strong long-horizon infrastructure maintenance.
 - **Documented Costs and Structural Failure Modes:**
-  - Slow consensus timelines can delay urgent federal reforms. Global financial secrecy historically externalized regulatory costs onto other jurisdictions (an open-border arbitrage effect).
+  - Slow consensus timelines historically delayed both major reforms and civil rights (including federal women's suffrage until 1971). Global financial secrecy also externalized regulatory costs onto other jurisdictions.
 
 ### Case F: Ostrom Polycentric Commons (Japanese Iriaichi Forests, Spanish Huerta Irrigation, Swiss Alpine Pastures)
 
 - **Closest Loom Archetype:** `ostrom-polycentric-commons` (Code `17770`).
 - **Documented Strengths:**
-  - Elinor Ostrom documented commons institutions that preserved forests, fisheries, and irrigation systems without depletion for 300 to 1,000+ years using clear boundaries, local telemetry, graduated sanctions, low-cost conflict resolution, and nested governance. These cases refute the claim that only privatization or central state control can avoid the tragedy of the commons.
+  - Elinor Ostrom documented common-pool resource (CPR) institutions that preserved forests, fisheries, and irrigation systems for 300 to 1,000+ years using clear boundaries, local telemetry, graduated sanctions, low-cost conflict resolution, and nested legal recognition inside enabling state frameworks (Ostrom Principles 7 and 8).
 - **Documented Costs and Structural Failure Modes:**
-  - Relies on high mutual visibility and bounded membership. Scaling directly to anonymous global supply chains or atmospheric carbon requires federated escrow and open telemetry layers.
+  - Applies specifically to bounded common-pool resources with high mutual visibility rather than full anonymous industrial macro-allocation. Scaling to global supply chains or atmospheric carbon requires federated escrow and open telemetry layers.
 
 ### Case G: Mondragon Cooperative Corporation (Basque Country, Spain)
 
@@ -82,13 +81,13 @@ A purely abstract model can make pausing look easy, or make markets look frictio
   - Achieved rapid initial heavy industrialization and wartime mobilization by forcing capital accumulation and overriding market dispersion.
 - **Documented Costs and Structural Failure Modes:**
   - Severe Hayekian information and pricing collapse as economic complexity grew (chronic shortages alongside useless surpluses, falsified upward production reports).
-  - Severe ecological disasters (Aral Sea desiccation, industrial contamination, Chernobyl secrecy) demonstrating that removing markets does NOT automatically protect the environment when upward telemetry is censored and local accountability is crushed.
+  - Severe ecological disasters (Aral Sea desiccation, industrial contamination, Chernobyl secrecy) showing that removing markets does NOT protect the environment when upward telemetry is censored and local accountability is crushed.
   - Severe authoritarian suppression of civic autonomy and political freedom.
 
-## 3. Core Empirical Takeaway
+## 3. Main Comparative Takeaway
 
-Real-world evidence confirms the central formal result of Loom Theory:
+Comparative history illustrates the modeled trade-offs directly:
 
-1. **Coercive top-down control can pause or steer big physical systems faster than fragmented spot markets**, which is why developmental states can build rail and solar grids rapidly, **but it achieves that coordination by sacrificing civic autonomy and concentrating bribery and distortion risk at the top**, and when top priorities favor heavy extraction over conservation, citizens cannot stop ecological damage either.
-2. **Unthrottled markets protect decentralized speed and local initiative**, **but they cannot pause on preemption races or price long-horizon externalities** because anyone who slows down loses to rivals and concentrated winners capture regulators.
-3. **The real design challenge is separating *binding protection of shared irreversible boundaries* from *coercive control over people's daily lives*.** That requires protocol-locked escrow gates, decoupled survival floors, open public telemetry, wealth dispersion, and automatic sunsets, limiting *irreversible shared harm* rather than limiting speech, dissent, or reversible personal freedom.
+1. **Coercive top-down control can mobilize big physical systems faster than fragmented spot markets**, yet it buys that speed at the cost of civic autonomy, centralized leadership risk, and censored upward telemetry (which can worsen both economic shortages and ecological disasters).
+2. **Unthrottled markets protect decentralized speed and local initiative**, yet they fail to coordinate pauses on irreversible preemption races and let concentrated winners capture regulators.
+3. **The theoretical design hypothesis tested by Loom** (not yet empirically proven at continental scale) is separating **binding protection of shared irreversible boundaries** from **coercive control over daily personal life** via protocol-locked escrows, decoupled survival floors funded from real commons/rent dividends, open public telemetry, wealth dispersion, and automatic sunsets.

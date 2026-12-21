@@ -7,73 +7,121 @@ viability and pause stability.
 
 ## Scope
 Proves four constructive exact-integer theorems:
-1. `scale_communication_wall_and_federated_escape`: flat all-to-all direct
-   coordination requires `N * (N - 1) / 2` pairwise channels, exceeding any
-   bounded human attention capacity `N * D` once `N > 2 * D + 1`, whereas a
-   nested `b`-branching hierarchy keeps per-person ties bounded by `b` per tier.
-2. `decentralized_sybil_and_plutocracy_capture_wall`: anonymous decentralized
-   voting falls to Sybil splitting (`fakeIds > honestCount`) and stake-weighted
-   protocols fall to plutocratic whale capture (`2 * whaleStake > totalStake`)
-   even with zero central government.
+1. `scale_communication_wall_and_federated_escape`: by the Handshaking Lemma,
+   an all-to-all group of `n` agents requires `n * (n - 1)` total tie endpoints,
+   strictly exceeding total human attention capacity `n * attentionCap` once
+   `n > attentionCap + 1`, AND proves by induction that for every branching
+   factor `groupSize >= 2` and depth `tiers >= 5`, full tree capacity
+   `groupSize ^ tiers` strictly exceeds linear per-person load `tiers * groupSize + 1`.
+2. `decentralized_sybil_and_plutocracy_capture_wall`: single-actor majority
+   capture thresholds in identity-free (Sybil) and stake-weighted (whale)
+   decentralized networks, and the unique-personhood / stake-ceiling bounds.
 3. `inter_society_asymmetric_interaction_equilibrium`: an unshielded pausing
    society bordering an aggressive fast-racing neighbor suffers cross-border
-   extraction that strictly penalizes peaceful pausing; adding a reciprocal
-   border adjustment and defensive shield closes the neighbor's raid advantage.
+   extraction below defensive mobilization, while adding a bounded reciprocal
+   border shield with explicit maintenance cost closes neighbor raid profit and
+   restores pause viability above defensive mobilization.
 4. `multi_scale_blast_radius_vs_mobilization_tradeoff`: partitioning `N = m * s`
-   people across `m >= 2` federated autonomous nodes strictly shrinks single-node
-   leadership-failure blast radius from `m * s` to `s`, while single-center
-   command strictly beats multi-tier consensus on activation latency (`1 < k`).
+   people across `m >= 2` isolated federated nodes strictly shrinks single-node
+   leadership-failure blast radius from `m * s` to `s`, while 1-step central
+   command activates faster than `k >= 2`-tier consensus (`1 < k`).
 
 ## Does not prove
-Does not model geographic terrain details, military technology curves, or
-empirical Dunbar constants beyond parameterized integer bounds `D`.
+Does not model coalition/multi-whale collusion, Sybil-splitting across capped
+accounts, inter-node contagion, or military retaliation spirals.
 -/
 
 set_option autoImplicit false
 
 namespace Loom
 
-/-- Number of undirected pairwise links in a flat all-to-all group of `n` agents,
-stored in exact doubled form `2 * links = n * (n - 1)` to avoid integer division rounding. -/
-def doubledPairwiseLinks (n : Nat) : Nat :=
+/-- Total tie-endpoint slots required by a flat all-to-all group of `n` agents
+(Handshaking Lemma: sum of degrees `n * (n - 1) = 2 * edges`). -/
+def totalFlatTieEndpoints (n : Nat) : Nat :=
   n * (n - 1)
 
-/-- Exact doubled total attention budget across `n` agents each holding at most
-`attentionCap` direct coordination ties (`2 * (n * attentionCap)`). -/
-def doubledAttentionCapacity (n attentionCap : Nat) : Nat :=
-  2 * (n * attentionCap)
+/-- Total attention-endpoint capacity across `n` agents each holding at most
+`attentionCap` direct coordination ties (`n * attentionCap`). -/
+def totalAttentionCapacity (n attentionCap : Nat) : Nat :=
+  n * attentionCap
 
-/-- **Headline Theorem 21 (Scale Communication Wall and Federated Escape):**
-Once population `n` exceeds `2 * attentionCap + 1`, flat all-to-all direct
-coordination strictly exceeds total human attention capacity (`n * (n - 1) > 2 * n * D`).
-Conversely, in a nested federated hierarchy of local group size `b` and `tiers` levels,
-each member's direct coordination load is `tiers * b`, which stays strictly below `n - 1`
-whenever `n > tiers * b + 1`. -/
+private theorem pow_base_ge_two_strictly_outgrows_linear :
+    ∀ (b k : Nat), b ≥ 2 → k ≥ 5 → k * b + 1 < b ^ k := by
+  intro b k hb hk
+  induction k with
+  | zero => omega
+  | succ m ih =>
+      by_cases hm : m < 5
+      · have hm4 : m = 4 := by omega
+        subst hm4
+        have h1 : 2 * b ≤ b * b := Nat.mul_le_mul_right b hb
+        have h2 : 4 * b ≤ b * b * b := by
+          calc 4 * b = 2 * (2 * b) := by omega
+            _ ≤ 2 * (b * b) := Nat.mul_le_mul_left 2 h1
+            _ = (2 * b) * b := (Nat.mul_assoc 2 b b).symm
+            _ ≤ (b * b) * b := Nat.mul_le_mul_right b h1
+        have h3 : 8 * b ≤ b * b * b * b := by
+          calc 8 * b = 4 * (2 * b) := by omega
+            _ ≤ 4 * (b * b) := Nat.mul_le_mul_left 4 h1
+            _ = (4 * b) * b := (Nat.mul_assoc 4 b b).symm
+            _ ≤ (b * b * b) * b := Nat.mul_le_mul_right b h2
+        have h4 : 16 * b ≤ b * b * b * b * b := by
+          calc 16 * b = 8 * (2 * b) := by omega
+            _ ≤ 8 * (b * b) := Nat.mul_le_mul_left 8 h1
+            _ = (8 * b) * b := (Nat.mul_assoc 8 b b).symm
+            _ ≤ (b * b * b * b) * b := Nat.mul_le_mul_right b h3
+        have h5 : b ^ 5 = b * b * b * b * b := by
+          simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+        rw [h5]
+        omega
+      · have hprev := ih (by omega)
+        have hpow : b ^ (m + 1) = b ^ m * b := Nat.pow_succ b m
+        have hmb : b ≤ m * b := by
+          have h1m : 1 ≤ m := by omega
+          calc b = 1 * b := (Nat.one_mul b).symm
+            _ ≤ m * b := Nat.mul_le_mul_right b h1m
+        have hstep : (m + 1) * b + 1 < (m * b + 1) * 2 := by
+          have hexp : (m + 1) * b = m * b + 1 * b := Nat.add_mul m 1 b
+          have h1b : 1 * b = b := Nat.one_mul b
+          omega
+        have hmul : (m * b + 1) * 2 ≤ b ^ m * b := by
+          calc (m * b + 1) * 2 ≤ b ^ m * 2 := Nat.mul_le_mul_right 2 (by omega)
+            _ ≤ b ^ m * b := Nat.mul_le_mul_left (b ^ m) hb
+        rw [hpow]
+        omega
+
+/-- **Headline Theorem 21 (Scale Communication Wall and Federated Exponential Escape):**
+1. By the Handshaking Lemma, once population `n` exceeds `attentionCap + 1`,
+   flat all-to-all coordination strictly exceeds total human attention capacity
+   (`n * (n - 1) > n * attentionCap`).
+2. Constructively by induction, for every branching factor `groupSize >= 2` and
+   tier depth `tiers >= 5`, full tree population `N_tree = groupSize ^ tiers`
+   strictly exceeds linear per-person federated load `tiers * groupSize + 1`
+   (`tiers * groupSize < groupSize ^ tiers - 1`), proving exponential escape from
+   quadratic flat tie load. -/
 theorem scale_communication_wall_and_federated_escape
     (n attentionCap groupSize tiers : Nat)
-    (hLarge : n > 2 * attentionCap + 1)
-    (hFederatedSmall : n > tiers * groupSize + 1) :
-    doubledPairwiseLinks n > doubledAttentionCapacity n attentionCap ∧
-    tiers * groupSize < n - 1 := by
+    (hLarge : n > attentionCap + 1)
+    (hBranch : groupSize ≥ 2)
+    (hDepth : tiers ≥ 5) :
+    totalFlatTieEndpoints n > totalAttentionCapacity n attentionCap ∧
+    tiers * groupSize + 1 < groupSize ^ tiers := by
   constructor
-  · unfold doubledPairwiseLinks doubledAttentionCapacity
-    have hPos : n ≥ 1 := by omega
-    have hFactor : n - 1 > 2 * attentionCap := by omega
-    have hComm : 2 * (n * attentionCap) = n * (2 * attentionCap) := by
-      rw [← Nat.mul_assoc, Nat.mul_comm 2 n, Nat.mul_assoc]
-    rw [hComm]
+  · unfold totalFlatTieEndpoints totalAttentionCapacity
+    have hFactor : n - 1 > attentionCap := by omega
     exact Nat.mul_lt_mul_of_pos_left hFactor (by omega)
-  · omega
+  · exact pow_base_ge_two_strictly_outgrows_linear groupSize tiers hBranch hDepth
 
-/-- **Headline Theorem 22 (Decentralized Sybil and Plutocracy Capture Wall):**
-Removing a central state does not by itself eliminate capture:
-1. In an identity-free peer network, an attacker creating `sybilIdentities > honestMembers`
-   captures majority vote (`sybilIdentities > honestMembers`).
+/-- **Headline Theorem 22 (Decentralized Single-Actor Sybil and Plutocracy Capture Wall):**
+Removing a central state does not by itself eliminate single-actor majority capture:
+1. In an identity-free peer network, an attacker deploying `sybilIdentities > honestMembers`
+   holds strictly over half the combined votes (`2 * sybilIdentities > sybilIdentities + honestMembers`).
 2. In a stake-weighted decentralized protocol, a single whale holding
    `2 * whaleStake > totalStake` controls strict majority over all remaining
    participants (`whaleStake > totalStake - whaleStake`).
-3. Enforcing unique verified personhood (`sybilCap = 1`) and a stake ceiling
-   `2 * maxStake < totalStake` prevents both single-actor takeover modes. -/
+3. Enforcing unique verified personhood (`1` vote per actor against `honestMembers >= 2`)
+   and a single-actor stake ceiling `2 * maxStake < totalStake` blocks both
+   single-actor majority takeovers (while coalitions remain a separate boundary). -/
 theorem decentralized_sybil_and_plutocracy_capture_wall
     (honestMembers sybilIdentities whaleStake totalStake maxStake : Nat)
     (hSybil : sybilIdentities > honestMembers)
@@ -81,62 +129,82 @@ theorem decentralized_sybil_and_plutocracy_capture_wall
     (hWhaleMajority : 2 * whaleStake > totalStake)
     (hHonestGroup : honestMembers ≥ 2)
     (hCapped : 2 * maxStake < totalStake) :
-    sybilIdentities > honestMembers ∧
+    2 * sybilIdentities > sybilIdentities + honestMembers ∧
     whaleStake > totalStake - whaleStake ∧
-    1 < honestMembers ∧
+    2 * 1 < 1 + honestMembers ∧
     maxStake < totalStake - maxStake := by
-  refine ⟨hSybil, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
-/-- Two-society border interaction model (Pausing Society A vs. Neighboring Society B). -/
+/-- Two-society border interaction model (Pausing Society A vs. Neighboring Society B),
+with capped shield neutralization (no unbounded free welfare) and explicit shield
+maintenance cost `shieldCost >= 0`. -/
 structure NeighborInteraction where
   peacefulMapValue : Int
   defensiveMobilizeValue : Int
   neighborRaidGain : Int
   crossBorderSpilloverDamage : Int
   borderAdjustmentShield : Int
+  shieldCost : Int
   deriving DecidableEq, Repr
 
-/-- Payoff to Pausing Society A when Neighbor B races aggressively across an unshielded
-or partially shielded border. -/
+/-- Residual unneutralized border drain suffered by Pausing Society A (clamped at >= 0
+so over-shielding never creates phantom wealth above `peacefulMapValue`). -/
+def residualBorderDrain (x : NeighborInteraction) : Int :=
+  let rawDrain := x.neighborRaidGain + x.crossBorderSpilloverDamage - x.borderAdjustmentShield
+  if rawDrain > 0 then rawDrain else 0
+
+/-- Net payoff to Pausing Society A under neighbor attack, deducting residual drain
+and explicit `shieldCost`. -/
 def societyAPauseUnderAttack (x : NeighborInteraction) : Int :=
-  x.peacefulMapValue - x.neighborRaidGain - x.crossBorderSpilloverDamage + x.borderAdjustmentShield
+  x.peacefulMapValue - residualBorderDrain x - x.shieldCost
 
 /-- Neighbor B's net incentive to raid/race against a pausing Society A rather than
 joining reciprocal pause. -/
 def neighborRaidNetAdvantage (x : NeighborInteraction) : Int :=
   x.neighborRaidGain - x.borderAdjustmentShield
 
-/-- **Headline Theorem 23 (Inter-Society Asymmetric Interaction and Reciprocal Shield):**
-1. When Society A pauses with zero border shield (`borderAdjustmentShield = 0`) next to
-   an aggressive neighbor whose raid plus spillover exceeds `peacefulMapValue - defensiveMobilizeValue`,
-   Society A is strictly worse off pausing than mobilizing defensively, and Neighbor B
-   strictly profits from racing (`neighborRaidNetAdvantage > 0`).
-2. Raising a reciprocal border adjustment and defensive shield satisfying
-   `shield >= neighborRaidGain` eliminates Neighbor B's raid profit (`<= 0`), and when
-   `shield >= neighborRaidGain + crossBorderSpilloverDamage` restores Society A's full
-   pause welfare (`>= peacefulMapValue`). -/
+/-- **Headline Theorem 23 (Inter-Society Asymmetric Interaction and Costly Reciprocal Shield):**
+1. When Society A pauses unshielded (`borderAdjustmentShield = 0`, `shieldCost = 0`)
+   next to an aggressive neighbor whose raid plus spillover exceeds
+   `peacefulMapValue - defensiveMobilizeValue`, Society A falls strictly below
+   defensive mobilization and Neighbor B strictly profits from raiding (`> 0`).
+2. Raising a reciprocal border shield `strongShield >= raid + spillover` with
+   affordable maintenance cost `cost >= 0` satisfying
+   `peacefulMapValue - cost > defensiveMobilizeValue` eliminates Neighbor B's raid
+   profit (`<= 0`), caps Society A's payoff honestly at `peacefulMapValue - cost`
+   (never exceeding `peacefulMapValue`), and keeps pausing strictly above defensive
+   mobilization. -/
 theorem inter_society_asymmetric_interaction_equilibrium
     (x : NeighborInteraction)
+    (hPeaceBetter : x.peacefulMapValue > x.defensiveMobilizeValue)
     (hUnshielded : x.borderAdjustmentShield = 0)
+    (hZeroCostUnshielded : x.shieldCost = 0)
     (hRaidPos : x.neighborRaidGain > 0)
+    (hSpillNonNeg : x.crossBorderSpilloverDamage ≥ 0)
     (hOverwhelmed : x.neighborRaidGain + x.crossBorderSpilloverDamage >
       x.peacefulMapValue - x.defensiveMobilizeValue) :
     societyAPauseUnderAttack x < x.defensiveMobilizeValue ∧
     neighborRaidNetAdvantage x > 0 ∧
-    ∀ strongShield : Int,
+    ∀ (strongShield cost : Int),
       strongShield ≥ x.neighborRaidGain + x.crossBorderSpilloverDamage →
-      x.crossBorderSpilloverDamage ≥ 0 →
-      neighborRaidNetAdvantage { x with borderAdjustmentShield := strongShield } ≤ 0 ∧
-      societyAPauseUnderAttack { x with borderAdjustmentShield := strongShield } ≥ x.peacefulMapValue := by
-  unfold societyAPauseUnderAttack neighborRaidNetAdvantage
-  rw [hUnshielded]
+      cost ≥ 0 →
+      x.peacefulMapValue - cost > x.defensiveMobilizeValue →
+      let xShielded := { x with borderAdjustmentShield := strongShield, shieldCost := cost }
+      neighborRaidNetAdvantage xShielded ≤ 0 ∧
+      societyAPauseUnderAttack xShielded = x.peacefulMapValue - cost ∧
+      societyAPauseUnderAttack xShielded > x.defensiveMobilizeValue := by
+  unfold societyAPauseUnderAttack residualBorderDrain neighborRaidNetAdvantage
+  rw [hUnshielded, hZeroCostUnshielded]
+  have hPosDrain : x.neighborRaidGain + x.crossBorderSpilloverDamage - 0 > 0 := by omega
+  simp only [hPosDrain, ↓reduceIte]
   refine ⟨by omega, by omega, ?_⟩
-  intro strongShield hStrong hSpill
-  dsimp only
-  constructor <;> omega
+  intro strongShield cost hStrong hCostNonNeg hAffordable
+  have hZeroDrain : ¬ (x.neighborRaidGain + x.crossBorderSpilloverDamage - strongShield > 0) := by omega
+  simp only [hZeroDrain, ↓reduceIte]
+  refine ⟨by omega, by omega, by omega⟩
 
 /-- **Headline Theorem 24 (Centralized vs. Federated Blast-Radius and Mobilization Trade-Off):**
-For a population `N = nodeCount * nodeSize` split across `nodeCount >= 2` autonomous
+For a population `N = nodeCount * nodeSize` split across `nodeCount >= 2` isolated
 federated nodes of size `nodeSize >= 1`:
 1. A catastrophic leadership failure in one single centralized sovereign node harms all
    `nodeCount * nodeSize` people, strictly greater than an isolated single-node failure

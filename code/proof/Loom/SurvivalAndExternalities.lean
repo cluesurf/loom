@@ -8,16 +8,18 @@ commons drift.
 ## Scope
 Formalizes (1) discrete multi-round liquidity solvency during a deliberation
 window `tau` with fixed subsistence/debt outflow `fixedCostPerRound`, proving
-that cash-constrained agents become insolvent during `pause` regardless of how
-large the future survey reward `longHorizonMapValue` is, while an unconditional
-subsistence floor restores viability; and (2) `n`-agent unpriced externalities
-where private gain `g` beats the individual share `E / n` while total damage `E`
-exceeds `g`, driving finite substrate stock strictly below viability floor `minStock`,
-and proves the exact Pigouvian closure threshold.
+that cash-constrained agents become insolvent during `pause` even when immediate
+hacking covers round-1 outflow (`immediateHackCashflow >= fixedCostPerRound`) and
+long-horizon reward `longHorizonMapValue` is arbitrarily large, while a decoupled
+floor restores solvency, and (2) `n`-agent symmetric `1/n`-shared externalities
+where private gain `g` beats `E / n` while total damage `E` exceeds `g`, proving
+the private-profit closure bound `n * f >= (n - 1) * E` for `E > g` and
+finite-round breach of an initially viable substrate stock `initialStock >= minStock`.
 
 ## Does not prove
-Does not prove empirical macroeconomic price elasticity of real-world cash
-transfers or optimal administrative implementation of Pigouvian taxation.
+Does not prove fiscal/macroeconomic funding feasibility of universal transfers
+when all producers halt simultaneously, nor optimal administrative implementation
+of Pigouvian taxation.
 -/
 
 set_option autoImplicit false
@@ -30,6 +32,7 @@ structure SurvivalProfile where
   fixedCostPerRound : Nat
   deliberationRounds : Nat
   subsistenceFloorTotal : Nat
+  immediateHackCashflow : Nat
   longHorizonMapValue : Nat
   deriving DecidableEq, Repr
 
@@ -38,19 +41,29 @@ floor covers total fixed subsistence and debt obligations during the pause. -/
 def survivesDeliberation (p : SurvivalProfile) : Prop :=
   p.initialBuffer + p.subsistenceFloorTotal ≥ p.deliberationRounds * p.fixedCostPerRound
 
+/-- An agent survives round 1 by hacking immediately iff initial buffer plus
+immediate hack cashflow covers round-1 fixed obligation. -/
+def survivesImmediateHack (p : SurvivalProfile) : Prop :=
+  p.initialBuffer + p.immediateHackCashflow ≥ p.fixedCostPerRound
+
 /-- **Headline Theorem 7:** When survival is coupled to immediate cashflow
-(`subsistenceFloorTotal = 0`) and an agent's buffer falls below `tau * fixedCostPerRound`,
-pausing is strictly insolvent regardless of how huge `longHorizonMapValue` is;
-supplying a decoupled floor `F >= tau * fixedCostPerRound - initialBuffer` restores viability. -/
+(`subsistenceFloorTotal = 0`) and `initialBuffer < tau * fixedCostPerRound`,
+pausing is strictly insolvent even if immediate hacking keeps the agent solvent
+in round 1 and `longHorizonMapValue > immediateHackCashflow`. Supplying a
+decoupled floor `F >= tau * fixedCostPerRound - initialBuffer` restores pause viability. -/
 theorem survival_coupling_forces_hack_despite_long_horizon_preference
     (p : SurvivalProfile)
     (hNoFloor : p.subsistenceFloorTotal = 0)
-    (hTight : p.initialBuffer < p.deliberationRounds * p.fixedCostPerRound) :
+    (hTight : p.initialBuffer < p.deliberationRounds * p.fixedCostPerRound)
+    (hHackSolvent : p.initialBuffer + p.immediateHackCashflow ≥ p.fixedCostPerRound)
+    (hLongBetter : p.longHorizonMapValue > p.immediateHackCashflow) :
     ¬ survivesDeliberation p ∧
+    survivesImmediateHack p ∧
+    p.longHorizonMapValue > p.immediateHackCashflow ∧
     ∀ floorAmount : Nat,
       floorAmount ≥ p.deliberationRounds * p.fixedCostPerRound - p.initialBuffer →
       survivesDeliberation { p with subsistenceFloorTotal := floorAmount } := by
-  constructor
+  refine ⟨?_, hHackSolvent, hLongBetter, ?_⟩
   · unfold survivesDeliberation
     omega
   · intro floorAmount hFloor
@@ -58,7 +71,7 @@ theorem survival_coupling_forces_hack_despite_long_horizon_preference
     dsimp only
     omega
 
-/-- Exact integer `n`-agent externality accounting model.
+/-- Exact integer `n`-agent symmetric `1/n`-shared externality accounting model.
 To keep arithmetic exact with zero floating-point division, private net benefit
 is scaled by `agentCount`: `scaledPrivateNet = n * privateGain - totalDamage - n * fee`. -/
 structure ExternalityRegime where
@@ -90,29 +103,35 @@ theorem unpriced_externality_private_gain_destroys_aggregate_welfare
   constructor <;> omega
 
 /-- Substrate stock after `rounds` rounds of unpriced hacking with per-round net
-depletion `netDepletion > 0` (exact saturating integer subtraction). -/
+depletion `netDepletion` (exact saturating integer subtraction). -/
 def stockAfterRounds (initialStock netDepletion rounds : Nat) : Nat :=
   initialStock - rounds * netDepletion
 
-/-- **Headline Theorem 9:** Positive net externality depletion drives any finite
-initial substrate stock `initialStock` strictly below viability floor `minStock`
-within `initialStock + 1` rounds, whereas setting a Pigouvian closure fee satisfying
+/-- **Headline Theorem 9:** Starting from an initially viable substrate stock
+(`initialStock >= minStock >= 1`), positive per-round depletion matching `r.totalDamage`
+(`netDepletion = r.totalDamage.toNat >= 1`) breaches the viability floor within
+`initialStock + 1` rounds, whereas setting a symmetric Pigouvian closure fee satisfying
 `n * fee >= (n - 1) * totalDamage` makes socially harmful hacking (`totalDamage > privateGain`)
 strictly unprofitable privately. -/
 theorem cumulative_externality_breaches_viability_floor
-    (initialStock minStock netDepletion : Nat)
+    (initialStock minStock : Nat)
+    (hInitiallyViable : initialStock ≥ minStock)
     (hFloorPos : minStock ≥ 1)
-    (hDeplPos : netDepletion ≥ 1)
     (r : ExternalityRegime)
     (hAgents : r.agentCount ≥ 2)
+    (hDamagePos : r.totalDamage ≥ 1)
     (hHarm : r.totalDamage > r.privateGain)
     (hFeeClosure : (r.agentCount : Int) * r.pigouvianFee ≥ ((r.agentCount : Int) - 1) * r.totalDamage) :
-    stockAfterRounds initialStock netDepletion (initialStock + 1) < minStock ∧
+    stockAfterRounds initialStock r.totalDamage.toNat 0 ≥ minStock ∧
+    stockAfterRounds initialStock r.totalDamage.toNat (initialStock + 1) < minStock ∧
     scaledPrivateNet r < 0 := by
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · unfold stockAfterRounds
-    have hMul : (initialStock + 1) * netDepletion ≥ initialStock + 1 := by
-      calc (initialStock + 1) * netDepletion
+    omega
+  · unfold stockAfterRounds
+    have hDeplPos : r.totalDamage.toNat ≥ 1 := by omega
+    have hMul : (initialStock + 1) * r.totalDamage.toNat ≥ initialStock + 1 := by
+      calc (initialStock + 1) * r.totalDamage.toNat
           ≥ (initialStock + 1) * 1 := Nat.mul_le_mul_left _ hDeplPos
         _ = initialStock + 1 := Nat.mul_one _
     omega

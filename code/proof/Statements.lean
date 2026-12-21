@@ -3,8 +3,8 @@ import Loom
 /-!
 # Loom: Frozen Headline Theorem Manifest (`Statements.lean`)
 
-Referee-auditable manifest referencing all 20 public headline theorems exported
-by the `Loom` Lean `4.35.0` formal proof suite across all 6 theorem-bearing
+Referee-auditable manifest referencing all 26 public headline theorems exported
+by the `Loom` Lean `4.35.0` formal proof suite across all 8 theorem-bearing
 library modules.
 
 Compiling this file (`lake build Statements`) verifies inside the Lean `4.35.0`
@@ -68,7 +68,13 @@ private def manifest_ScaleAndNeighbors : List Unit := [
   checkHeadline (@Loom.multi_scale_blast_radius_vs_mobilization_tradeoff)
 ]
 
-/-- Complete manifest of all 24 public headline theorems across 7 modules. -/
+/-- `Loom.Transitions` (2 headline theorems). -/
+private def manifest_Transitions : List Unit := [
+  checkHeadline (@Loom.inflection_point_triggers_regime_transition),
+  checkHeadline (@Loom.reform_transition_requires_bridge_viability)
+]
+
+/-- Complete manifest of all 26 public headline theorems across 8 modules. -/
 def loomHeadlineManifest : List (List Unit) := [
   manifest_DesignSpace,
   manifest_PreemptionDilemma,
@@ -76,9 +82,10 @@ def loomHeadlineManifest : List (List Unit) := [
   manifest_OptionValueAndLockIn,
   manifest_PauseMechanisms,
   manifest_SocietalHardWalls,
-  manifest_ScaleAndNeighbors
+  manifest_ScaleAndNeighbors,
+  manifest_Transitions
 ]
 
-/-- Kernel-checked total headline theorem count (`24`). -/
+/-- Kernel-checked total headline theorem count (`26`). -/
 theorem manifest_total_count :
-    (loomHeadlineManifest.map List.length).sum = 24 := rfl
+    (loomHeadlineManifest.map List.length).sum = 26 := rfl

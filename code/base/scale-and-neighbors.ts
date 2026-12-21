@@ -3,8 +3,12 @@
  * Population Scale Phase Transitions (50 -> 500,000,000), and Multi-Society
  * Neighbor Interaction Simulator.
  *
- * Strictly discrete exact-integer arithmetic, zero Math.random(), zero silent clamps.
- * Directly mirrors `Loom.ScaleAndNeighbors`.
+ * Strictly discrete exact-integer arithmetic, zero Math.random().
+ * Algebraic bounds mirror `Loom.ScaleAndNeighbors` (exact Handshaking Lemma
+ * threshold `population > attentionCap + 1`, bounded costly border shields).
+ * Note: topology rubric scores (`coordinationScore`) are bounded display indices
+ * in `[5, 100]` illustrating scale/compression friction rather than empirical
+ * measurements of state viability.
  */
 
 export type CoordinationTopologyIdentifier =
@@ -21,7 +25,11 @@ export interface TopologySpecification {
   readonly identifier: CoordinationTopologyIdentifier
   readonly title: string
   readonly architectureClass: 'decentralized' | 'federated' | 'centralized' | 'hybrid'
-  readonly perPersonLinkComplexity: 'quadratic_all_to_all' | 'logarithmic_tiered' | 'constant_price' | 'star_hub'
+  readonly perPersonLinkComplexity:
+    | 'quadratic_all_to_all'
+    | 'logarithmic_tiered'
+    | 'constant_price'
+    | 'star_hub'
   readonly maxFlatAttentionPopulation: number
   readonly sybilResistant: boolean
   readonly plutocracyCapped: boolean
@@ -49,7 +57,7 @@ export const COORDINATION_TOPOLOGIES: readonly TopologySpecification[] = [
       'Strong mutual trust and informal accountability at village scale.',
     ],
     structuralCons: [
-      'Pairwise channels scale as N*(N-1)/2 and collapse above Dunbar attention capacity (~150).',
+      'Direct ties per person equal N - 1 and total tie endpoints equal N*(N - 1), exceeding human attention cap D once N > D + 1.',
       'Cannot coordinate continental infrastructure or rapid defense without delegating tiers.',
     ],
   },
@@ -119,7 +127,7 @@ export const COORDINATION_TOPOLOGIES: readonly TopologySpecification[] = [
     title: 'Federated Guild and Cooperative Network',
     architectureClass: 'federated',
     perPersonLinkComplexity: 'logarithmic_tiered',
-    maxFlatAttentionPopulation: 50000000,
+    maxFlatAttentionPopulation: 500000000,
     sybilResistant: true,
     plutocracyCapped: true,
     physicalEnforcementAvailable: true,
@@ -146,7 +154,7 @@ export const COORDINATION_TOPOLOGIES: readonly TopologySpecification[] = [
     crisisActivationSteps: 4,
     singlePointBlastRadiusFractionPercent: 10,
     structuralPros: [
-      'Scales to nations via rotating random assemblies that eliminate career-politician capture targets.',
+      'Scales to nations via rotating random assemblies that remove permanent career-politician offices.',
       'Represents everyday populations more accurately than donor-funded election cycles.',
     ],
     structuralCons: [
@@ -171,7 +179,7 @@ export const COORDINATION_TOPOLOGIES: readonly TopologySpecification[] = [
     ],
     structuralCons: [
       '100% single-point leadership blast radius when the center is captured or incompetent.',
-      'Severe Hayekian information compression and central bribery target concentration.',
+      'Severe central-to-local information compression and single-hub bribery target concentration.',
     ],
   },
   {
@@ -212,12 +220,13 @@ export interface ScaleViabilityCell {
   readonly tiersRequired: number
   readonly perPersonLoad: number
   readonly viableAtScale: boolean
+  /** Parameterized local-information and coordination fidelity rubric index in [5, 100]. */
   readonly coordinationScore: number
-  readonly failureReason: string | null
+  readonly failureReasons: readonly string[]
 }
 
 /**
- * Computes exact integer ceil(log_b(n)) with zero floating-point drift.
+ * Computes exact integer ceil(log_b(n)) with explicit domain checking.
  */
 export function integerLogCeil(value: number, base: number): number {
   if (!Number.isInteger(value) || value < 1 || !Number.isInteger(base) || base < 2) {
@@ -233,8 +242,8 @@ export function integerLogCeil(value: number, base: number): number {
 }
 
 /**
- * Evaluates every coordination topology across a given population scale `N`
- * under exact integer human attention cap `attentionCap = 150`.
+ * Evaluates a coordination topology at population `N` under exact Handshaking Lemma
+ * human attention cap `attentionCap = 150` (`N > attentionCap + 1` breaks flat assembly).
  */
 export function evaluateTopologyAtScale(
   topology: TopologySpecification,
@@ -242,31 +251,34 @@ export function evaluateTopologyAtScale(
   population: number,
   attentionCap = 150,
 ): ScaleViabilityCell {
+  if (!Number.isSafeInteger(population) || population < 2) {
+    throw new Error(`OUT_OF_DOMAIN: population must be an integer >= 2 (received ${population})`)
+  }
   const localBranching = 20
   let tiersRequired = 1
   let perPersonLoad = 1
   let viableAtScale = true
-  let failureReason: string | null = null
+  const failureReasons: string[] = []
 
   if (topology.perPersonLinkComplexity === 'quadratic_all_to_all') {
     tiersRequired = 1
     perPersonLoad = population - 1
-    if (population > 2 * attentionCap + 1) {
+    // Exact Handshaking Lemma threshold: per-person ties (N - 1) > attentionCap iff N > attentionCap + 1
+    if (population > attentionCap + 1) {
       viableAtScale = false
-      failureReason = 'quadratic_communication_exceeds_attention_cap'
+      failureReasons.push('flat_ties_exceed_human_attention_cap')
     }
   } else if (topology.perPersonLinkComplexity === 'logarithmic_tiered') {
     tiersRequired = integerLogCeil(population, localBranching)
     perPersonLoad = Math.min(population - 1, tiersRequired * localBranching)
     if (population > topology.maxFlatAttentionPopulation) {
       viableAtScale = false
-      failureReason = 'exceeds_network_coordination_envelope'
+      failureReasons.push('exceeds_modeled_network_envelope')
     }
   } else if (topology.perPersonLinkComplexity === 'constant_price') {
     tiersRequired = 1
     perPersonLoad = Math.min(population - 1, 12)
   } else {
-    // star_hub (centralized sovereign state): upward compression grows with tiers
     tiersRequired = integerLogCeil(population, localBranching)
     perPersonLoad = Math.min(population - 1, 10)
   }
@@ -274,7 +286,6 @@ export function evaluateTopologyAtScale(
   let coordinationScore = viableAtScale ? 85 : 10
   if (viableAtScale) {
     if (topology.perPersonLinkComplexity === 'star_hub' && tiersRequired >= 4) {
-      // Hayekian compression penalty rises at continental scale
       coordinationScore -= (tiersRequired - 2) * 14
     }
     if (topology.perPersonLinkComplexity === 'logarithmic_tiered' && tiersRequired >= 5) {
@@ -282,14 +293,15 @@ export function evaluateTopologyAtScale(
     }
     if (!topology.physicalEnforcementAvailable && population >= 50_000) {
       coordinationScore -= 20
-      failureReason = 'no_physical_last_mile_enforcement_at_anonymous_scale'
+      failureReasons.push('no_physical_last_mile_enforcement_at_anonymous_scale')
     }
     if (!topology.sybilResistant && population >= 500) {
       coordinationScore -= 18
-      failureReason = 'sybil_identity_vulnerability_beyond_face_to_face_scale'
+      failureReasons.push('sybil_identity_vulnerability_beyond_face_to_face_scale')
     }
     if (!topology.plutocracyCapped && population >= 50_000) {
       coordinationScore -= 14
+      failureReasons.push('unbounded_wealth_or_stake_concentration_risk')
     }
   }
   if (coordinationScore < 5) coordinationScore = 5
@@ -304,7 +316,7 @@ export function evaluateTopologyAtScale(
     perPersonLoad,
     viableAtScale,
     coordinationScore,
-    failureReason,
+    failureReasons,
   }
 }
 
@@ -315,10 +327,12 @@ export interface NeighborBorderScenario {
   readonly neighborRaidGain: number
   readonly crossBorderSpilloverDamage: number
   readonly borderAdjustmentShield: number
+  readonly shieldCost: number
 }
 
 export interface NeighborBorderOutcome {
   readonly label: string
+  readonly residualDrain: number
   readonly societyAPausePayoff: number
   readonly societyADefensivePayoff: number
   readonly neighborRaidAdvantage: number
@@ -327,26 +341,32 @@ export interface NeighborBorderOutcome {
 }
 
 /**
- * Exact integer mirror of `Loom.ScaleAndNeighbors.inter_society_asymmetric_interaction_equilibrium`.
+ * Exact integer mirror of `Loom.ScaleAndNeighbors.inter_society_asymmetric_interaction_equilibrium`
+ * with capped drain neutralization and explicit `shieldCost`.
  */
 export function evaluateNeighborInteraction(
   scenario: NeighborBorderScenario,
 ): NeighborBorderOutcome {
+  const residualDrain = Math.max(
+    0,
+    scenario.neighborRaidGain +
+      scenario.crossBorderSpilloverDamage -
+      scenario.borderAdjustmentShield,
+  )
   const societyAPausePayoff =
-    scenario.peacefulMapValue -
-    scenario.neighborRaidGain -
-    scenario.crossBorderSpilloverDamage +
-    scenario.borderAdjustmentShield
+    scenario.peacefulMapValue - residualDrain - scenario.shieldCost
   const neighborRaidAdvantage =
     scenario.neighborRaidGain - scenario.borderAdjustmentShield
   const pauseSurvivesBorderContact =
-    societyAPausePayoff >= scenario.defensiveMobilizeValue
+    societyAPausePayoff > scenario.defensiveMobilizeValue
   const mutualPauseStable =
     neighborRaidAdvantage <= 0 &&
-    societyAPausePayoff >= scenario.peacefulMapValue
+    residualDrain === 0 &&
+    societyAPausePayoff > scenario.defensiveMobilizeValue
 
   return {
     label: scenario.label,
+    residualDrain,
     societyAPausePayoff,
     societyADefensivePayoff: scenario.defensiveMobilizeValue,
     neighborRaidAdvantage,
@@ -365,23 +385,19 @@ export interface MultiSocietyRingResult {
 }
 
 /**
- * Deterministic 8-society border ring simulation comparing:
- * (1) Unshielded borders: aggressive fast-racing neighbors extract from adjacent
- *     pausing societies and convert them to defensive racing wave by wave.
- * (2) Reciprocal Border Adjustment + Treaty Club: pausing societies share a
- *     mutual border tariff/defense shield (`shield >= raid + spillover`), blocking
- *     conversion and allowing superior map payoffs to pull neighbors into the treaty!
+ * Deterministic 8-society border ring simulation with explicit per-member shield cost
+ * and projected-payoff stability check (preventing R <-> P oscillation).
  */
 export function simulateMultiSocietyBorderRing(options: {
   readonly regimeLabel: string
   readonly borderShieldPerTreatyMember: number
+  readonly shieldCostPerTreatyMember: number
   readonly raidGain: number
   readonly spilloverDamage: number
   readonly peacefulMapValue: number
   readonly racingPayoff: number
   readonly rounds: number
 }): MultiSocietyRingResult {
-  // 8 societies on a ring: 4 pausing (`P`) and 4 racing (`R`) interleaved in blocks
   let ring: ('P' | 'R')[] = ['P', 'P', 'P', 'P', 'R', 'R', 'R', 'R']
   const initialPausingCount = ring.filter((entry) => entry === 'P').length
 
@@ -401,18 +417,26 @@ export function simulateMultiSocietyBorderRing(options: {
           0,
           adjacentRacers * (options.raidGain + options.spilloverDamage) - effectiveShield,
         )
-        const realizedPausePayoff = options.peacefulMapValue - netExternalDrain
+        const realizedPausePayoff =
+          options.peacefulMapValue - netExternalDrain - options.shieldCostPerTreatyMember
         if (realizedPausePayoff < options.racingPayoff) {
           nextRing[index] = 'R'
         }
       } else {
-        // A racing society joins the pausing treaty club if adjacent to pausing members
-        // AND raiding them is strictly unprofitable (`raidGain <= effectiveShield`)
-        // AND joining beats racing (`peacefulMapValue > racingPayoff`).
+        // A racing society joins the pausing club only if adjacent to a treaty member,
+        // raiding is unprofitable, AND its projected net pause payoff (accounting for
+        // shield cost and any remaining racing neighbor) strictly beats racing!
+        const projectedShield = (treatyMemberCount + 1) * options.borderShieldPerTreatyMember
+        const projectedDrain = Math.max(
+          0,
+          adjacentRacers * (options.raidGain + options.spilloverDamage) - projectedShield,
+        )
+        const projectedPausePayoff =
+          options.peacefulMapValue - projectedDrain - options.shieldCostPerTreatyMember
         if (
           adjacentPausers >= 1 &&
           options.raidGain <= effectiveShield &&
-          options.peacefulMapValue > options.racingPayoff
+          projectedPausePayoff > options.racingPayoff
         ) {
           nextRing[index] = 'P'
         }

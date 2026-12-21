@@ -8,7 +8,7 @@ Defines seven finite institutional axes (allocation, ownership, survival couplin
 tempo and commitment gate, externality closure, information architecture, and
 governance enforcement), proves exact finite cardinality `53,760` via a constructive
 bijection onto `Fin 53760`, proves coordinate injectivity, and exhibits explicit
-witnesses demonstrating that six orthogonal societal outcome axes cannot be
+witnesses demonstrating that seven orthogonal societal outcome axes cannot be
 collapsed into a single scalar rank without losing structural distinctions.
 
 ## Does not prove
@@ -416,10 +416,9 @@ theorem design_space_coordinate_injectivity (c1 c2 : SocietalConfiguration) :
   rw [← hdec c1, ← hdec c2, h]
 
 /-- **Headline Theorem 3:** Multi-axis societal outcomes are strictly non-collapsible:
-there exist two societal profiles achieving identical unweighted total score yet
-strictly opposite strengths across local adaptability, individual autonomy, and
-pause stability, so no scalar sum can distinguish a fast liberal market from a
-top-down command council. -/
+there exist two abstract 7-axis outcome vectors achieving identical unweighted
+total sum yet strictly opposite strengths across local adaptability, individual
+autonomy, and pause stability, so no unweighted sum can separate them. -/
 theorem institutional_profile_axis_independence :
     ∃ pFast pSlow : SocietalOutcomeVector,
       pFast.longRunWelfare + pFast.pauseStability + pFast.ecologicalViability +

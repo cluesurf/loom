@@ -1,7 +1,7 @@
 /**
- * Verification Suite 6: Decentralized vs. Centralized Topologies, Population Scale
- * Phase Transitions (50 -> 500,000,000), Sybil/Plutocracy Capture Walls, and
- * Multi-Society Neighbor Border Interaction Dynamics.
+ * Verification Suite 6: Decentralized vs. Centralized Topologies, Exact Handshaking
+ * Lemma Scale Wall (`N > D + 1`), Non-Clobbering Failure Reasons, Costly Border
+ * Shields, and Multi-Society Ring Stability Controls.
  */
 
 import assert from 'node:assert/strict'
@@ -10,44 +10,45 @@ import {
   POPULATION_SCALES,
   evaluateNeighborInteraction,
   evaluateTopologyAtScale,
+  integerLogCeil,
   simulateMultiSocietyBorderRing,
 } from '@/code/base/scale-and-neighbors'
 
 function run(): void {
-  // 1. Scale communication wall: Direct Horizontal Assembly works at village scale (50)
-  //    and collapses past Dunbar attention capacity (500+)
+  // 1. Exact Handshaking Lemma threshold (`N > D + 1`):
+  //    At D = 150, N = 151 stays viable (`perPersonLoad = 150 <= 150`), while N = 152 FAILS!
   const directAssembly = COORDINATION_TOPOLOGIES.find(
     (entry) => entry.identifier === 'direct-horizontal-assembly',
   )!
-  const villageCell = evaluateTopologyAtScale(directAssembly, 'Band / Village', 50)
-  const townCell = evaluateTopologyAtScale(directAssembly, 'Town / Commons', 500)
-  assert.equal(villageCell.viableAtScale, true)
+  const edgeOk = evaluateTopologyAtScale(directAssembly, 'Boundary Ok', 151, 150)
+  const edgeFail = evaluateTopologyAtScale(directAssembly, 'Boundary Fail', 152, 150)
+  const townCell = evaluateTopologyAtScale(directAssembly, 'Town / Commons', 500, 150)
+  assert.equal(edgeOk.viableAtScale, true)
+  assert.equal(edgeFail.viableAtScale, false)
+  assert.ok(edgeFail.failureReasons.includes('flat_ties_exceed_human_attention_cap'))
   assert.equal(townCell.viableAtScale, false)
-  assert.equal(townCell.failureReason, 'quadratic_communication_exceeds_attention_cap')
 
-  // 2. Cryptographic protocol mesh hits Sybil + physical enforcement gaps at scale
+  // 2. Non-clobbering multiple failure reasons on Cryptographic Protocol Mesh at 50,000
   const cryptoMesh = COORDINATION_TOPOLOGIES.find(
     (entry) => entry.identifier === 'cryptographic-protocol-escrow',
   )!
   const cryptoCity = evaluateTopologyAtScale(cryptoMesh, 'City / Metro', 50_000)
-  assert.equal(cryptoCity.failureReason, 'sybil_identity_vulnerability_beyond_face_to_face_scale')
-
-  // 3. Centralized sovereign state beats polycentric federation on crisis activation speed,
-  //    while polycentric federation has strictly smaller single-point blast radius
-  const sovereign = COORDINATION_TOPOLOGIES.find(
-    (entry) => entry.identifier === 'centralized-sovereign-state',
-  )!
-  const ostrom = COORDINATION_TOPOLOGIES.find(
-    (entry) => entry.identifier === 'polycentric-ostrom-federation',
-  )!
-  assert.ok(sovereign.crisisActivationSteps < ostrom.crisisActivationSteps)
   assert.ok(
-    ostrom.singlePointBlastRadiusFractionPercent <
-      sovereign.singlePointBlastRadiusFractionPercent,
+    cryptoCity.failureReasons.includes('no_physical_last_mile_enforcement_at_anonymous_scale'),
+  )
+  assert.ok(
+    cryptoCity.failureReasons.includes('sybil_identity_vulnerability_beyond_face_to_face_scale'),
+  )
+  assert.ok(
+    cryptoCity.failureReasons.includes('unbounded_wealth_or_stake_concentration_risk'),
   )
 
-  // 4. Interacting neighboring societies: unshielded pausing society loses to racing neighbor,
-  //    while reciprocal border shield closes neighbor raid profit and stabilizes mutual pause
+  // 3. OUT_OF_DOMAIN guards on `integerLogCeil` and `evaluateTopologyAtScale`
+  assert.throws(() => integerLogCeil(0, 20), /OUT_OF_DOMAIN/)
+  assert.throws(() => integerLogCeil(10, 1), /OUT_OF_DOMAIN/)
+  assert.throws(() => evaluateTopologyAtScale(directAssembly, 'Bad', 1), /OUT_OF_DOMAIN/)
+
+  // 4. Costly bounded border shield: over-shielding NEVER produces payoff > peacefulMapValue - cost!
   const unshielded = evaluateNeighborInteraction({
     label: 'unshielded_asymmetric_border',
     peacefulMapValue: 100,
@@ -55,27 +56,45 @@ function run(): void {
     neighborRaidGain: 35,
     crossBorderSpilloverDamage: 20,
     borderAdjustmentShield: 0,
+    shieldCost: 0,
   })
   assert.equal(unshielded.pauseSurvivesBorderContact, false)
-  assert.ok(unshielded.neighborRaidAdvantage > 0)
+  assert.equal(unshielded.societyAPausePayoff, 45)
+  assert.equal(unshielded.neighborRaidAdvantage, 35)
 
-  const shielded = evaluateNeighborInteraction({
-    label: 'reciprocal_border_treaty_shield',
+  const costlyShielded = evaluateNeighborInteraction({
+    label: 'costly_reciprocal_border_shield',
+    peacefulMapValue: 100,
+    defensiveMobilizeValue: 70,
+    neighborRaidGain: 35,
+    crossBorderSpilloverDamage: 20,
+    borderAdjustmentShield: 90, // over-shielding still caps residualDrain at 0!
+    shieldCost: 12,
+  })
+  assert.equal(costlyShielded.residualDrain, 0)
+  assert.equal(costlyShielded.societyAPausePayoff, 88) // 100 - 12, NOT > 100!
+  assert.equal(costlyShielded.pauseSurvivesBorderContact, true)
+  assert.equal(costlyShielded.mutualPauseStable, true)
+
+  // Negative control: prohibitively expensive shield (`shieldCost = 35`) fails pause viability!
+  const unaffordableShield = evaluateNeighborInteraction({
+    label: 'unaffordable_shield_cost',
     peacefulMapValue: 100,
     defensiveMobilizeValue: 70,
     neighborRaidGain: 35,
     crossBorderSpilloverDamage: 20,
     borderAdjustmentShield: 55,
+    shieldCost: 35,
   })
-  assert.equal(shielded.pauseSurvivesBorderContact, true)
-  assert.equal(shielded.mutualPauseStable, true)
-  assert.ok(shielded.neighborRaidAdvantage <= 0)
+  assert.equal(unaffordableShield.societyAPausePayoff, 65)
+  assert.equal(unaffordableShield.pauseSurvivesBorderContact, false)
 
-  // 5. Multi-society 8-nation border ring: unshielded pausing societies get wiped out by
-  //    racing neighbors; treaty-club border adjustment preserves pausing societies and expands peace
+  // 5. Multi-society 8-nation border ring: unshielded collapses (0/8), intermediate weak shield
+  //    collapses (0/8), and affordable reciprocal treaty club stabilizes and expands (8/8)
   const ringUnshielded = simulateMultiSocietyBorderRing({
     regimeLabel: 'unshielded_ring',
     borderShieldPerTreatyMember: 0,
+    shieldCostPerTreatyMember: 0,
     raidGain: 35,
     spilloverDamage: 20,
     peacefulMapValue: 100,
@@ -83,11 +102,23 @@ function run(): void {
     rounds: 6,
   })
   assert.equal(ringUnshielded.finalPausingCount, 0)
-  assert.equal(ringUnshielded.pausingSocietiesSurvived, false)
+
+  const ringWeakClub = simulateMultiSocietyBorderRing({
+    regimeLabel: 'weak_club_ring',
+    borderShieldPerTreatyMember: 4,
+    shieldCostPerTreatyMember: 4,
+    raidGain: 35,
+    spilloverDamage: 20,
+    peacefulMapValue: 100,
+    racingPayoff: 65,
+    rounds: 6,
+  })
+  assert.equal(ringWeakClub.finalPausingCount, 0)
 
   const ringTreatyClub = simulateMultiSocietyBorderRing({
     regimeLabel: 'reciprocal_treaty_club_ring',
     borderShieldPerTreatyMember: 15,
+    shieldCostPerTreatyMember: 8,
     raidGain: 35,
     spilloverDamage: 20,
     peacefulMapValue: 100,
@@ -95,10 +126,9 @@ function run(): void {
     rounds: 6,
   })
   assert.equal(ringTreatyClub.finalPausingCount, 8)
-  assert.equal(ringTreatyClub.pausingSocietiesSurvived, true)
 
   console.log(
-    `PASS scale-and-neighbors | topologies=${COORDINATION_TOPOLOGIES.length} | scales=${POPULATION_SCALES.length} | unshielded_ring_pausers=${ringUnshielded.finalPausingCount}/8 | treaty_club_pausers=${ringTreatyClub.finalPausingCount}/8`,
+    `PASS scale-and-neighbors | topologies=${COORDINATION_TOPOLOGIES.length} | scales=${POPULATION_SCALES.length} | boundary_151_152=PASS | unshielded=0/8 | weak=0/8 | treaty=8/8`,
   )
 }
 
